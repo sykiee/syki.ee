@@ -1,93 +1,3 @@
-/* blog button */
-
-#blog-open-button {
-    display: block;
-    position: absolute;
-    top: 84%;
-    left: 12%;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    opacity: 0;
-    translate: 0 20px;
-    transform: rotate(-3deg);
-    transition:
-        opacity 0.6s ease 0.6s,
-        translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.8s,
-        transform 0.2s ease;
-}
-
-#blog-open-button img {
-    display: block;
-    width: 3.2rem;
-    height: auto;
-}
-
-.blog-new-tag {
-    position: absolute;
-    top: -1.3rem;
-    right: -0.3rem;
-    padding: 0.2rem 0.5rem;
-    color: var(--ink);
-    background: var(--cream);
-    border: 1px dashed var(--ink);
-    border-radius: 0.3rem;
-    box-shadow: 0 0 0 2px var(--ring);
-    font-size: 0.7rem;
-    font-family: "Yuntaeng";
-    transform: rotate(8deg);
-    pointer-events: none;
-    animation: tagFloat 2s ease-in-out infinite;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-        opacity 0.3s ease,
-        visibility 0.3s ease;
-}
-
-.blog-new-tag.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-body.loaded #blog-open-button {
-    opacity: 1;
-    translate: 0 0;
-}
-
-#blog-open-button:hover {
-    transform: rotate(3deg) scale(1.1);
-}
-
-.blog-new-tag::after {
-    content: "";
-    position: absolute;
-    bottom: -0.4rem;
-    left: 0.4rem;
-    z-index: -1;
-    width: 0.6rem;
-    height: 0.6rem;
-    background: var(--cream);
-    border-right: 1px dashed var(--ink);
-    border-bottom: 1px dashed var(--ink);
-    box-shadow: 2px 2px 0 var(--ring);
-    transform: rotate(45deg);
-}
-
-@keyframes tagFloat {
-
-    0%,
-    100% {
-        translate: 0 0;
-    }
-
-    50% {
-        translate: 0 -5px;
-    }
-}
-
-
 /* blog overlay */
 
 #blog-page {
@@ -128,18 +38,16 @@ body.blog-open {
 
 #blog-notebook {
     position: relative;
+    flex-shrink: 0;
     width: 100%;
     max-width: 30.5rem;
     aspect-ratio: 731 / 880;
     margin: 0 auto;
-    background-image: url("../images/notepad.png");
-    background-size: 100% 100%;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: url("../images/notepad.png") center / 100% 100% no-repeat;
     transform: translateY(1rem);
     opacity: 0;
     transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s var(--ease-out),
         opacity 0.3s ease;
 }
 
@@ -150,21 +58,12 @@ body.blog-open {
 
 #notebook-inner {
     position: absolute;
-    top: 8.2%;
-    right: 13%;
-    bottom: 7.2%;
-    left: 15%;
+    inset: 9% 16% 10% 15%;
     display: flex;
     flex-direction: column;
     padding: 0.9rem;
     overflow: hidden;
-    border: 1px dashed var(--ink);
-    background-color: var(--blog);
-    color: var(--ink);
-    border-radius: 1.9rem;
-    box-shadow:
-        inset 0 3px 10px rgba(0, 0, 0, 0.16),
-        inset 0 1px 3px rgba(0, 0, 0, 0.12);
+    border-radius: 2.7rem;
 }
 
 
@@ -176,16 +75,15 @@ body.blog-open {
     top: -6%;
     left: -12%;
     width: min(100% - 1rem, 19rem);
-    box-sizing: border-box;
     padding: 1rem 1.2rem;
     font-size: 0.95rem;
     color: var(--ink);
     background: var(--cream);
-    border: 1px dashed var(--ink);
+    border: var(--paper-border);
     border-radius: 1.2rem;
-    box-shadow: 0 0 0 3px var(--ring);
+    box-shadow: var(--ring-medium);
     transform: rotate(-7deg);
-    transition: transform 0.2s ease;
+    transition: transform var(--transition-fast);
     cursor: pointer;
 }
 
@@ -195,12 +93,11 @@ body.blog-open {
 
 #statuscafe-time {
     display: inline-block;
-    font-weight: bold;
     margin-bottom: 0.3rem;
+    font-weight: bold;
 }
 
 #statuscafe-inner {
-    display: block;
     width: 100%;
     margin: 0;
     overflow: hidden;
@@ -216,16 +113,17 @@ body.blog-open {
     animation: statusCafeMarquee 12s linear infinite;
 }
 
-#statuscafe-inner.marquee:hover .statuscafe-marquee-text {
+#statuscafe:hover .statuscafe-marquee-text,
+#statuscafe:focus-within .statuscafe-marquee-text {
     animation-play-state: paused;
 }
 
 @keyframes statusCafeMarquee {
-    0% {
+    from {
         transform: translateX(100%);
     }
 
-    100% {
+    to {
         transform: translateX(-100%);
     }
 }
@@ -236,12 +134,12 @@ body.blog-open {
 #blog-header {
     display: flex;
     flex: 0 0 auto;
-    min-height: 1.2rem;
     justify-content: space-between;
     align-items: center;
+    min-height: 1.2rem;
     gap: 0.5rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px dashed var(--ink);
+    border-bottom: var(--paper-border);
     font-size: 0.7rem;
 }
 
@@ -249,17 +147,15 @@ body.blog-open {
     font-weight: bold;
 }
 
-#blog-ago {
-    opacity: 0.6;
-    white-space: nowrap;
-}
-
-
-/* post info */
-
 #blog-posted {
     font-size: 0.65rem;
     opacity: 0.65;
+    white-space: nowrap;
+}
+
+#blog-ago {
+    opacity: 0.6;
+    white-space: nowrap;
 }
 
 
@@ -280,10 +176,9 @@ body.blog-open {
     gap: 0.8rem;
     width: 100%;
     height: 100%;
+    padding: 0.6rem;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 0.6rem;
-    box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: var(--muted) transparent;
     overscroll-behavior: contain;
@@ -299,6 +194,7 @@ body.blog-open {
 
 #blog-images::-webkit-scrollbar-thumb {
     background: var(--muted);
+    border: none;
     border-radius: 1rem;
 }
 
@@ -310,11 +206,18 @@ body.blog-open {
     border-radius: 0.3rem;
     cursor: pointer;
     transition: transform 0.15s ease;
-    will-change: transform;
 }
 
-.blog-gallery-image:hover {
-    transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+
+    .blog-gallery-image:hover {
+        transform: scale(1.05);
+    }
+}
+
+.blog-gallery-image:focus-visible {
+    outline: 2px dashed var(--ink);
+    outline-offset: 2px;
 }
 
 
@@ -325,10 +228,10 @@ body.blog-open {
     min-height: 1.5rem;
     max-height: 25%;
     width: 100%;
-    box-sizing: border-box;
     margin: 1.2rem 0;
     padding: 0 0.6rem;
     overflow-y: auto;
+    overflow-wrap: anywhere;
     font-size: 0.75rem;
     line-height: 1.4;
     color: var(--ink);
@@ -344,7 +247,7 @@ body.blog-open {
     align-items: center;
     margin-top: auto;
     padding-top: 0.5rem;
-    border-top: 1px dashed var(--ink);
+    border-top: var(--paper-border);
     font-size: 0.7rem;
 }
 
@@ -353,12 +256,11 @@ body.blog-open {
     color: var(--ink);
     background: none;
     border: none;
-    font: inherit;
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: opacity var(--transition-fast);
 }
 
-#blog-navigation button:hover {
+#blog-navigation button:hover:not(:disabled) {
     opacity: 0.6;
 }
 
@@ -400,8 +302,10 @@ body.blog-open {
 
 #blog-expanded-image {
     display: block;
+    min-width: 0;
     max-width: 75vw;
     max-height: 85vh;
+    max-height: 85dvh;
     object-fit: contain;
     border-radius: 0.4rem;
     transform: scale(0.95);
@@ -410,7 +314,7 @@ body.blog-open {
 }
 
 #blog-image-viewer.open #blog-expanded-image {
-    transform: scale(1.1);
+    transform: scale(1);
 }
 
 #blog-image-previous,
@@ -421,10 +325,9 @@ body.blog-open {
     background: none;
     border: none;
     border-radius: 0.4rem;
-    font: inherit;
     font-size: 2rem;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: transform var(--transition-fast);
 }
 
 #blog-image-previous:hover,
@@ -442,25 +345,11 @@ body.blog-open {
 
 @media (max-width: 700px) {
 
-    #blog-open-button {
-        top: 70%;
-        left: 3%;
-    }
-
     #blog-page {
-        justify-content: center;
-        align-items: center;
+        align-items: safe center;
         padding: 1rem 0.75rem;
         overflow-y: auto;
         overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    #blog-notebook {
-        width: 100%;
-        max-width: 30.5rem;
-        flex-shrink: 0;
-        margin: 0 auto;
     }
 
     #notebook-inner {
@@ -498,26 +387,18 @@ body.blog-open {
     #blog-images {
         gap: 0.5rem;
         padding: 0.45rem;
-        -webkit-overflow-scrolling: touch;
         touch-action: pan-y;
     }
 
     .blog-gallery-image {
         border-radius: 0.25rem;
-        transition: none;
-        will-change: auto;
-    }
-
-    .blog-gallery-image:hover {
-        transform: none;
     }
 
     #blog-text {
-        max-height: 22%;
         min-height: 1.2rem;
+        max-height: 22%;
         margin: 0.6rem 0;
         padding: 0 0.4rem;
-        font-size: 0.75rem;
         line-height: 1.45;
     }
 
@@ -537,12 +418,9 @@ body.blog-open {
 
     #blog-expanded-image {
         max-width: calc(100vw - 5rem);
+        max-height: 80vh;
         max-height: 80svh;
         border-radius: 0.3rem;
-    }
-
-    #blog-image-viewer.open #blog-expanded-image {
-        transform: scale(1);
     }
 
     #blog-image-previous,

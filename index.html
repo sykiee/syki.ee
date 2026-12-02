@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>bruce</title>
   <link rel="shortcut icon" type="image/x-icon" href="images/icon2.ico">
@@ -16,18 +17,28 @@
   </div>
   <div class="page-wrapper">
     <div id="main-page">
-      <img class="logo" src="images/logo2.gif">
+      <img class="logo" img class="logo" src="images/logo-animated.svg">
       <div id="header">
-        <div id="about">
-          <div id="about-inner">
-            <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
-              making things, learning new stuff, and meeting new people!
-              i can be a bit avoidant sometimes so please bear with me, i still want to get to know you!</p>
+        <div id="header-inner">
+          <div id="about">
+            <div id="about-inner">
+              <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
+                making things, learning new stuff, and meeting new people!
+                i can be a bit avoidant sometimes so please bear with me, i still want to get to know you!</p>
+            </div>
           </div>
+          <img class="mascot" src="images/dacougar3.gif" title="drawn by @kylorunn on vgen!">
         </div>
-        <img class="mascot" src="images/dacougar3.gif" title="drawn by @kylorunn on vgen!">
       </div>
-      <div id="social-bar">
+      <div id="links-bar">
+        <button id="aquarium-open-button" title="my aquarium (coming soon!)">
+          <img src="images/clownfish.png">
+        </button>
+        <button id="blog-open-button" title="my journal">
+          <img src="images/notepad-icon.png">
+          <span class="blog-new-tag">new!</span>
+        </button>
+        <span class="links-divider"></span>
         <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon"
           style="--icon: url('../images/github.svg')"></a>
         <a href="https://steamcommunity.com/id/47r739423/" title="steam" target="_blank" class="social-icon"
@@ -46,13 +57,6 @@
           <span id="button-time"></span>
         </button>
       </div>
-      <button id="aquarium-open-button">
-        <img src="images/clownfish.png">
-      </button>
-      <button id="blog-open-button">
-        <img src="images/notepad-icon.png">
-        <span class="blog-new-tag">new!</span>
-      </button>
     </div>
 
     <div id="blog-page">
@@ -91,7 +95,8 @@
     </div>
 
     <div id="footer">
-      <p>last updated on <b><span id="last-updated"></span></b> / made with <b>♥</b> by <b>bruce</b></p>
+      <p>last updated on <b><span id="last-updated"></span></b> / made with <b class="footer-heart">♥</b> by
+        <b>bruce</b></p>
     </div>
   </div>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
