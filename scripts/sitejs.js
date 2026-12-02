@@ -56,7 +56,7 @@ if (document.readyState === "complete") {
 
 // rotate background on refresh | {https://stackoverflow.com/questions/55170278/}
 
-const backgrounds = Array.from({ length: 7 }, (_, index) =>
+const backgrounds = Array.from({ length: 5 }, (_, index) =>
     new URL(
         `../images/background-${index + 1}.jpg`,
         import.meta.url
