@@ -2,6 +2,8 @@
 // original authors and related references are credited throughout.
 
 
+import { blogPosts as posts } from "./blog-posts.js";
+
 // custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
 
 (function ($) {
@@ -19,7 +21,6 @@
 // loading screen | {https://stackoverflow.com/questions/1853662/}
 
 const loader = document.getElementById("loading-screen");
-
 let loaderFinished = false;
 
 function hideLoader() {
@@ -57,101 +58,351 @@ if (document.readyState === "complete") {
 // rotate background on refresh | {https://stackoverflow.com/questions/55170278/}
 
 const backgrounds = Array.from({ length: 5 }, (_, index) =>
-    new URL(
-        `../images/background-${index + 1}.jpg`,
-        import.meta.url
-    ).href
+    new URL(`../images/background-${index + 1}.jpg`, import.meta.url).href
 );
 
 let backgroundIndex = 0;
 
 try {
-    const lastIndex = Number.parseInt(
-        localStorage.getItem("last_index"),
-        10
-    );
+    const lastIndex = Number.parseInt(localStorage.getItem("last_index"), 10);
 
     if (Number.isFinite(lastIndex)) {
-        backgroundIndex = (
-            (lastIndex + 1) % backgrounds.length +
-            backgrounds.length
-        ) % backgrounds.length;
+        backgroundIndex = ((lastIndex + 1) % backgrounds.length + backgrounds.length) % backgrounds.length;
     }
 
-    localStorage.setItem(
-        "last_index",
-        String(backgroundIndex)
-    );
+    localStorage.setItem("last_index", String(backgroundIndex));
 } catch {
-    backgroundIndex = Math.floor(
-        Math.random() * backgrounds.length
-    );
+    backgroundIndex = Math.floor(Math.random() * backgrounds.length);
 }
 
-document.body.style.setProperty(
-    "--background-url",
-    `url("${backgrounds[backgroundIndex]}")`
-);
+document.body.style.setProperty("--background-url", `url("${backgrounds[backgroundIndex]}")`);
 
 
-// external link confirmation | {https://github.com/darkylmnx/CustomConfirm}
+// sort journal entries | {https://stackoverflow.com/questions/10123953/}
 
-function confirmExternalLink(url) {
-    if (document.querySelector(".c2")) return;
+const blogPosts = [...posts].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
-    const destination = new URL(url, window.location.href);
+const blogPage = document.getElementById("blog-page");
+const blogButton = document.getElementById("blog-button");
 
-    if (!["http:", "https:"].includes(destination.protocol)) return;
 
-    window.CustomConfirm({
-        title: "leaving sykiee.me",
-        body: "are you sure you want to visit:",
-        btn_yes: "yes",
-        btn_no: "no",
-        has_overlay: true
-    }, confirmed => {
-        if (confirmed) {
-            window.open(
-                destination.href,
-                "_blank",
-                "noopener,noreferrer"
-            );
-        }
+// journal date formatting | {https://stackoverflow.com/questions/15141762/}
+
+const oneDay = 24 * 60 * 60 * 1000;
+const timeZone = "America/Chicago";
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+});
+
+function getChicagoDay(date) {
+    const parts = Object.fromEntries(
+        dateFormatter.formatToParts(date).map(({ type, value }) => [type, value])
+    );
+
+    return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function getPostDay(value) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? value
+        : getChicagoDay(new Date(value));
+}
+
+
+// blog popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
+
+const notebookImage = new Image();
+
+notebookImage.src = new URL("../images/notepad.png", import.meta.url).href;
+
+let openRequest = 0;
+
+
+// image preloading | {https://stackoverflow.com/questions/2342132/}
+
+function waitForImage(image) {
+    image.loading = "eager";
+
+    if (typeof image.decode === "function") {
+        return image.decode().catch(() => { });
+    }
+
+    if (image.complete) return Promise.resolve();
+
+    return new Promise(resolve => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+    });
+}
+
+async function openBlog() {
+    if (blogPage.classList.contains("open")) return;
+
+    const request = ++openRequest;
+
+    blogPage.classList.remove("loaded");
+    blogPage.classList.add("open");
+    document.body.classList.add("blog-open");
+
+    const images = [...notebookImages.querySelectorAll("img")].slice(0, 4);
+
+    let timeout;
+
+    await Promise.race([
+        Promise.all([
+            waitForImage(notebookImage),
+            ...images.map(waitForImage),
+            document.fonts?.ready
+        ]),
+        new Promise(resolve => {
+            timeout = setTimeout(resolve, 4000);
+        })
+    ]);
+
+    clearTimeout(timeout);
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            if (request === openRequest && blogPage.classList.contains("open")) {
+                blogPage.classList.add("loaded");
+            }
+        });
+    });
+}
+
+function closeBlog() {
+    openRequest++;
+
+    closeBlogImage();
+
+    blogPage.classList.remove("open", "loaded");
+    document.body.classList.remove("blog-open");
+}
+
+blogButton?.addEventListener("click", openBlog);
+
+blogPage?.addEventListener("click", event => {
+    if (event.target === blogPage) {
+        closeBlog();
+    }
+});
+
+
+// blog photo journal | {https://stackoverflow.com/questions/60620498/}
+
+const notebookDate = document.getElementById("notebook-date");
+const notebookPosted = document.getElementById("notebook-posted");
+const notebookAgo = document.getElementById("notebook-ago");
+const notebookImages = document.getElementById("notebook-images");
+const notebookText = document.getElementById("notebook-text");
+const notebookCounter = document.getElementById("notebook-counter");
+const notebookBack = document.getElementById("notebook-back");
+const notebookForward = document.getElementById("notebook-forward");
+
+const imageViewer = document.getElementById("notebook-image-viewer");
+const expandedImage = document.getElementById("notebook-expanded-image");
+const previousImage = document.getElementById("notebook-image-previous");
+const nextImage = document.getElementById("notebook-image-next");
+
+let currentPost = 0;
+let currentImage = 0;
+
+function updateBlog() {
+    const post = blogPosts[currentPost];
+
+    if (!post) return;
+
+    const day = getPostDay(post.date);
+    const date = new Date(`${day}T00:00:00Z`);
+
+    const formattedDate = date.toLocaleDateString("en-US", {
+        month: "2-digit",
+        day: "2-digit",
+        year: "2-digit",
+        timeZone: "UTC"
     });
 
-    const body = document.querySelector(".c2 .c2_body");
+    const today = Date.parse(`${getChicagoDay(new Date())}T00:00:00Z`);
+    const daysAgo = Math.max(0, Math.floor((today - date.getTime()) / oneDay));
 
-    if (!body) return;
+    notebookDate.textContent = "[ bruce's journal ]";
+    notebookPosted.textContent = formattedDate;
+    notebookAgo.textContent = `(${daysAgo}d ago)`;
 
-    const message = document.createElement("div");
-    message.textContent = "are you sure you want to visit:";
+    notebookImages.replaceChildren();
+    notebookImages.scrollTop = 0;
 
-    const link = document.createElement("strong");
-    link.textContent = destination.href;
+    post.images.forEach((imagePath, index) => {
+        const image = document.createElement("img");
 
-    body.replaceChildren(message, link);
+        image.src = imagePath;
+        image.className = "blog-gallery-image";
+        image.alt = `photo ${index + 1} from blog post`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.dataset.index = index;
+        image.tabIndex = 0;
+        image.setAttribute("role", "button");
+
+        notebookImages.appendChild(image);
+    });
+
+    notebookText.textContent = post.text || "";
+    notebookCounter.textContent = `${currentPost + 1}/${blogPosts.length}`;
+
+    notebookBack.disabled = currentPost === blogPosts.length - 1;
+    notebookForward.disabled = currentPost === 0;
+
+    closeBlogImage();
 }
 
-// external link event delegation | {https://stackoverflow.com/questions/203198/}
 
-document.addEventListener("click", event => {
-    const link = event.target.closest?.("a[href]");
+// expanded images
 
-    if (!link || event.defaultPrevented) return;
+function updateExpandedImage() {
+    const images = blogPosts[currentPost].images;
 
-    const url = new URL(link.href, window.location.href);
+    expandedImage.src = images[currentImage];
+    expandedImage.alt = `photo ${currentImage + 1} of ${images.length}`;
+}
 
-    if (
-        !["http:", "https:"].includes(url.protocol) ||
-        url.origin === window.location.origin
-    ) {
+function openBlogImage(index) {
+    const images = blogPosts[currentPost].images;
+
+    if (!images.length) return;
+
+    currentImage = index;
+    updateExpandedImage();
+
+    const showArrows = images.length > 1;
+
+    previousImage.hidden = !showArrows;
+    nextImage.hidden = !showArrows;
+
+    imageViewer.classList.add("open");
+}
+
+function closeBlogImage() {
+    imageViewer.classList.remove("open");
+    expandedImage.removeAttribute("src");
+}
+
+function changeBlogImage(direction) {
+    const images = blogPosts[currentPost].images;
+
+    if (images.length < 2) return;
+
+    currentImage = (currentImage + direction + images.length) % images.length;
+
+    updateExpandedImage();
+}
+
+notebookImages.addEventListener("click", event => {
+    const image = event.target.closest(".blog-gallery-image");
+
+    if (!image) return;
+
+    openBlogImage(Number(image.dataset.index));
+});
+
+notebookImages.addEventListener("keydown", event => {
+    const image = event.target.closest(".blog-gallery-image");
+
+    if (!image) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openBlogImage(Number(image.dataset.index));
+    }
+});
+
+expandedImage.addEventListener("click", closeBlogImage);
+
+imageViewer.addEventListener("click", event => {
+    if (event.target === imageViewer) {
+        closeBlogImage();
+    }
+});
+
+previousImage.addEventListener("click", event => {
+    event.stopPropagation();
+    changeBlogImage(-1);
+});
+
+nextImage.addEventListener("click", event => {
+    event.stopPropagation();
+    changeBlogImage(1);
+});
+
+
+// notebook navigation
+
+notebookBack.addEventListener("click", () => {
+    if (currentPost < blogPosts.length - 1) {
+        currentPost++;
+        updateBlog();
+    }
+});
+
+notebookForward.addEventListener("click", () => {
+    if (currentPost > 0) {
+        currentPost--;
+        updateBlog();
+    }
+});
+
+
+// keyboard controls
+
+document.addEventListener("keydown", event => {
+    if (imageViewer.classList.contains("open")) {
+        if (event.key === "Escape") {
+            closeBlogImage();
+        } else if (event.key === "ArrowLeft") {
+            changeBlogImage(-1);
+        } else if (event.key === "ArrowRight") {
+            changeBlogImage(1);
+        }
+
         return;
     }
 
-    event.preventDefault();
-
-    confirmExternalLink(url.href);
+    if (event.key === "Escape" && blogPage.classList.contains("open")) {
+        closeBlog();
+    }
 });
+
+updateBlog();
+
+
+// new blog notification | {https://stackoverflow.com/questions/19839860/}
+
+
+// new blog notification | {https://stackoverflow.com/questions/19839860/}
+
+const updateTag = document.querySelector(".update-tag");
+
+function updateNewTag() {
+    if (!updateTag || !blogPosts.length) return;
+
+    const value = blogPosts[0].date;
+    const now = new Date();
+    const age = now.getTime() - Date.parse(value);
+
+    const isNew = /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? value === getChicagoDay(now)
+        : age >= 0 && age < oneDay;
+
+    updateTag.classList.toggle("show", isNew);
+}
+
+updateNewTag();
+
+setInterval(updateNewTag, 60000);
 
 
 // status.cafe widget | {https://status.cafe/current-status}
@@ -162,19 +413,15 @@ const statusCafeTime = document.getElementById("statuscafe-time");
 
 const statusCafeUrl = "https://status.cafe/users/grasscanons";
 
+
 // status cafe marquee | {https://stackoverflow.com/questions/48322031/}
 
 function updateStatusCafeMarquee() {
-    const text = statusCafeInner?.querySelector(
-        ".statuscafe-marquee-text"
-    );
+    const text = statusCafeInner?.querySelector(".statuscafe-marquee-text");
 
     if (!text) return;
 
-    statusCafeInner.classList.toggle(
-        "marquee",
-        text.scrollWidth > statusCafeInner.clientWidth
-    );
+    statusCafeInner.classList.toggle("marquee", text.scrollWidth > statusCafeInner.clientWidth);
 }
 
 if (statusCafeInner && statusCafeTime) {
@@ -197,7 +444,6 @@ if (statusCafeInner && statusCafeTime) {
             statusCafeInner.replaceChildren(text);
 
             requestAnimationFrame(updateStatusCafeMarquee);
-
             document.fonts?.ready.then(updateStatusCafeMarquee);
         })
         .catch(() => {
@@ -212,12 +458,12 @@ if (statusCafe) {
     statusCafe.tabIndex = 0;
 
     statusCafe.addEventListener("click", () => {
-        confirmExternalLink(statusCafeUrl);
+        window.open(statusCafeUrl, "_blank", "noopener,noreferrer");
     });
 
     statusCafe.addEventListener("keydown", event => {
         if (event.key === "Enter") {
-            confirmExternalLink(statusCafeUrl);
+            window.open(statusCafeUrl, "_blank", "noopener,noreferrer");
         }
     });
 }
@@ -265,7 +511,7 @@ tapSound.preload = "auto";
 tapSound.volume = 0.25;
 
 document.addEventListener("click", event => {
-    if (event.target.closest("#aquarium-open-button, #blog-open-button")) {
+    if (event.target.closest("#aquarium-button, #blog-button")) {
         return;
     }
 
@@ -301,10 +547,10 @@ function playSound(sound) {
     });
 }
 
-document.getElementById("aquarium-open-button")?.addEventListener("click", () => {
+document.getElementById("aquarium-button")?.addEventListener("click", () => {
     playSound(aquariumSound);
 });
 
-document.getElementById("blog-open-button")?.addEventListener("click", () => {
+document.getElementById("blog-button")?.addEventListener("click", () => {
     playSound(journalSound);
 });

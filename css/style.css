@@ -5,19 +5,20 @@
 
 :root {
     --font: "Yuntaeng", sans-serif;
-    --bg: #060605;
-    --cream: #f6f5f4;
-    --ring: var(--cream);
-    --ink: #151514;
-    --muted: #696963;
-    --spotify: var(--muted);
-    --spotify-text: var(--ink);
+
+    --black: #060605;
+    --white: #f6f5f4;
+    --text: #151514;
+    --gray: #696963;
+    --navy-blue: #1a2937;
+
+    --paper-border: 1px dashed var(--text);
+    --ring-small: 0 0 0 2px var(--white);
+    --ring-medium: 0 0 0 3px var(--white);
+    --ring-large: 0 0 0 5px var(--white);
+
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --transition-fast: 0.15s ease;
-    --paper-border: 1px dashed var(--ink);
-    --ring-small: 0 0 0 2px var(--ring);
-    --ring-medium: 0 0 0 3px var(--ring);
-    --ring-large: 0 0 0 5px var(--ring);
 }
 
 *,
@@ -30,7 +31,7 @@ html {
     min-height: 100%;
     font-family: var(--font);
     font-size: 0.95rem;
-    background: var(--bg);
+    background: var(--black);
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -69,9 +70,7 @@ a {
     color: inherit;
     font-weight: bold;
     text-decoration: none;
-    transition:
-        transform var(--transition-fast),
-        color var(--transition-fast);
+    transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
 a:hover {
@@ -93,7 +92,7 @@ button {
     display: grid;
     place-items: center;
     background: rgba(6, 6, 5, 0.35);
-    color: var(--cream);
+    color: var(--white);
     opacity: 0;
     animation: loadingfadein 1s ease forwards;
 }
@@ -129,7 +128,7 @@ button {
 
 .logo,
 #header,
-#links-bar,
+#nav-bar,
 #discord-button,
 #footer {
     opacity: 0;
@@ -140,11 +139,7 @@ button {
         transform var(--transition-fast);
 }
 
-body.loaded :is(.logo,
-    #header,
-    #links-bar,
-    #discord-button,
-    #footer) {
+body.loaded :is(.logo, #header, #nav-bar, #discord-button, #footer) {
     opacity: 1;
     translate: 0 0;
 }
@@ -154,7 +149,7 @@ body.loaded :is(.logo,
     --slide-delay: 0.2s;
 }
 
-#links-bar {
+#nav-bar {
     --fade-delay: 0.4s;
     --slide-delay: 0.4s;
 }
@@ -173,7 +168,9 @@ body.loaded :is(.logo,
 /* floating animation */
 
 @keyframes gentleFloat {
-    0%, 100% {
+
+    0%,
+    100% {
         translate: 0 0;
     }
 
@@ -182,7 +179,7 @@ body.loaded :is(.logo,
     }
 }
 
-body.animations-finished #about{
+body.animations-finished #about {
     animation: gentleFloat 5s ease-in-out infinite;
     backface-visibility: hidden;
 }
@@ -253,7 +250,7 @@ body.animations-finished #about{
     max-width: calc(100vw - 2rem);
     height: 4.9rem;
     padding: 0.5rem;
-    color: var(--ink);
+    color: var(--text);
     background: transparent;
     transition: transform var(--transition-fast);
 }
@@ -285,23 +282,23 @@ body.animations-finished #about{
 }
 
 
-/* mascot */
+/* creature */
 
-.mascot {
+.creature {
     display: block;
     width: 17.5rem;
     margin-left: -1.5rem;
     transition: transform var(--transition-fast);
 }
 
-.mascot:hover {
+.creature:hover {
     transform: scale(1.1);
 }
 
 
-/* links */
+/* navigation bar */
 
-#links-bar {
+#nav-bar {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -312,36 +309,31 @@ body.animations-finished #about{
 .social-icon {
     width: 2.2rem;
     height: 2.2rem;
-    background-color: var(--cream);
+    background-color: var(--white);
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
-    transition:
-        background-color 0.25s ease,
-        transform var(--transition-fast);
+    transition: background-color 0.25s ease, transform var(--transition-fast);
 }
 
 .social-icon:hover {
-    background-color: var(--muted);
+    background-color: var(--gray);
 }
 
-
-/* links divider */
-
-.links-divider {
+.link-divider {
     flex-shrink: 0;
     width: 1px;
     height: 1.5rem;
-    background: var(--cream);
+    background: var(--white);
     opacity: 0.5;
-    border-left: 1px dashed var(--cream);
+    border-left: 1px dashed var(--white);
     margin: 0 0.25rem;
 }
 
 
-/* aquarium + journal buttons */
+/* aquarium and blog buttons */
 
-#aquarium-open-button,
-#blog-open-button {
+#aquarium-button,
+#blog-button {
     position: relative;
     display: flex;
     align-items: center;
@@ -355,35 +347,35 @@ body.animations-finished #about{
     transition: transform var(--transition-fast);
 }
 
-#aquarium-open-button img,
-#blog-open-button img {
+#aquarium-button img,
+#blog-button img {
     display: block;
     height: auto;
 }
 
-#aquarium-open-button img {
+#aquarium-button img {
     width: 3.5rem;
 }
 
-#blog-open-button img {
+#blog-button img {
     width: 1.9rem;
 }
 
-#aquarium-open-button:hover,
-#blog-open-button:hover {
+#aquarium-button:hover,
+#blog-button:hover {
     transform: rotate(3deg) scale(1.1);
 }
 
 
-/* blog new tag */
+/* blog update tag */
 
-.blog-new-tag {
+.update-tag {
     position: absolute;
     top: -2rem;
     right: -0.7rem;
     padding: 0.2rem 0.5rem;
-    color: var(--ink);
-    background: var(--cream);
+    color: var(--text);
+    background: var(--white);
     border: var(--paper-border);
     border-radius: 0.3rem;
     box-shadow: var(--ring-small);
@@ -392,18 +384,16 @@ body.animations-finished #about{
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition:
-        opacity 0.3s ease,
-        visibility 0.3s ease;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
-.blog-new-tag.show {
+.update-tag.show {
     opacity: 1;
     visibility: visible;
     animation: tagFloat 2s ease-in-out infinite;
 }
 
-.blog-new-tag::after {
+.update-tag::after {
     content: "";
     position: absolute;
     bottom: -0.4rem;
@@ -411,10 +401,10 @@ body.animations-finished #about{
     z-index: -1;
     width: 0.6rem;
     height: 0.6rem;
-    background: var(--cream);
+    background: var(--white);
     border-right: var(--paper-border);
     border-bottom: var(--paper-border);
-    box-shadow: 2px 2px 0 var(--ring);
+    box-shadow: 2px 2px 0 var(--white);
     transform: rotate(45deg);
 }
 
@@ -431,46 +421,13 @@ body.animations-finished #about{
 }
 
 
-/* discord button */
-
-#discord-button {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-width: 9rem;
-aspect-ratio: 154 / 76;
-padding: 0.35rem 1rem;
-    color: var(--ink);
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    cursor: pointer;
-}
-
-#discord-button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url("../images/discord-button-cloud.svg") center / contain no-repeat;
-    pointer-events: none;
-}
-
-#discord-button:hover {
-    transform: scale(1.1);
-}
-
-
 /* footer */
 
 #footer {
     width: 100%;
     padding: 0.5rem;
     margin-bottom: 1.2rem;
-    color: var(--cream);
+    color: var(--white);
     text-align: center;
     font-size: 0.9rem;
 }
@@ -481,9 +438,7 @@ padding: 0.35rem 1rem;
 
 .footer-heart {
     display: inline-block;
-    transition:
-        color 0.3s ease,
-        transform 0.3s var(--ease-out);
+    transition: color 0.3s ease, transform 0.3s var(--ease-out);
 }
 
 .footer-heart:hover {
@@ -501,10 +456,11 @@ padding: 0.35rem 1rem;
     padding: 0.2rem 0.5rem;
     margin: 12px 0 0 10px;
     font-size: 0.9rem;
-    color: #f5f5f5;
-    background: #1a2937;
-    border: 0.1rem dashed #f5f5f5;
+    color: var(--white);
+    background: var(--navy-blue);
+    border: 0.1rem dashed var(--white);
     border-radius: 0.4rem;
+    box-shadow: 0 0 0 2px var(--navy-blue);
     pointer-events: none;
     text-transform: lowercase;
 }
@@ -518,7 +474,7 @@ padding: 0.35rem 1rem;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--cream);
+    background: var(--white);
     border-radius: 4px;
 }
 
@@ -536,87 +492,8 @@ padding: 0.35rem 1rem;
 @supports not selector(::-webkit-scrollbar) {
     * {
         scrollbar-width: thin;
-        scrollbar-color: #a3a3a3 var(--cream);
+        scrollbar-color: #a3a3a3 var(--white);
     }
-}
-
-
-/* custom confirm */
-
-.c2 {
-    position: fixed;
-    inset: 0;
-    z-index: 100000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.c2_content {
-    position: relative;
-    z-index: 1;
-    width: min(100% - 2rem, 22rem);
-    padding: 0.8rem 1rem;
-    color: var(--ink);
-    background: var(--cream);
-    border: 2px dashed var(--ink);
-    border-radius: 0.8rem;
-    box-shadow: 0 0 0 0.3rem var(--ring);
-    text-align: center;
-}
-
-.c2_title {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.c2_body {
-    margin: 0.6rem 0;
-    font-size: 0.85rem;
-    color: var(--muted);
-    overflow-wrap: anywhere;
-}
-
-.c2_body strong {
-    display: block;
-    margin-top: 0.8rem;
-    font-weight: 700;
-    color: var(--ink);
-}
-
-.c2_footer {
-    display: flex;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 0.8rem;
-}
-
-.c2_btn-yes,
-.c2_btn-no {
-    padding: 0.3rem 0.8rem;
-    color: var(--ink);
-    background: var(--blog);
-    border: var(--paper-border);
-    border-radius: 0.4rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition:
-        transform var(--transition-fast),
-        background var(--transition-fast);
-}
-
-.c2_btn-yes:hover,
-.c2_btn-no:hover {
-    transform: scale(1.05);
-    background: var(--cream);
-}
-
-.c2_overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: rgba(0, 0, 0, 0.65);
 }
 
 
@@ -659,7 +536,7 @@ padding: 0.35rem 1rem;
         left: 2rem;
     }
 
-    #links-bar {
+    #nav-bar {
         gap: 0.7rem;
         padding: 0.8rem 0.5rem;
     }
@@ -670,59 +547,15 @@ padding: 0.35rem 1rem;
         min-height: 32px;
     }
 
-    #aquarium-open-button,
-    #blog-open-button {
+    #aquarium-button,
+    #blog-button {
         min-width: 36px;
         min-height: 40px;
-    }
-
-    #discord-button {
-        width: 9rem;
-        aspect-ratio: 154 / 76;
-    }
-
-    #button-time {
-        font-size: max(0.8rem, 11px);
     }
 
     #footer {
         font-size: max(0.9rem, 12px);
         margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
         padding: 0.5rem 1rem;
-    }
-
-    .c2_content {
-        width: min(calc(100% - 3rem), 24rem);
-        padding: 1rem 1.2rem;
-    }
-
-    .c2_body {
-        font-size: max(0.85rem, 12px);
-    }
-
-    .c2_btn-yes,
-    .c2_btn-no {
-        min-height: 36px;
-    }
-}
-
-@media (hover: none) and (pointer: coarse) {
-
-    .logo:hover,
-    .mascot:hover,
-    #about:hover,
-    #discord-button:hover,
-    .social-icon:hover,
-    .footer-heart:hover {
-        transform: none;
-    }
-
-    #aquarium-open-button:hover,
-    #blog-open-button:hover {
-        transform: rotate(-3deg);
-    }
-
-    #s-m-t-tooltip {
-        display: none !important;
     }
 }

@@ -6,9 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>bruce</title>
   <link rel="shortcut icon" type="image/x-icon" href="images/icon2.ico">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/discord.css">
-  <link rel="stylesheet" href="css/blog.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 
 <body>
@@ -17,7 +15,7 @@
   </div>
   <div class="page-wrapper">
     <div id="main-page">
-      <img class="logo" img class="logo" src="images/logo-animated.svg">
+      <img class="logo" src="images/logo.svg">
       <div id="header">
         <div id="header-inner">
           <div id="about">
@@ -27,18 +25,18 @@
                 i can be a bit avoidant sometimes so please bear with me, i still want to get to know you!</p>
             </div>
           </div>
-          <img class="mascot" src="images/dacougar3.gif" title="drawn by @kylorunn on vgen!">
+          <img class="creature" src="images/dacougar3.gif" title="drawn by @kylorunn on vgen!">
         </div>
       </div>
-      <div id="links-bar">
-        <button id="aquarium-open-button" title="my aquarium (coming soon!)">
+      <div id="nav-bar">
+        <button id="aquarium-button" title="my aquarium (coming soon!)">
           <img src="images/clownfish.png">
         </button>
-        <button id="blog-open-button" title="my journal">
+        <button id="blog-button" title="my journal">
           <img src="images/notepad-icon.png">
-          <span class="blog-new-tag">new!</span>
+          <span class="update-tag">new!</span>
         </button>
-        <span class="links-divider"></span>
+        <span class="link-divider"></span>
         <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon"
           style="--icon: url('../images/github.svg')"></a>
         <a href="https://steamcommunity.com/id/47r739423/" title="steam" target="_blank" class="social-icon"
@@ -48,15 +46,18 @@
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ?" title="youtube" target="_blank"
           class="social-icon" style="--icon: url('../images/youtube.svg')"></a>
       </div>
-      <div id="discord-presence">
+
+      <div id="discord-widget">
         <div id="discord-card">loading...</div>
         <button id="discord-button">
-          <span class="presence-avatar"><img id="button-avatar">
-            <span id="button-dot" class="presence-dot status-offline"></span>
+          <span class="discord-button-pfp">
+            <img id="discord-button-pfp">
+            <span id="discord-button-dot" class="discord-button-dot status-offline"></span>
           </span>
-          <span id="button-time"></span>
+          <span id="discord-button-time"></span>
         </button>
       </div>
+
     </div>
 
     <div id="blog-page">
@@ -68,35 +69,35 @@
         </div>
 
         <div id="notebook-inner">
-          <div id="blog-header">
-            <span id="blog-date"></span>
-            <span id="blog-posted"></span>
-            <span id="blog-ago"></span>
+          <div id="notebook-header">
+            <span id="notebook-date"></span>
+            <span id="notebook-posted"></span>
+            <span id="notebook-ago"></span>
           </div>
 
-          <div id="blog-text"></div>
+          <div id="notebook-text"></div>
 
-          <div id="blog-image-container">
-            <div id="blog-images"></div>
+          <div id="notebook-image-container">
+            <div id="notebook-images"></div>
           </div>
 
-          <div id="blog-navigation">
-            <button id="blog-previous">‹ previous</button>
-            <span id="blog-counter"></span>
-            <button id="blog-next">next ›</button>
+          <div id="notebook-navigation">
+            <button id="notebook-back">←</button>
+            <span id="notebook-counter"></span>
+            <button id="notebook-forward">→</button>
           </div>
         </div>
       </div>
-      <div id="blog-image-viewer">
-        <button id="blog-image-previous">‹</button>
-        <img id="blog-expanded-image">
-        <button id="blog-image-next">›</button>
+      <div id="notebook-image-viewer">
+        <button id="notebook-image-previous">‹</button>
+        <img id="notebook-expanded-image">
+        <button id="notebook-image-next">›</button>
       </div>
     </div>
-
     <div id="footer">
       <p>last updated on <b><span id="last-updated"></span></b> / made with <b class="footer-heart">♥</b> by
-        <b>bruce</b></p>
+        <b>bruce</b>
+      </p>
     </div>
   </div>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

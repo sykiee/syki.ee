@@ -1,0 +1,29 @@
+media:
+    input: images/blog
+    output: /images/blog
+
+content:
+    - name: blog
+      label: blog
+      type: file
+      path: scripts/blog-posts.json
+      list: true
+
+      fields:
+          - name: date
+            label: date
+            type: date
+            required: true
+            options:
+                format: "yyyy-MM-dd"
+
+          - name: text
+            label: blog entry
+            type: text
+            required: true
+
+          - name: images
+            label: photos
+            type: image
+            options:
+                multiple: true

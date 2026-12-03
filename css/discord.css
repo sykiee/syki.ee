@@ -1,11 +1,59 @@
-/* lanyard discord presence */
+/* discord widget */
 
-#discord-presence {
+#discord-widget {
     position: relative;
     z-index: 999;
 }
 
-#button-time {
+
+/* discord button */
+
+#discord-button {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 9rem;
+    aspect-ratio: 154 / 76;
+    padding: 0.35rem 1rem;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#discord-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("../images/discord-button-cloud.svg") center / contain no-repeat;
+    pointer-events: none;
+}
+
+#discord-button:hover {
+    transform: scale(1.1);
+}
+
+.discord-button-pfp {
+    position: relative;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.discord-button-pfp img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#discord-button-time {
     font-size: 0.8rem;
     line-height: 1;
     font-weight: bold;
@@ -21,7 +69,7 @@
     left: 50%;
     width: min(290px, calc(100vw - 3rem));
     padding: 1.2rem;
-    color: var(--ink);
+    color: var(--text);
     text-transform: lowercase;
     background: transparent;
     isolation: isolate;
@@ -29,10 +77,7 @@
     visibility: hidden;
     pointer-events: none;
     transform: translate(-50%, 0.5rem);
-    transition:
-        opacity 0.25s ease,
-        transform 0.25s ease,
-        visibility 0.25s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
 }
 
 #discord-card::before {
@@ -51,7 +96,7 @@
     left: 50%;
     width: 0.6rem;
     height: 0.6rem;
-    background: var(--cream);
+    background: var(--white);
     border: var(--paper-border);
     border-radius: 50%;
     box-shadow: var(--ring-medium);
@@ -67,15 +112,15 @@
 }
 
 
-/* discord profile */
+/* discord card profile */
 
-.presence-profile {
+.discord-card-profile {
     display: flex;
     align-items: center;
     gap: 0.75rem;
 }
 
-.presence-profile-avatar {
+.discord-card-pfp {
     position: relative;
     flex-shrink: 0;
     width: 46px;
@@ -83,7 +128,7 @@
     overflow: visible;
 }
 
-.presence-profile-avatar img {
+.discord-card-pfp img {
     display: block;
     width: 100%;
     height: 100%;
@@ -91,29 +136,29 @@
     object-fit: cover;
 }
 
-.presence-profile-info {
+.discord-card-info {
     min-width: 0;
 }
 
-.presence-name {
+.discord-card-name {
     font-size: 0.95rem;
     font-weight: 600;
 }
 
-.presence-tag {
+.discord-card-username {
     font-size: 0.75rem;
-    color: var(--muted);
+    color: var(--gray);
 }
 
-.presence-status {
+.discord-card-status {
     margin-top: 2px;
     font-size: 0.7rem;
 }
 
 
-/* avatar decoration */
+/* discord card pfp decoration */
 
-.presence-profile-avatar img.presence-avatar-decoration {
+.discord-card-pfp img.discord-card-pfp-decoration {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -128,14 +173,14 @@
     pointer-events: none;
 }
 
-.presence-profile-avatar .presence-dot {
+.discord-card-pfp .discord-card-dot {
     z-index: 3;
 }
 
 
-/* profile badges */
+/* discord card badges */
 
-.presence-badges {
+.discord-card-badges {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -143,7 +188,7 @@
     margin: 0.3rem 0;
 }
 
-.presence-badge {
+.discord-card-badge {
     display: block;
     flex-shrink: 0;
     width: 1.2rem;
@@ -152,84 +197,71 @@
     transition: transform var(--transition-fast);
 }
 
-.presence-badge:hover {
+.discord-card-badge:hover {
     transform: scale(1.15);
 }
 
 
-/* discord button avatar */
+/* discord status dots */
 
-.presence-avatar {
-    position: relative;
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-}
-
-.presence-avatar img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-
-/* presence status */
-
-.presence-dot {
+.discord-button-dot,
+.discord-card-dot {
     position: absolute;
     right: -2px;
     bottom: -2px;
     width: 9px;
     height: 9px;
-    border: 2px solid var(--cream);
+    border: 2px solid var(--white);
     border-radius: 50%;
     box-sizing: content-box;
 }
 
-.presence-dot.status-online {
-    background: #79cda7;
+.discord-button-dot.status-online,
+.discord-card-dot.status-online {
+    background: #3dcb8b;
 }
 
-.presence-dot.status-idle {
-    background: #fdbb49;
+.discord-button-dot.status-idle,
+.discord-card-dot.status-idle {
+    background: #e1a845;
 }
 
-.presence-dot.status-busy {
-    background: #f04242;
+.discord-button-dot.status-busy,
+.discord-card-dot.status-busy {
+    background: #d45959;
 }
 
-.presence-dot.status-offline {
+.discord-button-dot.status-offline,
+.discord-card-dot.status-offline {
     background: #848d9a;
 }
 
-.status-text-online {
-    color: #79cda7;
+.discord-card-status.status-online {
+    color: #3dcb8b;
 }
 
-.status-text-idle {
-    color: #fdbb49;
+.discord-card-status.status-idle {
+    color: #e1a845;
 }
 
-.status-text-busy {
-    color: #f04242;
+.discord-card-status.status-busy {
+    color: #d45959;
 }
 
-.status-text-offline {
+.discord-card-status.status-offline {
     color: #848d9a;
 }
 
 
-/* presence sections */
+/* discord card sections */
 
-.presence-section {
+.discord-card-section {
     margin-top: 1rem;
     padding-top: 0.85rem;
     border-top: var(--paper-border);
 }
 
-.presence-section-label {
+.discord-card-label {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -237,17 +269,17 @@
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.09em;
-    color: var(--muted);
+    color: var(--gray);
 }
 
-.presence-item {
+.discord-card-item {
     display: flex;
     align-items: center;
     gap: 0.7rem;
     min-width: 0;
 }
 
-.presence-item-image {
+.discord-card-image {
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -255,12 +287,12 @@
     height: 43px;
     overflow: hidden;
     border-radius: 0.4rem;
-    background: var(--ring);
+    background: var(--white);
     box-shadow: 2px 2px 4px #0003;
     font-size: 1.2rem;
 }
 
-.presence-item-image img {
+.discord-card-image img {
     display: block;
     width: 100%;
     height: 100%;
@@ -268,12 +300,19 @@
     border-radius: inherit;
 }
 
-.presence-item-info {
+.discord-card-image span {
+    font-size: 1.6rem;
+    color: var(--navy-blue);
+    font-family: Arial, sans-serif;
+    line-height: 1;
+}
+
+.discord-card-item-info {
     flex: 1;
     min-width: 0;
 }
 
-.presence-item-title {
+.discord-card-title {
     font-size: 0.8rem;
     font-weight: 600;
     overflow: hidden;
@@ -281,75 +320,88 @@
     white-space: nowrap;
 }
 
-.presence-item-subtitle {
+.discord-card-subtitle {
     margin-top: 3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.7rem;
-    color: var(--muted);
+    color: var(--gray);
 }
 
-.activity-duration {
+.discord-card-activity-time {
     margin-top: 3px;
     font-size: 0.7rem;
-    color: var(--muted);
+    color: var(--gray);
 }
 
-.presence-empty {
+.discord-card-empty {
     margin-top: 0.9rem;
     font-size: 0.75rem;
-    color: var(--muted);
+    color: var(--gray);
 }
 
 
-/* spotify */
+/* discord card image animations */
 
-.spotify-now-playing {
+.discord-card-pfp,
+.discord-card-image,
+.discord-card-spotify-art {
+    transition: transform var(--transition-fast);
+}
+
+.discord-card-pfp:hover,
+.discord-card-image:hover,
+.discord-card-spotify-art:hover {
+    transform: scale(1.1);
+}
+
+
+/* discord card spotify */
+
+.discord-card-spotify-playing {
     margin-top: 4px;
-    color: var(--spotify-text);
+    color: var(--text);
     font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.07em;
 }
 
-.spotify-item .presence-item-title,
-.spotify-item .presence-item-subtitle {
+.discord-card-spotify .discord-card-title,
+.discord-card-spotify .discord-card-subtitle {
     overflow: visible;
     text-overflow: clip;
 }
 
-.spotify-item .presence-item-info {
+.discord-card-spotify .discord-card-item-info {
     min-width: 0;
     overflow: visible;
 }
 
-.spotify-song-link,
-.spotify-artist-link {
+.discord-card-spotify-song-link,
+.discord-card-spotify-artist-link {
     position: relative;
     z-index: 2;
     max-width: 100%;
     font-weight: inherit;
     transform-origin: left center;
-    transition:
-        color var(--transition-fast),
-        transform var(--transition-fast);
+    transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
-.spotify-song-link:hover,
-.spotify-artist-link:hover {
-    color: var(--spotify-text);
+.discord-card-spotify-song-link:hover,
+.discord-card-spotify-artist-link:hover {
+    color: var(--text);
     transform: scale(1.1);
 }
 
 
-/* spotify progress */
+/* discord card spotify progress */
 
-.spotify-progress {
+.discord-card-spotify-progress {
     margin-top: 0.7rem;
 }
 
-.spotify-progress-track {
+.discord-card-spotify-progress-track {
     width: 100%;
     height: 3px;
     overflow: hidden;
@@ -357,48 +409,49 @@
     background: #e0e0e0;
 }
 
-.spotify-progress-fill {
+.discord-card-spotify-progress-fill {
     width: 0;
     height: 100%;
     border-radius: 0.4rem;
-    background: var(--spotify);
+    background: var(--navy-blue);
 }
 
-.spotify-progress-times {
+.discord-card-spotify-progress-times {
     display: flex;
     justify-content: space-between;
     margin-top: 5px;
     font-size: 0.65rem;
-    color: var(--muted);
+    color: var(--navy-blue);
     font-variant-numeric: tabular-nums;
 }
 
 
-/* spotify indicator */
+/* discord card spotify indicator */
 
-.spotify-label {
+.discord-card-spotify-label {
     transition: color var(--transition-fast);
 }
 
-.spotify-active {
-    color: var(--spotify-text);
+.discord-card-spotify-active {
+    color: var(--navy-blue);
 }
 
-.spotify-inactive {
-    color: var(--muted);
+.discord-card-spotify-inactive {
+    color: var(--gray);
 }
 
-.spotify-indicator {
+.discord-card-spotify-indicator {
     width: 6px;
     height: 6px;
     border-radius: 50%;
+    background: currentColor;
     transition: background-color var(--transition-fast);
 }
 
-.spotify-active .spotify-indicator {
-    background: var(--spotify);
-}
+/* mobile */
 
-.spotify-inactive .spotify-indicator {
-    background: var(--muted);
+@media (max-width: 700px) {
+    #discord-button-time {
+        font-size: max(0.8rem, 11px);
+    }
 }
