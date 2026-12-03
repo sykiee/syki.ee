@@ -2,7 +2,8 @@
 // original authors and related references are credited throughout.
 
 
-import { blogPosts as posts } from "./blog-posts.js";
+let blogPosts = [];
+
 
 // custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
 
@@ -78,9 +79,7 @@ try {
 document.body.style.setProperty("--background-url", `url("${backgrounds[backgroundIndex]}")`);
 
 
-// sort journal entries | {https://stackoverflow.com/questions/10123953/}
-
-const blogPosts = [...posts].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+// blog elements
 
 const blogPage = document.getElementById("blog-page");
 const blogButton = document.getElementById("blog-button");
@@ -128,7 +127,7 @@ function waitForImage(image) {
     image.loading = "eager";
 
     if (typeof image.decode === "function") {
-        return image.decode().catch(() => { });
+        return image.decode().catch(() => {});
     }
 
     if (image.complete) return Promise.resolve();
@@ -376,11 +375,6 @@ document.addEventListener("keydown", event => {
     }
 });
 
-updateBlog();
-
-
-// new blog notification | {https://stackoverflow.com/questions/19839860/}
-
 
 // new blog notification | {https://stackoverflow.com/questions/19839860/}
 
@@ -400,8 +394,52 @@ function updateNewTag() {
     updateTag.classList.toggle("show", isNew);
 }
 
-updateNewTag();
 
+// load journal posts | {https://stackoverflow.com/questions/10123953/}
+
+async function loadBlogPosts() {
+    notebookBack.disabled = true;
+    notebookForward.disabled = true;
+    notebookText.textContent = "loading journal posts...";
+
+    try {
+        const response = await fetch(
+            new URL("./blog-posts.json", import.meta.url),
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const posts = await response.json();
+
+        if (!Array.isArray(posts)) {
+            throw new Error("blog-posts.json must contain an array");
+        }
+
+        blogPosts = posts.map(post => ({
+            ...post,
+            images: Array.isArray(post.images) ? post.images : []
+        })).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+
+        currentPost = 0;
+
+        if (!blogPosts.length) {
+            notebookText.textContent = "no journal posts yet.";
+            notebookCounter.textContent = "0/0";
+            return;
+        }
+
+        updateBlog();
+        updateNewTag();
+    } catch (error) {
+        console.error("journal error:", error);
+        notebookText.textContent = "couldn't load journal posts.";
+    }
+}
+
+loadBlogPosts();
 setInterval(updateNewTag, 60000);
 
 
