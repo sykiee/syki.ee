@@ -2,11 +2,12 @@ media:
     input: images/blog
     output: /images/blog
 
+
 content:
     - name: blog
       label: blog
       type: file
-      path: scripts/blog-posts.json
+      path: json/blog-posts.json
       list: true
 
       fields:
@@ -27,3 +28,54 @@ content:
             type: image
             options:
                 multiple: true
+
+
+    - name: status
+      label: status
+      type: file
+      path: json/status.json
+
+      fields:
+          - name: date
+            label: date
+            type: date
+            required: true
+            options:
+                time: true
+                format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+
+          - name: symbol
+            label: symbol
+            type: string
+
+          - name: text
+            label: status
+            type: string
+            required: true
+
+
+    - name: currently
+      label: currently
+      type: file
+      path: json/currently.json
+
+      fields:
+          - name: playing
+            label: currently playing
+            type: string
+
+          - name: listening
+            label: currently listening to
+            type: string
+
+          - name: watching
+            label: currently watching
+            type: string
+
+          - name: reading
+            label: currently reading
+            type: string
+
+          - name: working
+            label: currently working on
+            type: string

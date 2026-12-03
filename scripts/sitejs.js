@@ -127,7 +127,7 @@ function waitForImage(image) {
     image.loading = "eager";
 
     if (typeof image.decode === "function") {
-        return image.decode().catch(() => {});
+        return image.decode().catch(() => { });
     }
 
     if (image.complete) return Promise.resolve();
@@ -404,7 +404,7 @@ async function loadBlogPosts() {
 
     try {
         const response = await fetch(
-            new URL("./blog-posts.json", import.meta.url),
+            new URL("../json/blog-posts.json", import.meta.url),
             { cache: "no-cache" }
         );
 
@@ -443,67 +443,92 @@ loadBlogPosts();
 setInterval(updateNewTag, 60000);
 
 
-// status.cafe widget | {https://status.cafe/current-status}
+// blog status widget
 
-const statusCafe = document.getElementById("statuscafe");
-const statusCafeInner = document.getElementById("statuscafe-inner");
-const statusCafeTime = document.getElementById("statuscafe-time");
+const status = document.getElementById("status");
+const statusSymbol = document.getElementById("status-symbol");
+const statusTime = document.getElementById("status-time");
+const statusText = document.getElementById("status-text");
 
-const statusCafeUrl = "https://status.cafe/users/grasscanons";
+let statusDate = null;
 
+// status timestamp
 
-// status cafe marquee | {https://stackoverflow.com/questions/48322031/}
+function updateStatusTime() {
+    if (!statusDate || !Number.isFinite(statusDate.getTime())) return;
 
-function updateStatusCafeMarquee() {
-    const text = statusCafeInner?.querySelector(".statuscafe-marquee-text");
+    const seconds = Math.max(0, Math.floor((Date.now() - statusDate.getTime()) / 1000));
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (days > 0) {
+        statusTime.textContent = `${days}d ago`;
+    } else if (hours > 0) {
+        statusTime.textContent = `${hours}h ago`;
+    } else if (minutes > 0) {
+        statusTime.textContent = `${minutes}m ago`;
+    } else {
+        statusTime.textContent = "just now";
+    }
+}
+
+// status marquee | {https://stackoverflow.com/questions/48322031/}
+
+function updateStatusMarquee() {
+    const text = statusText.querySelector(".status-marquee-text");
 
     if (!text) return;
 
-    statusCafeInner.classList.toggle("marquee", text.scrollWidth > statusCafeInner.clientWidth);
+    const distance = text.scrollWidth - statusText.clientWidth;
+
+    statusText.classList.toggle("marquee", distance > 0);
+
+    text.style.setProperty("--marquee-distance", `-${Math.max(0, distance)}px`);
 }
 
-if (statusCafeInner && statusCafeTime) {
-    fetch(`${statusCafeUrl}/status.json`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+// load status
 
-            return response.json();
-        })
-        .then(data => {
-            statusCafeTime.textContent = data.timeAgo;
+async function loadStatus() {
+    try {
+        const response = await fetch(
+            new URL("../json/status.json", import.meta.url),
+            { cache: "no-cache" }
+        );
 
-            const text = document.createElement("span");
-
-            text.className = "statuscafe-marquee-text";
-            text.textContent = data.content || "no status yet.";
-
-            statusCafeInner.replaceChildren(text);
-
-            requestAnimationFrame(updateStatusCafeMarquee);
-            document.fonts?.ready.then(updateStatusCafeMarquee);
-        })
-        .catch(() => {
-            statusCafeInner.textContent = "couldn't load status.";
-        });
-}
-
-window.addEventListener("resize", updateStatusCafeMarquee);
-
-if (statusCafe) {
-    statusCafe.setAttribute("role", "link");
-    statusCafe.tabIndex = 0;
-
-    statusCafe.addEventListener("click", () => {
-        window.open(statusCafeUrl, "_blank", "noopener,noreferrer");
-    });
-
-    statusCafe.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            window.open(statusCafeUrl, "_blank", "noopener,noreferrer");
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
-    });
+
+        const data = await response.json();
+
+        statusDate = new Date(data.date);
+        statusSymbol.textContent = data.symbol || "✎";
+
+        const text = document.createElement("span");
+
+        text.className = "status-marquee-text";
+        text.textContent = data.text || "no status yet.";
+
+        statusText.replaceChildren(text);
+
+        updateStatusTime();
+
+        requestAnimationFrame(updateStatusMarquee);
+        document.fonts?.ready.then(updateStatusMarquee);
+
+    } catch (error) {
+        console.error("status error:", error);
+        statusText.textContent = "couldn't load status.";
+    }
+}
+
+if (status && statusSymbol && statusTime && statusText) {
+    loadStatus();
+
+    setInterval(updateStatusTime, 60000);
+
+    window.addEventListener("resize", updateStatusMarquee);
 }
 
 
@@ -535,6 +560,38 @@ if (lastUpdated) {
         })
         .catch(() => {
             lastUpdated.textContent = "unknown";
+        });
+}
+
+
+// currently date update
+
+const currentlyUpdated = document.getElementById("currently-updated");
+
+if (currentlyUpdated) {
+    fetch("https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            return response.json();
+        })
+        .then(data => {
+            const date = new Date(data[0].commit.committer.date)
+                .toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "2-digit",
+                    year: "2-digit",
+                    timeZone: "America/Chicago"
+                })
+                .replace(",", ".")
+                .toLowerCase();
+
+            currentlyUpdated.textContent = date;
+        })
+        .catch(() => {
+            currentlyUpdated.textContent = "unknown";
         });
 }
 
