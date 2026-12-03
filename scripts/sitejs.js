@@ -443,19 +443,19 @@ loadBlogPosts();
 setInterval(updateNewTag, 60000);
 
 
-// blog status widget
+// status
 
 const status = document.getElementById("status");
-const statusSymbol = document.getElementById("status-symbol");
 const statusTime = document.getElementById("status-time");
 const statusText = document.getElementById("status-text");
 
 let statusDate = null;
 
+
 // status timestamp
 
 function updateStatusTime() {
-    if (!statusDate || !Number.isFinite(statusDate.getTime())) return;
+    if (!statusDate) return;
 
     const seconds = Math.max(0, Math.floor((Date.now() - statusDate.getTime()) / 1000));
     const minutes = Math.floor(seconds / 60);
@@ -463,15 +463,16 @@ function updateStatusTime() {
     const days = Math.floor(hours / 24);
 
     if (days > 0) {
-        statusTime.textContent = `${days}d ago`;
+        statusTime.textContent = `${days} ${days === 1 ? "day" : "days"} ago`;
     } else if (hours > 0) {
-        statusTime.textContent = `${hours}h ago`;
+        statusTime.textContent = `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
     } else if (minutes > 0) {
-        statusTime.textContent = `${minutes}m ago`;
+        statusTime.textContent = `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
     } else {
         statusTime.textContent = "just now";
     }
 }
+
 
 // status marquee | {https://stackoverflow.com/questions/48322031/}
 
@@ -487,6 +488,7 @@ function updateStatusMarquee() {
     text.style.setProperty("--marquee-distance", `-${Math.max(0, distance)}px`);
 }
 
+
 // load status
 
 async function loadStatus() {
@@ -501,18 +503,12 @@ async function loadStatus() {
         }
 
         const data = await response.json();
-
-        statusDate = new Date(data.date);
-        statusSymbol.textContent = data.symbol || "✎";
-
         const text = document.createElement("span");
 
         text.className = "status-marquee-text";
         text.textContent = data.text || "no status yet.";
 
         statusText.replaceChildren(text);
-
-        updateStatusTime();
 
         requestAnimationFrame(updateStatusMarquee);
         document.fonts?.ready.then(updateStatusMarquee);
@@ -523,8 +519,39 @@ async function loadStatus() {
     }
 }
 
-if (status && statusSymbol && statusTime && statusText) {
+
+// status date update | {https://stackoverflow.com/questions/67745637/}
+
+async function loadStatusDate() {
+    try {
+        const response = await fetch(
+            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/status.json&per_page=1"
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const date = new Date(data[0]?.commit.committer.date);
+
+        if (!Number.isFinite(date.getTime())) {
+            throw new Error("invalid status date");
+        }
+
+        statusDate = date;
+
+        updateStatusTime();
+
+    } catch (error) {
+        console.error("status date error:", error);
+        statusTime.textContent = "unknown";
+    }
+}
+
+if (status && statusTime && statusText) {
     loadStatus();
+    loadStatusDate();
 
     setInterval(updateStatusTime, 60000);
 
@@ -564,7 +591,7 @@ if (lastUpdated) {
 }
 
 
-// currently date update
+// currently date update | {https://stackoverflow.com/questions/67745637/}
 
 const currentlyUpdated = document.getElementById("currently-updated");
 
