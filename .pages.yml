@@ -12,8 +12,8 @@ content:
 
       fields:
           - name: date
-            label: date
             type: date
+            hidden: true
             required: true
             options:
                 format: "yyyy-MM-dd"
