@@ -593,33 +593,75 @@ if (lastUpdated) {
 
 // currently date update | {https://stackoverflow.com/questions/67745637/}
 
+const currently = document.getElementById("currently");
 const currentlyUpdated = document.getElementById("currently-updated");
 
-if (currentlyUpdated) {
-    fetch("https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1")
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+async function loadCurrently() {
+    try {
+        const response = await fetch(
+            new URL("../json/currently.json", import.meta.url),
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const fields = [
+            "playing",
+            "listening",
+            "watching",
+            "reading",
+            "working"
+        ];
+
+        fields.forEach(field => {
+            const element = document.getElementById(`currently-${field}`);
+
+            if (element) {
+                element.textContent = data[field] || "—";
             }
-
-            return response.json();
-        })
-        .then(data => {
-            const date = new Date(data[0].commit.committer.date)
-                .toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    year: "2-digit",
-                    timeZone: "America/Chicago"
-                })
-                .replace(",", ".")
-                .toLowerCase();
-
-            currentlyUpdated.textContent = date;
-        })
-        .catch(() => {
-            currentlyUpdated.textContent = "unknown";
         });
+
+    } catch (error) {
+        console.error("currently error:", error);
+    }
+}
+
+// currently date update
+
+async function loadCurrentlyDate() {
+    try {
+        const response = await fetch(
+            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1"
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        currentlyUpdated.textContent = new Date(data[0].commit.committer.date)
+            .toLocaleDateString("en-US", {
+                month: "short",
+                day: "2-digit",
+                year: "2-digit",
+                timeZone: "America/Chicago"
+            })
+            .replace(",", ".")
+            .toLowerCase();
+
+    } catch (error) {
+        currentlyUpdated.textContent = "unknown";
+    }
+}
+
+if (currently && currentlyUpdated) {
+    loadCurrently();
+    loadCurrentlyDate();
 }
 
 
