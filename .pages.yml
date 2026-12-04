@@ -52,10 +52,6 @@ content:
             label: currently playing
             type: string
 
-          - name: listening
-            label: currently listening to
-            type: string
-
           - name: watching
             label: currently watching
             type: string
