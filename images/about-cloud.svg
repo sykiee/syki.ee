@@ -1,33 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 288 122"
+    viewBox="0 0 288 174"
     preserveAspectRatio="none">
 
     <defs>
-        <g id="cloud">
-            <path d="
-                M35 13 H50
-                C56 1 76 1 83 13
-                H251 Q275 13 275 37
-                C286 37 286 55 275 56
-                V68 Q275 91 252 91
-                C250 105 227 106 222 91
-                H37 Q13 91 13 68
-                V61 C2 61 2 42 13 42
-                V36 Q13 13 35 13 Z
-            "/>
-
-            <circle cx="269" cy="108" r="6"/>
-        </g>
+        <path id="cloud" d="
+            M35 13 H50
+            C56 1 76 1 83 13
+            H251 Q275 13 275 37
+            V69
+            C286 69 286 87 275 88
+            V134 Q275 157 252 157
+            C250 171 227 172 222 157
+            H37 Q13 157 13 134
+            V93
+            C2 93 2 74 13 74
+            V36 Q13 13 35 13 Z
+        "/>
     </defs>
 
-    <!-- outer ring -->
     <use href="#cloud"
         fill="#f6f5f4"
         stroke="#f6f5f4"
         stroke-width="8"
         stroke-linejoin="round"/>
 
-    <!-- dashed outline -->
     <use href="#cloud"
         fill="#f6f5f4"
         stroke="#151514"

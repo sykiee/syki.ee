@@ -7,16 +7,16 @@ let blogPosts = [];
 
 // custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
 
-(function ($) {
-    $(document).ready(function () {
-        $("[title]").not("#discord-card [title]").style_my_tooltips({
+if (typeof jQuery !== "undefined" && jQuery.fn.style_my_tooltips) {
+    jQuery(document).ready(function () {
+        jQuery("[title]").not("#discord-card [title]").style_my_tooltips({
             tip_follows_cursor: true,
             tip_delay_time: 100,
             tip_fade_speed: 200,
             attribute: "title"
         });
     });
-})(jQuery);
+}
 
 
 // loading screen | {https://stackoverflow.com/questions/1853662/}
@@ -157,6 +157,7 @@ async function openBlog() {
             ...images.map(waitForImage),
             document.fonts?.ready
         ]),
+
         new Promise(resolve => {
             timeout = setTimeout(resolve, 4000);
         })
@@ -209,6 +210,7 @@ const nextImage = document.getElementById("notebook-image-next");
 
 let currentPost = 0;
 let currentImage = 0;
+let imageCloseTimer;
 
 function updateBlog() {
     const post = blogPosts[currentPost];
@@ -251,6 +253,7 @@ function updateBlog() {
     });
 
     notebookText.textContent = post.text || "";
+    notebookText.scrollTop = 0;
     notebookCounter.textContent = `${currentPost + 1}/${blogPosts.length}`;
 
     notebookBack.disabled = currentPost === blogPosts.length - 1;
@@ -270,9 +273,11 @@ function updateExpandedImage() {
 }
 
 function openBlogImage(index) {
-    const images = blogPosts[currentPost].images;
+    const images = blogPosts[currentPost]?.images;
 
-    if (!images.length) return;
+    if (!images?.length) return;
+
+    clearTimeout(imageCloseTimer);
 
     currentImage = index;
     updateExpandedImage();
@@ -286,8 +291,17 @@ function openBlogImage(index) {
 }
 
 function closeBlogImage() {
+    if (!imageViewer.classList.contains("open")) return;
+
     imageViewer.classList.remove("open");
-    expandedImage.removeAttribute("src");
+
+    clearTimeout(imageCloseTimer);
+
+    imageCloseTimer = setTimeout(() => {
+        if (!imageViewer.classList.contains("open")) {
+            expandedImage.removeAttribute("src");
+        }
+    }, 250);
 }
 
 function changeBlogImage(direction) {
@@ -433,6 +447,7 @@ async function loadBlogPosts() {
 
         updateBlog();
         updateNewTag();
+
     } catch (error) {
         console.error("journal error:", error);
         notebookText.textContent = "couldn't load journal posts.";
@@ -481,11 +496,11 @@ function updateStatusMarquee() {
 
     if (!text) return;
 
-    const distance = text.scrollWidth - statusText.clientWidth;
+    const distance = Math.max(0, text.scrollWidth - statusText.clientWidth);
 
     statusText.classList.toggle("marquee", distance > 0);
 
-    text.style.setProperty("--marquee-distance", `-${Math.max(0, distance)}px`);
+    text.style.setProperty("--marquee-distance", `-${distance}px`);
 }
 
 
@@ -559,6 +574,108 @@ if (status && statusTime && statusText) {
 }
 
 
+// spotify playlists | {https://developer.spotify.com/documentation/embeds/reference/oembed}
+
+const phoneContent = document.getElementById("phone-content");
+
+async function createPlaylist(playlist) {
+    const link = document.createElement("a");
+
+    link.className = "phone-playlist";
+    link.href = playlist.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    const info = document.createElement("div");
+    info.className = "phone-playlist-info";
+
+    const name = document.createElement("span");
+    name.className = "phone-playlist-name";
+
+    try {
+        const response = await fetch(
+            `https://open.spotify.com/oembed?url=${encodeURIComponent(playlist.url)}`
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.thumbnail_url) {
+            const image = document.createElement("img");
+
+            image.src = data.thumbnail_url;
+            image.alt = "";
+            image.loading = "lazy";
+            image.decoding = "async";
+
+            link.appendChild(image);
+        }
+
+        name.textContent = data.title || "spotify playlist";
+
+    } catch (error) {
+        console.error("playlist error:", error);
+        name.textContent = "open playlist ↗";
+    }
+
+    info.appendChild(name);
+
+    if (playlist.description) {
+        const description = document.createElement("span");
+
+        description.className = "phone-playlist-description";
+        description.textContent = playlist.description;
+
+        info.appendChild(description);
+    }
+
+    link.appendChild(info);
+
+    return link;
+}
+
+
+// load playlists
+
+async function loadPlaylists() {
+    phoneContent.textContent = "loading playlists...";
+
+    try {
+        const response = await fetch(
+            new URL("../json/playlists.json", import.meta.url),
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const playlists = await response.json();
+
+        const items = await Promise.all(
+            playlists.map(createPlaylist)
+        );
+
+        phoneContent.replaceChildren(...items);
+
+        if (!items.length) {
+            phoneContent.textContent = "no playlists yet.";
+        }
+
+    } catch (error) {
+        console.error("playlists error:", error);
+        phoneContent.textContent = "couldn't load playlists.";
+    }
+}
+
+if (phoneContent) {
+    loadPlaylists();
+}
+
+
 // footer date update | {https://stackoverflow.com/questions/67745637/}
 
 const lastUpdated = document.getElementById("last-updated");
@@ -591,103 +708,11 @@ if (lastUpdated) {
 }
 
 
-// currently date update | {https://stackoverflow.com/questions/67745637/}
-
-const currently = document.getElementById("currently");
-const currentlyUpdated = document.getElementById("currently-updated");
-
-async function loadCurrently() {
-    try {
-        const response = await fetch(
-            new URL("../json/currently.json", import.meta.url),
-            { cache: "no-cache" }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        const fields = [
-            "playing",
-            "listening",
-            "watching",
-            "reading",
-            "working"
-        ];
-
-        fields.forEach(field => {
-            const element = document.getElementById(`currently-${field}`);
-
-            if (element) {
-                element.textContent = data[field] || "—";
-            }
-        });
-
-    } catch (error) {
-        console.error("currently error:", error);
-    }
-}
-
-// currently date update
-
-async function loadCurrentlyDate() {
-    try {
-        const response = await fetch(
-            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1"
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        currentlyUpdated.textContent = new Date(data[0].commit.committer.date)
-            .toLocaleDateString("en-US", {
-                month: "short",
-                day: "2-digit",
-                year: "2-digit",
-                timeZone: "America/Chicago"
-            })
-            .replace(",", ".")
-            .toLowerCase();
-
-    } catch (error) {
-        currentlyUpdated.textContent = "unknown";
-    }
-}
-
-if (currently && currentlyUpdated) {
-    loadCurrently();
-    loadCurrentlyDate();
-}
-
-
-// global click sound | {https://stackoverflow.com/questions/71462733/}
+// sound effects | {https://stackoverflow.com/questions/71462733/, https://stackoverflow.com/questions/8489710/}
 
 const tapSound = new Audio(
     new URL("../audio/tap.mp3", import.meta.url).href
 );
-
-tapSound.preload = "auto";
-tapSound.volume = 0.25;
-
-document.addEventListener("click", event => {
-    if (event.target.closest("#aquarium-button, #blog-button")) {
-        return;
-    }
-
-    tapSound.currentTime = 0;
-
-    tapSound.play().catch(error => {
-        console.error("audio playback error:", error);
-    });
-});
-
-
-// button sound effects | {https://stackoverflow.com/questions/8489710/}
 
 const aquariumSound = new Audio(
     new URL("../audio/fish-swim.ogg", import.meta.url).href
@@ -697,11 +722,10 @@ const journalSound = new Audio(
     new URL("../audio/book-turn.mp3", import.meta.url).href
 );
 
-aquariumSound.preload = "auto";
-aquariumSound.volume = 0.25;
-
-journalSound.preload = "auto";
-journalSound.volume = 0.25;
+[tapSound, aquariumSound, journalSound].forEach(sound => {
+    sound.preload = "auto";
+    sound.volume = 0.25;
+});
 
 function playSound(sound) {
     sound.currentTime = 0;
@@ -711,10 +735,77 @@ function playSound(sound) {
     });
 }
 
-document.getElementById("aquarium-button")?.addEventListener("click", () => {
-    playSound(aquariumSound);
+document.addEventListener("click", event => {
+    if (event.target.closest("#aquarium-button")) {
+        playSound(aquariumSound);
+    } else if (event.target.closest("#blog-button")) {
+        playSound(journalSound);
+    } else {
+        playSound(tapSound);
+    }
 });
 
-document.getElementById("blog-button")?.addEventListener("click", () => {
-    playSound(journalSound);
+
+// credits popup
+
+const creditsPage = document.getElementById("credits-page");
+const creditsButton = document.getElementById("credits-button");
+const creditsClipboard = document.getElementById("credits-clipboard");
+
+function openCredits() {
+    if (!creditsPage || creditsPage.classList.contains("open")) return;
+
+    creditsPage.inert = false;
+    creditsPage.classList.add("open");
+    document.body.classList.add("credits-open");
+
+    creditsClipboard?.focus({ preventScroll: true });
+}
+
+function closeCredits() {
+    if (!creditsPage?.classList.contains("open")) return;
+
+    creditsPage.classList.remove("open");
+    document.body.classList.remove("credits-open");
+
+    creditsButton?.focus({ preventScroll: true });
+    creditsPage.inert = true;
+}
+
+creditsButton?.addEventListener("click", openCredits);
+
+creditsPage?.addEventListener("click", event => {
+    if (event.target === creditsPage) {
+        closeCredits();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (!creditsPage?.classList.contains("open")) return;
+
+    if (event.key === "Escape") {
+        closeCredits();
+    }
+
+    if (event.key === "Tab") {
+        const links = [...creditsPage.querySelectorAll("a[href], button:not(:disabled)")];
+        const first = links[0];
+        const last = links[links.length - 1];
+
+        if (!first) {
+            event.preventDefault();
+            return;
+        }
+
+        if (event.shiftKey && (
+            document.activeElement === first ||
+            document.activeElement === creditsClipboard
+        )) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
 });

@@ -36,7 +36,9 @@ html {
     overflow-y: auto;
 }
 
-html:has(body.blog-open) {
+html:has(body.blog-open, body.credits-open),
+body.blog-open,
+body.credits-open {
     overflow: hidden;
 }
 
@@ -75,7 +77,7 @@ a {
 
 a:hover {
     color: #a6a6a0;
-    transform: scale(1.1);
+    transform: scale(1.06);
 }
 
 button {
@@ -179,7 +181,7 @@ body.loaded :is(.logo, #header, #nav-bar, #discord-button, #footer) {
     }
 }
 
-body.animations-finished #about {
+body.animations-finished #status {
     animation: gentleFloat 5s ease-in-out infinite;
     backface-visibility: hidden;
 }
@@ -218,7 +220,7 @@ body.animations-finished #about {
 }
 
 .logo:hover {
-    transform: scale(1.1);
+    transform: scale(1.06);
 }
 
 
@@ -233,9 +235,99 @@ body.animations-finished #about {
 
 #header-inner {
     display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#header-content {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
+}
+
+#about-containers {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+
+/* status */
+
+#status {
+    position: relative;
+    isolation: isolate;
+    bottom: 1.9rem;
+    left: 6.2rem;
+    z-index: 2;
+    width: 16.4rem;
+    max-width: 100%;
+    min-height: 3.4rem;
+    padding: 0.6rem 0.9rem;
+    color: var(--text);
+    background: transparent;
+    font-size: 0.85rem;
+    transition: transform var(--transition-fast);
+}
+
+#status::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.75rem -1.65rem;
+    z-index: -1;
+    background: url("../images/status-cloud.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+#status-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+}
+
+#status:hover {
+    transform: scale(1.06);
+}
+
+#status-time {
+    display: inline-block;
+    font-weight: bold;
+    color: var(--gray);
+}
+
+#status-text {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: center;
+}
+
+#status-text.marquee {
+    text-align: left;
+}
+
+#status-text.marquee .status-marquee-text {
+    animation: statusMarquee 6s linear infinite;
+}
+
+@keyframes statusMarquee {
+
+    0%,
+    15% {
+        transform: translateX(0);
+    }
+
+    80%,
+    100% {
+        transform: translateX(var(--marquee-distance));
+    }
 }
 
 
@@ -243,20 +335,28 @@ body.animations-finished #about {
 
 #about {
     position: relative;
-    bottom: 5.1rem;
-    left: 2.3rem;
+    bottom: 1.1rem;
+    left: 1.2rem;
     z-index: 1;
-    width: 16.4rem;
+    width: 18rem;
     max-width: calc(100vw - 2rem);
-    height: 4.9rem;
-    padding: 0.5rem;
+    height: 10.9rem;
     color: var(--text);
-    background: transparent;
+    background: url("../images/about-cloud.svg") center / 100% 100% no-repeat;
     transition: transform var(--transition-fast);
 }
 
 #about:hover {
-    transform: scale(1.05);
+    transform: scale(1.06);
+}
+
+#about-inner {
+    position: absolute;
+    inset: 16% 12% 22% 9%;
+    padding: 0.2rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 #about p {
@@ -265,34 +365,17 @@ body.animations-finished #about {
     text-align: center;
 }
 
-#about::before {
-    content: "";
-    position: absolute;
-    inset: -0.8rem -0.8rem -1.9rem;
-    z-index: -1;
-    background: url("../images/about-cloud.svg") center / 100% 100% no-repeat;
-    pointer-events: none;
-}
-
-#about-inner {
-    position: relative;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
 
 /* creature */
 
 .creature {
     display: block;
-    width: 17.5rem;
-    margin-left: -1.5rem;
+    width: 14.5rem;
     transition: transform var(--transition-fast);
 }
 
 .creature:hover {
-    transform: scale(1.1);
+    transform: scale(1.06);
 }
 
 
@@ -363,7 +446,7 @@ body.animations-finished #about {
 
 #aquarium-button:hover,
 #blog-button:hover {
-    transform: rotate(3deg) scale(1.1);
+    transform: scale(1.06);
 }
 
 
@@ -443,7 +526,7 @@ body.animations-finished #about {
 
 .footer-heart:hover {
     color: #e57373;
-    transform: scale(1.4);
+    transform: scale(1.06);
 }
 
 
@@ -468,31 +551,66 @@ body.animations-finished #about {
 
 /* scrollbar */
 
+* {
+    --scrollbar-thumb: #a3a3a3;
+    --scrollbar-hover: #8a8a8a;
+
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+}
+
+#notebook-images,
+#clipboard-content {
+    --scrollbar-thumb: #6b4836;
+    --scrollbar-hover: #4e3023;
+}
+
 ::-webkit-scrollbar {
-    width: 12px;
+    width: 8px;
     height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--white);
-    border-radius: 4px;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #a3a3a3;
-    border: 2px solid #fff;
+    background: var(--scrollbar-thumb);
+    border: none;
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-    background: #8a8a8a;
+    background: var(--scrollbar-hover);
 }
 
 @supports not selector(::-webkit-scrollbar) {
     * {
         scrollbar-width: thin;
-        scrollbar-color: #a3a3a3 var(--white);
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}
+
+
+/* notebook images, clipboard scrollbar*/
+
+#notebook-images::-webkit-scrollbar-thumb,
+#clipboard-content::-webkit-scrollbar-thumb {
+    background: #6b4836;
+}
+
+#notebook-images::-webkit-scrollbar-thumb:hover,
+#notebook-images::-webkit-scrollbar-thumb:active,
+#clipboard-content::-webkit-scrollbar-thumb:hover,
+#clipboard-content::-webkit-scrollbar-thumb:active {
+    background: #4e3023;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    #notebook-images,
+    #clipboard-content {
+        scrollbar-color: #6b4836 transparent;
     }
 }
 
@@ -512,7 +630,7 @@ body.animations-finished #about {
     #main-page {
         width: 100%;
         gap: 1.25rem;
-        padding: 1rem 0.75rem 2rem;
+        padding: 1rem 1rem 2rem;
     }
 
     body::before {
@@ -524,19 +642,78 @@ body.animations-finished #about {
     }
 
     #header {
-        margin-top: 2.5rem;
+        margin-top: 1.5rem;
     }
 
     #header-inner {
-        flex-shrink: 0;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #header-content {
+        width: 100%;
+        max-width: 33.5rem;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    #about-containers {
+        flex: 1 1 18rem;
+        max-width: 18rem;
+        min-width: 0;
+        gap: 2rem;
+    }
+
+    #status {
+        bottom: 0;
+        left: 5.6rem;
+        width: 16.4rem;
+        max-width: calc(100% - 1.5rem);
+        min-height: 3.4rem;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    #status::before {
+        inset: -0.6rem -0.65rem -1.4rem;
+    }
+
+    #status-header {
+        gap: 0.3rem;
+        margin-bottom: 0.3rem;
     }
 
     #about {
-        bottom: 4.8rem;
-        left: 2rem;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 18rem;
+        height: auto;
+        aspect-ratio: 288 / 174;
+    }
+
+    #about-inner {
+        inset: 16% 12% 22% 9%;
+        padding: 0.15rem;
+        font-size: max(0.95rem, 12px);
+        touch-action: pan-y;
+    }
+
+    #about p {
+        line-height: 1.2;
+    }
+
+    .creature {
+        flex: 0 0 40%;
+        width: 40%;
+        max-width: 14.5rem;
+        min-width: 0;
+        height: auto;
     }
 
     #nav-bar {
+        max-width: 100%;
+        flex-wrap: wrap;
         gap: 0.7rem;
         padding: 0.8rem 0.5rem;
     }

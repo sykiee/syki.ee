@@ -35,7 +35,7 @@
 }
 
 #discord-button:hover {
-    transform: scale(1.1);
+    transform: scale(1.06);
 }
 
 .discord-button-pfp {
@@ -198,7 +198,7 @@
 }
 
 .discord-card-badge:hover {
-    transform: scale(1.15);
+    transform: scale(1.06);
 }
 
 
@@ -345,15 +345,13 @@
 /* discord card image animations */
 
 .discord-card-pfp,
-.discord-card-image,
-.discord-card-spotify-art {
+.discord-card-image {
     transition: transform var(--transition-fast);
 }
 
 .discord-card-pfp:hover,
-.discord-card-image:hover,
-.discord-card-spotify-art:hover {
-    transform: scale(1.1);
+.discord-card-image:hover {
+    transform: scale(1.06);
 }
 
 
@@ -371,11 +369,12 @@
 .discord-card-spotify .discord-card-subtitle {
     overflow: visible;
     text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .discord-card-spotify .discord-card-item-info {
     min-width: 0;
-    overflow: visible;
 }
 
 .discord-card-spotify-song-link,
@@ -391,7 +390,7 @@
 .discord-card-spotify-song-link:hover,
 .discord-card-spotify-artist-link:hover {
     color: var(--text);
-    transform: scale(1.1);
+    transform: scale(1.06);
 }
 
 

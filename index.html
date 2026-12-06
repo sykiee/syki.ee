@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>bruce</title>
-  <link rel="shortcut icon" type="image/x-icon" href="images/icon2.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="images/transparent.ico">
   <link rel="stylesheet" href="css/main.css">
 </head>
 
@@ -18,14 +18,26 @@
       <img class="logo" src="images/logo.svg">
       <div id="header">
         <div id="header-inner">
-          <div id="about">
-            <div id="about-inner">
-              <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
-                making things, learning new stuff, and meeting new people!
-                i can be a bit avoidant sometimes so please bear with me, i still want to get to know you!</p>
+          <div id="header-content">
+            <div id="about-containers">
+              <div id="status">
+                <div id="status-header">
+                  <span title="thinking about...">💬</span>
+                  <span id="status-time"></span>
+                </div>
+                <div id="status-text"></div>
+              </div>
+              <div id="about">
+                <div id="about-inner">
+                  <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
+                    making things, learning new stuff, and meeting new people! i can be a bit avoidant sometimes so
+                    please
+                    bear with me, i still want to get to know you!</p>
+                </div>
+              </div>
             </div>
+            <img class="creature" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
           </div>
-          <img class="creature" src="images/dacougar3.gif" title="drawn by @kylorunn on vgen!">
         </div>
       </div>
       <div id="nav-bar">
@@ -63,36 +75,10 @@
     <div id="blog-page">
       <div id="blog-notebook">
 
-        <div id="status">
-          <span title="thinking about...">💬</span>
-          <span id="status-time"></span>
-          <div id="status-text"></div>
-        </div>
-
-        <div id="currently">
-          <div id="currently-inner">
-            <div id="currently-header">
-              <span>currently...</span>
-              <span id="currently-updated"></span>
-            </div>
-            <div id="currently-content">
-              <div>
-                <span>playing</span>
-                <span id="currently-playing"></span>
-              </div>
-              <div>
-                <span>watching</span>
-                <span id="currently-watching"></span>
-              </div>
-              <div>
-                <span>reading</span>
-                <span id="currently-reading"></span>
-              </div>
-              <div>
-                <span>working on</span>
-                <span id="currently-working"></span>
-              </div>
-            </div>
+        <div id="spotify-phone">
+          <div id="phone-inner">
+            <div id="phone-header">my playlists ♪</div>
+            <div id="phone-content"></div>
           </div>
         </div>
 
@@ -122,9 +108,78 @@
         <button id="notebook-image-next">›</button>
       </div>
     </div>
+
+    <div id="credits-page">
+      <div id="credits-clipboard">
+        <div id="clipboard-inner">
+          <div id="clipboard-header">
+            <h2 id="clipboard-title">credits + resources</h2>
+          </div>
+
+          <div id="clipboard-content">
+            <div class="clipboard-section">
+              <h3>assets + artwork</h3>
+              <div class="clipboard-item">
+                <a href="https://unsplash.com/" target="_blank">
+                  unsplash
+                </a>
+                <p>huge collection of free, high-quality images used for the backgrounds.</p>
+              </div>
+              <div class="clipboard-item">
+                <a href="https://vgen.co/kylorunn" target="_blank">
+                  pagedolls
+                </a>
+                <p>all pagedolls were drawn by the amazing @kylorunn on vgen.co!</p>
+              </div>
+            </div>
+
+            <div class="clipboard-section">
+              <h3>resources used for this site</h3>
+              <div class="clipboard-item">
+                <a href="https://stackoverflow.com/" target="_blank">
+                  stack overflow
+                </a>
+                <p>helpful answers to all sorts of coding questions.</p>
+              </div>
+              <div class="clipboard-item">
+                <a href="https://manos.malihu.gr/style-my-tooltips-jquery-plugin/" target="_blank">
+                  style-my-tooltips
+                </a>
+                <p>the custom tooltips used throughout my website.</p>
+              </div>
+              <div class="clipboard-item">
+                <a href="https://github.com/Phineas/lanyard" target="_blank">
+                  lanyard
+                </a>
+                <p>the api behind my discord presence widget.</p>
+              </div>
+              <div class="clipboard-item">
+                <a href="https://pagescms.org/" target="_blank">
+                  pagescms
+                </a>
+                <p>the content manager used for the blog and status.</p>
+              </div>
+            </div>
+
+            <p class="clipboard-note">
+              all javascript credits and references can be found
+              within the source code of this website.
+            </p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="footer">
-      <p>last updated on <b><span id="last-updated"></span></b> / made with <b class="footer-heart">♥</b> by
-        <b>bruce</b>
+      <p>
+        last updated on <b><span id="last-updated"></span></b> /
+        made with <b class="footer-heart">♥</b> by <b>bruce</b>
+      </p>
+      <p>
+        <button id="credits-button" title="credits + resources">
+          credits + resources
+        </button>
       </p>
     </div>
   </div>

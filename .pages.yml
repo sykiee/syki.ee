@@ -42,24 +42,18 @@ content:
             required: true
 
 
-    - name: currently
-      label: currently
+    - name: playlists
+      label: playlists
       type: file
-      path: json/currently.json
+      path: json/playlists.json
+      list: true
 
       fields:
-          - name: playing
-            label: currently playing
+          - name: url
+            label: spotify link
             type: string
+            required: true
 
-          - name: watching
-            label: currently watching
-            type: string
-
-          - name: reading
-            label: currently reading
-            type: string
-
-          - name: working
-            label: currently working on
-            type: string
+          - name: description
+            label: description
+            type: text
