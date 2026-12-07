@@ -1,0 +1,51 @@
+name: build and deploy website
+
+on:
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: checkout repository
+              uses: actions/checkout@v6
+
+            - name: setup python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+
+            - name: install pillow
+              run: python -m pip install Pillow
+
+            - name: generate gallery thumbnails
+              run: python scripts/generate-thumbnails.py
+
+            - name: configure github pages
+              uses: actions/configure-pages@v5
+
+            - name: upload website
+              uses: actions/upload-pages-artifact@v4
+              with:
+                  path: "."
+
+            - name: deploy website
+              id: deployment
+              uses: actions/deploy-pages@v4
