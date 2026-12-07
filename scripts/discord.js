@@ -121,12 +121,11 @@ function updateDiscordCard() {
         <div class="discord-card-inner">
             <div class="discord-card-profile">
                 <div class="discord-card-pfp">
-                    <img src="${escapeText(getPfp(user))}" alt="">
+                    <img src="${escapeText(getPfp(user))}">
 
                     ${decoration ? `
                         <img class="discord-card-pfp-decoration"
-                            src="${escapeText(decoration)}"
-                            alt="">
+                            src="${escapeText(decoration)}">
                     ` : ""}
 
                     <span class="discord-card-dot status-${status}"></span>
@@ -178,7 +177,7 @@ function initDiscordTooltips() {
 
 // discord card badges | {https://github.com/Riyoway/discord-badges-assets}
 
-const badgeCDN = "https://cdn.jsdelivr.net/gh/Riyoway/discord-badges-assets@main/assets/profile/";
+const badgeCDN = "https://raw.githubusercontent.com/Riyoway/discord-badges-assets/main/assets/profile/";
 
 const discordBadges = [
     { flag: 1 << 0, name: "discord staff", icon: "discord-staff.svg" },
@@ -216,7 +215,6 @@ function getDiscordBadges(user) {
                 <img class="discord-card-badge"
                     src="${escapeText(new URL(badge.icon, badgeCDN).href)}"
                     title="${escapeText(badge.name)}"
-                    alt="${escapeText(badge.name)}"
                     decoding="async">
             `).join("")}
         </div>
@@ -313,7 +311,7 @@ function getActivityHTML(activities) {
                     <div class="discord-card-item">
                         <div class="discord-card-image" title="${escapeText(activityName)}">
                             ${image
-                                ? `<img src="${escapeText(image)}" alt="">`
+                                ? `<img src="${escapeText(image)}">`
                                 : `<span>✦</span>`
                             }
                         </div>
@@ -409,7 +407,7 @@ function getSpotifyHTML(spotify) {
             <div class="discord-card-item discord-card-spotify">
                 <div class="discord-card-image discord-card-spotify-art" title="${escapeText(albumName)}">
                     ${spotify.album_art_url
-                        ? `<img src="${escapeText(spotify.album_art_url)}" alt="">`
+                        ? `<img src="${escapeText(spotify.album_art_url)}">`
                         : `<span>♪</span>`
                     }
                 </div>
@@ -513,7 +511,6 @@ function toggleDiscordCard(open) {
     if (!discordCard || !discordButton) return;
 
     discordCard.classList.toggle("open", open);
-    discordButton.setAttribute("aria-expanded", String(open));
 
     if (open) {
         updateActivityTime();
@@ -522,21 +519,12 @@ function toggleDiscordCard(open) {
 }
 
 if (discordButton && discordCard) {
-    discordButton.setAttribute("aria-controls", "discord-card");
-    discordButton.setAttribute("aria-expanded", "false");
-
     discordButton.addEventListener("click", () => {
         toggleDiscordCard(!discordCardIsOpen());
     });
 
     document.addEventListener("click", event => {
         if (!event.target.closest("#discord-widget")) {
-            toggleDiscordCard(false);
-        }
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
             toggleDiscordCard(false);
         }
     });

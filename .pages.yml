@@ -1,34 +1,31 @@
 media:
-    input: images/blog
-    output: /images/blog
-
+    input: images/gallery
+    output: /images/gallery
 
 content:
-    - name: blog
-      label: blog
+    - name: gallery
+      label: photo gallery
       type: file
-      path: json/blog-posts.json
+      path: json/gallery-posts.json
       list: true
 
       fields:
           - name: date
+            label: date
             type: date
-            hidden: true
             required: true
             options:
                 format: "yyyy-MM-dd"
 
           - name: text
-            label: blog entry
+            label: optional caption
             type: text
-            required: true
 
           - name: images
             label: photos
             type: image
             options:
                 multiple: true
-
 
     - name: status
       label: status
@@ -40,7 +37,6 @@ content:
             label: status
             type: string
             required: true
-
 
     - name: playlists
       label: playlists

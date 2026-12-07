@@ -13,6 +13,7 @@
   <div id="loading-screen">
     <p class="loading-face">╰૮₍ >\./< ₎ა╯</p>
   </div>
+
   <div class="page-wrapper">
     <div id="main-page">
       <img class="logo" src="images/logo.svg">
@@ -31,20 +32,30 @@
                 <div id="about-inner">
                   <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
                     making things, learning new stuff, and meeting new people! i can be a bit avoidant sometimes so
-                    please
-                    bear with me, i still want to get to know you!</p>
+                    please bear with me, i still want to get to know you!</p>
                 </div>
               </div>
             </div>
+            <button id="mobile-phone-toggle" type="button" title="my playlists"></button>
             <img class="creature" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
           </div>
         </div>
       </div>
+      <div id="spotify-phone">
+        <button id="phone-toggle" type="button" title="my playlists"></button>
+        <div id="phone-inner" inert>
+          <div id="phone-header">my playlists ♪</div>
+          <div id="phone-content">
+            loading playlists...
+          </div>
+        </div>
+      </div>
+      <div id="phone-backdrop"></div>
       <div id="nav-bar">
         <button id="aquarium-button" title="my aquarium (coming soon!)">
           <img src="images/clownfish.png">
         </button>
-        <button id="blog-button" title="my journal">
+        <button id="gallery-button" type="button" title="my scrapbook">
           <img src="images/notepad-icon.png">
           <span class="update-tag">new!</span>
         </button>
@@ -58,7 +69,6 @@
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ?" title="youtube" target="_blank"
           class="social-icon" style="--icon: url('../images/youtube.svg')"></a>
       </div>
-
       <div id="discord-widget">
         <div id="discord-card">loading...</div>
         <button id="discord-button">
@@ -69,53 +79,46 @@
           <span id="discord-button-time"></span>
         </button>
       </div>
-
     </div>
-
-    <div id="blog-page">
-      <div id="blog-notebook">
-
-        <div id="spotify-phone">
-          <div id="phone-inner">
-            <div id="phone-header">my playlists ♪</div>
-            <div id="phone-content"></div>
+    <div id="gallery-page" inert>
+      <div id="gallery-layout">
+        <div id="gallery-book">
+          <div id="gallery-header">
+            <h2 id="gallery-title">[ bruce's scrapbook ]</h2>
+            <button id="gallery-close" type="button">×</button>
           </div>
-        </div>
-
-        <div id="notebook-inner">
-          <div id="notebook-header">
-            <span id="notebook-date"></span>
-            <span id="notebook-posted"></span>
-            <span id="notebook-ago"></span>
+          <p id="gallery-message" hidden></p>
+          <div id="gallery-notebook">
+            <div id="notebook-left" class="gallery-sheet"></div>
+            <div id="notebook-right" class="gallery-sheet"></div>
           </div>
-
-          <div id="notebook-text"></div>
-
-          <div id="notebook-image-container">
-            <div id="notebook-images"></div>
-          </div>
-
           <div id="notebook-navigation">
-            <button id="notebook-back">←</button>
-            <span id="notebook-counter"></span>
-            <button id="notebook-forward">→</button>
+            <button id="notebook-back" type="button" disabled>←</button>
+            <span id="notebook-counter">0 / 0</span>
+            <button id="notebook-forward" type="button" disabled>→</button>
           </div>
         </div>
       </div>
-      <div id="notebook-image-viewer">
-        <button id="notebook-image-previous">‹</button>
-        <img id="notebook-expanded-image">
-        <button id="notebook-image-next">›</button>
+      <div id="notebook-image-viewer" inert>
+        <div id="notebook-image-container">
+          <div id="notebook-image-wrapper">
+            <button id="notebook-image-close" type="button">×</button>
+            <img id="notebook-expanded-image">
+          </div>
+          <div id="notebook-image-caption">
+            <span id="notebook-image-date"></span>
+            <span id="notebook-image-text"></span>
+          </div>
+        </div>
       </div>
     </div>
-
     <div id="credits-page">
       <div id="credits-clipboard">
+        <button id="credits-close" type="button">×</button>
         <div id="clipboard-inner">
           <div id="clipboard-header">
             <h2 id="clipboard-title">credits + resources</h2>
           </div>
-
           <div id="clipboard-content">
             <div class="clipboard-section">
               <h3>assets + artwork</h3>
@@ -132,7 +135,6 @@
                 <p>all pagedolls were drawn by the amazing @kylorunn on vgen.co!</p>
               </div>
             </div>
-
             <div class="clipboard-section">
               <h3>resources used for this site</h3>
               <div class="clipboard-item">
@@ -157,20 +159,17 @@
                 <a href="https://pagescms.org/" target="_blank">
                   pagescms
                 </a>
-                <p>the content manager used for the blog and status.</p>
+                <p>the content manager used for the gallery and status.</p>
               </div>
             </div>
-
             <p class="clipboard-note">
               all javascript credits and references can be found
               within the source code of this website.
             </p>
-
           </div>
         </div>
       </div>
     </div>
-
     <div id="footer">
       <p>
         last updated on <b><span id="last-updated"></span></b> /

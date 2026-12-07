@@ -1,3 +1,5 @@
+/* general rules */
+
 @font-face {
     font-family: "Yuntaeng";
     src: url("../fonts/Yuntaeng.ttf");
@@ -36,8 +38,8 @@ html {
     overflow-y: auto;
 }
 
-html:has(body.blog-open, body.credits-open),
-body.blog-open,
+html:has(body.gallery-open, body.credits-open),
+body.gallery-open,
 body.credits-open {
     overflow: hidden;
 }
@@ -85,6 +87,45 @@ button {
 }
 
 
+/* scrollbars */
+
+* {
+    --scrollbar-thumb: #a3a3a3;
+    --scrollbar-hover: #8a8a8a;
+
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: none;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}
+
+
 /* loading screen */
 
 #loading-screen {
@@ -128,27 +169,31 @@ button {
 
 /* entrance animations */
 
-.logo,
-#header,
-#nav-bar,
-#discord-button,
-#footer {
+:where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #footer) {
     opacity: 0;
     translate: 0 20px;
     transition:
         opacity 0.4s ease var(--fade-delay, 0s),
         translate 0.5s var(--ease-out) var(--slide-delay, 0s),
-        transform var(--transition-fast);
+        var(--extra-transition, transform var(--transition-fast));
 }
 
-body.loaded :is(.logo, #header, #nav-bar, #discord-button, #footer) {
+body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #footer) {
     opacity: 1;
     translate: 0 0;
 }
 
-#header {
+#header,
+#spotify-phone {
     --fade-delay: 0.2s;
     --slide-delay: 0.2s;
+}
+
+#spotify-phone {
+    --extra-transition:
+        visibility 0s linear var(--fade-delay, 0s),
+        width 0.4s var(--ease-out),
+        transform 0.3s var(--ease-out);
 }
 
 #nav-bar {
@@ -164,26 +209,6 @@ body.loaded :is(.logo, #header, #nav-bar, #discord-button, #footer) {
 #footer {
     --fade-delay: 0.8s;
     --slide-delay: 0.8s;
-}
-
-
-/* floating animation */
-
-@keyframes gentleFloat {
-
-    0%,
-    100% {
-        translate: 0 0;
-    }
-
-    50% {
-        translate: 0 -3px;
-    }
-}
-
-body.animations-finished #status {
-    animation: gentleFloat 5s ease-in-out infinite;
-    backface-visibility: hidden;
 }
 
 
@@ -210,9 +235,6 @@ body.animations-finished #status {
     gap: 1.4rem;
 }
 
-
-/* logo */
-
 .logo {
     width: 23.5rem;
     max-width: 100%;
@@ -222,9 +244,6 @@ body.animations-finished #status {
 .logo:hover {
     transform: scale(1.06);
 }
-
-
-/* header */
 
 #header {
     display: flex;
@@ -254,9 +273,6 @@ body.animations-finished #status {
     gap: 1rem;
     min-width: 0;
 }
-
-
-/* status */
 
 #status {
     position: relative;
@@ -330,9 +346,6 @@ body.animations-finished #status {
     }
 }
 
-
-/* about */
-
 #about {
     position: relative;
     bottom: 1.1rem;
@@ -365,9 +378,6 @@ body.animations-finished #status {
     text-align: center;
 }
 
-
-/* creature */
-
 .creature {
     display: block;
     width: 14.5rem;
@@ -377,9 +387,6 @@ body.animations-finished #status {
 .creature:hover {
     transform: scale(1.06);
 }
-
-
-/* navigation bar */
 
 #nav-bar {
     display: flex;
@@ -412,11 +419,51 @@ body.animations-finished #status {
     margin: 0 0.25rem;
 }
 
+@keyframes gentleFloat {
 
-/* aquarium and blog buttons */
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -3px;
+    }
+}
+
+body.animations-finished #status {
+    animation: gentleFloat 5s ease-in-out infinite;
+    backface-visibility: hidden;
+}
+
+#footer {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 1.2rem;
+    color: var(--white);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+#footer p {
+    margin: 0.2rem 0;
+}
+
+.footer-heart {
+    display: inline-block;
+    transition: color 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+.footer-heart:hover {
+    color: #e57373;
+    transform: scale(1.06);
+}
+
+
+/* gallery and aquarium buttons */
 
 #aquarium-button,
-#blog-button {
+#gallery-button {
     position: relative;
     display: flex;
     align-items: center;
@@ -431,7 +478,7 @@ body.animations-finished #status {
 }
 
 #aquarium-button img,
-#blog-button img {
+#gallery-button img {
     display: block;
     height: auto;
 }
@@ -440,17 +487,14 @@ body.animations-finished #status {
     width: 3.5rem;
 }
 
-#blog-button img {
+#gallery-button img {
     width: 1.9rem;
 }
 
 #aquarium-button:hover,
-#blog-button:hover {
+#gallery-button:hover {
     transform: scale(1.06);
 }
-
-
-/* blog update tag */
 
 .update-tag {
     position: absolute;
@@ -504,33 +548,203 @@ body.animations-finished #status {
 }
 
 
-/* footer */
+/* spotify phone widget */
 
-#footer {
-    width: 100%;
-    padding: 0.5rem;
-    margin-bottom: 1.2rem;
-    color: var(--white);
+#spotify-phone {
+    position: absolute;
+    top: 45%;
+    left: 100%;
+    z-index: 2;
+    width: 4rem;
+    aspect-ratio: 713 / 1021;
+    background: url("../images/phone.png") center / 100% 100% no-repeat;
+    color: var(--text);
+    font-family: inherit;
+    transform: rotate(4deg);
+    visibility: hidden;
+}
+
+#spotify-phone.open {
+    width: 16rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    #spotify-phone:hover {
+        z-index: 3;
+        transform: scale(1.06);
+    }
+}
+
+#phone-inner {
+    position: absolute;
+    top: 15%;
+    right: 18%;
+    bottom: 21%;
+    left: 18%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-transform: lowercase;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+}
+
+#spotify-phone.open #phone-inner {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0.2s;
+}
+
+#phone-header {
+    flex-shrink: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: var(--paper-border);
     text-align: center;
     font-size: 0.9rem;
+    font-weight: bold;
 }
 
-#footer p {
-    margin: 0.2rem 0;
+#phone-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0.8rem;
+    padding: 0.6rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    font-size: 0.75rem;
 }
 
-.footer-heart {
-    display: inline-block;
-    transition: color 0.3s ease, transform 0.3s var(--ease-out);
+.phone-playlist {
+    display: flex;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
 }
 
-.footer-heart:hover {
-    color: #e57373;
+.phone-playlist:hover {
+    color: inherit;
+    transform: none;
+}
+
+.phone-playlist img {
+    display: block;
+    flex-shrink: 0;
+    width: 2.5rem;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0.3rem;
+    transition: transform var(--transition-fast);
+}
+
+.phone-playlist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.phone-playlist-name {
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.phone-playlist-description {
+    font-size: 0.65rem;
+    font-weight: normal;
+    line-height: 1.4;
+    opacity: 0.7;
+}
+
+.phone-playlist:hover img {
     transform: scale(1.06);
 }
 
+.phone-playlist:hover .phone-playlist-name {
+    text-decoration: underline;
+}
 
-/* custom tooltip */
+#phone-toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+#spotify-phone.open #phone-toggle {
+    inset: auto;
+    left: 50%;
+    bottom: 6.2%;
+    width: 14%;
+    aspect-ratio: 1 / 1;
+    transform: translateX(-50%);
+}
+
+#spotify-phone.open #phone-toggle::after {
+    font-size: 1.6rem;
+}
+
+#spotify-phone.open #phone-toggle:hover::after {
+    transform: scale(1.15);
+}
+
+#mobile-phone-toggle,
+#phone-backdrop {
+    display: none;
+}
+
+@media (width > 700px) {
+
+    body.loaded #spotify-phone {
+        visibility: visible;
+    }
+}
+
+
+/* credits page */
+
+#clipboard-content {
+    --scrollbar-thumb: #6b4836;
+    --scrollbar-hover: #4e3023;
+}
+
+#clipboard-content::-webkit-scrollbar-thumb {
+    background: #6b4836;
+}
+
+#clipboard-content::-webkit-scrollbar-thumb:hover,
+#clipboard-content::-webkit-scrollbar-thumb:active {
+    background: #4e3023;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+
+    #clipboard-content {
+        scrollbar-color: #6b4836 transparent;
+    }
+}
+
+
+/* custom tooltips */
 
 #s-m-t-tooltip {
     position: absolute;
@@ -549,78 +763,18 @@ body.animations-finished #status {
 }
 
 
-/* scrollbar */
-
-* {
-    --scrollbar-thumb: #a3a3a3;
-    --scrollbar-hover: #8a8a8a;
-
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-}
-
-#notebook-images,
-#clipboard-content {
-    --scrollbar-thumb: #6b4836;
-    --scrollbar-hover: #4e3023;
-}
-
-::-webkit-scrollbar {
-    width: 8px;
-    height: 12px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border: none;
-    border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover,
-::-webkit-scrollbar-thumb:active {
-    background: var(--scrollbar-hover);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-    * {
-        scrollbar-width: thin;
-        scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-}
-
-
-/* notebook images, clipboard scrollbar*/
-
-#notebook-images::-webkit-scrollbar-thumb,
-#clipboard-content::-webkit-scrollbar-thumb {
-    background: #6b4836;
-}
-
-#notebook-images::-webkit-scrollbar-thumb:hover,
-#notebook-images::-webkit-scrollbar-thumb:active,
-#clipboard-content::-webkit-scrollbar-thumb:hover,
-#clipboard-content::-webkit-scrollbar-thumb:active {
-    background: #4e3023;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-    #notebook-images,
-    #clipboard-content {
-        scrollbar-color: #6b4836 transparent;
-    }
-}
-
-
 /* mobile */
 
 @media (max-width: 700px) {
 
+    /* general rules */
+
     html {
         font-size: clamp(11px, 2.85vw, 0.95rem);
+    }
+
+    body::before {
+        filter: blur(3px) brightness(0.9);
     }
 
     .page-wrapper {
@@ -631,10 +785,6 @@ body.animations-finished #status {
         width: 100%;
         gap: 1.25rem;
         padding: 1rem 1rem 2rem;
-    }
-
-    body::before {
-        filter: blur(3px) brightness(0.9);
     }
 
     .logo {
@@ -651,6 +801,7 @@ body.animations-finished #status {
     }
 
     #header-content {
+        position: relative;
         width: 100%;
         max-width: 33.5rem;
         align-items: flex-end;
@@ -724,15 +875,132 @@ body.animations-finished #status {
         min-height: 32px;
     }
 
-    #aquarium-button,
-    #blog-button {
-        min-width: 36px;
-        min-height: 40px;
-    }
-
     #footer {
         font-size: max(0.9rem, 12px);
         margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
         padding: 0.5rem 1rem;
+    }
+
+    #aquarium-button,
+    #gallery-button {
+        min-width: 36px;
+        min-height: 40px;
+    }
+
+    #mobile-phone-toggle {
+        position: absolute;
+        top: 0;
+        right: 0.5rem;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: max(3.5rem, 44px);
+        aspect-ratio: 713 / 1021;
+        padding: 0;
+        background: url("../images/phone.png") center / 100% 100% no-repeat;
+        border: none;
+        color: var(--text);
+        font-size: 1.5rem;
+        cursor: pointer;
+        transform: rotate(8deg);
+        visibility: hidden;
+        transition: transform var(--transition-fast);
+    }
+
+    body.loaded #mobile-phone-toggle {
+        visibility: visible;
+    }
+
+    #mobile-phone-toggle:active {
+        transform: rotate(0deg) scale(1.06);
+    }
+
+    #spotify-phone,
+    #spotify-phone.open {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 10001;
+        width: min(23rem,
+                85vw,
+                calc(max(0px, 100dvh - 7rem) * 713 / 1021));
+        margin: 0;
+        translate: none;
+        transition:
+            opacity 0.3s ease,
+            transform 0.4s var(--ease-out),
+            visibility 0.4s ease;
+    }
+
+    #spotify-phone:not(.open) {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.65) rotate(8deg);
+    }
+
+    #spotify-phone.open,
+    #spotify-phone.open:hover {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    #spotify-phone.open #phone-toggle {
+        top: auto;
+        bottom: calc(100% + 0.2rem);
+        right: 0;
+        width: 44px;
+        height: 44px;
+        font-size: 2rem;
+    }
+
+    #phone-header {
+        font-size: 1.15rem;
+    }
+
+    #phone-content {
+        gap: 1rem;
+        padding: 0.5rem;
+        font-size: 1rem;
+        touch-action: pan-y;
+    }
+
+    .phone-playlist img {
+        width: 3.5rem;
+    }
+
+    .phone-playlist-name {
+        font-size: 1rem;
+    }
+
+    .phone-playlist-description {
+        font-size: 0.85rem;
+    }
+
+    #phone-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: block;
+        background: rgba(0, 0, 0, 0.65);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    #spotify-phone.open+#phone-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    html:has(#spotify-phone.open),
+    body:has(#spotify-phone.open) {
+        overflow: hidden;
     }
 }

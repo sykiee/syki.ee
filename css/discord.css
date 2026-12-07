@@ -1,12 +1,7 @@
-/* discord widget */
-
 #discord-widget {
     position: relative;
     z-index: 999;
 }
-
-
-/* discord button */
 
 #discord-button {
     position: relative;
@@ -60,9 +55,6 @@
     white-space: nowrap;
 }
 
-
-/* discord card */
-
 #discord-card {
     position: absolute;
     bottom: calc(100% + 1.8rem);
@@ -111,9 +103,6 @@
     transform: translate(-50%, 0);
 }
 
-
-/* discord card profile */
-
 .discord-card-profile {
     display: flex;
     align-items: center;
@@ -155,9 +144,6 @@
     font-size: 0.7rem;
 }
 
-
-/* discord card pfp decoration */
-
 .discord-card-pfp img.discord-card-pfp-decoration {
     position: absolute;
     top: 50%;
@@ -176,9 +162,6 @@
 .discord-card-pfp .discord-card-dot {
     z-index: 3;
 }
-
-
-/* discord card badges */
 
 .discord-card-badges {
     display: flex;
@@ -200,9 +183,6 @@
 .discord-card-badge:hover {
     transform: scale(1.06);
 }
-
-
-/* discord status dots */
 
 .discord-button-dot,
 .discord-card-dot {
@@ -251,9 +231,6 @@
 .discord-card-status.status-offline {
     color: #848d9a;
 }
-
-
-/* discord card sections */
 
 .discord-card-section {
     margin-top: 1rem;
@@ -341,9 +318,6 @@
     color: var(--gray);
 }
 
-
-/* discord card image animations */
-
 .discord-card-pfp,
 .discord-card-image {
     transition: transform var(--transition-fast);
@@ -353,9 +327,6 @@
 .discord-card-image:hover {
     transform: scale(1.06);
 }
-
-
-/* discord card spotify */
 
 .discord-card-spotify-playing {
     margin-top: 4px;
@@ -393,9 +364,6 @@
     transform: scale(1.06);
 }
 
-
-/* discord card spotify progress */
-
 .discord-card-spotify-progress {
     margin-top: 0.7rem;
 }
@@ -423,9 +391,6 @@
     color: var(--navy-blue);
     font-variant-numeric: tabular-nums;
 }
-
-
-/* discord card spotify indicator */
 
 .discord-card-spotify-label {
     transition: color var(--transition-fast);

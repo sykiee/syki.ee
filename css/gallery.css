@@ -1,0 +1,445 @@
+#gallery-page {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.35s ease,
+        visibility 0s linear 0.35s;
+}
+
+#gallery-page.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+        opacity 0.35s ease,
+        visibility 0s;
+}
+
+#gallery-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    margin: auto;
+    transform: translateY(1rem);
+    transition: transform 0.35s var(--ease-out);
+}
+
+#gallery-page.open #gallery-layout {
+    transform: none;
+}
+
+#gallery-book {
+    flex: 0 1 auto;
+    width: min(50rem, 100%, calc(max(0px, 100dvh - 5.5rem) * 1.6097));
+    min-width: 0;
+    color: var(--white);
+}
+
+#gallery-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2rem;
+    margin-bottom: 0.2rem;
+}
+
+#gallery-title {
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+#gallery-message {
+    margin: 0.4rem 0;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+#gallery-close {
+    position: absolute;
+    top: 50%;
+    right: 3.5rem;
+    translate: 0 -50%;
+}
+
+#gallery-notebook {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1233 / 766;
+    background: url("../images/notepad2.png") center / 100% 100% no-repeat;
+}
+
+.gallery-sheet {
+    position: absolute;
+    top: 11%;
+    bottom: 11%;
+    width: 33.5%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: clamp(6px, 1vw, 0.9rem);
+    padding: clamp(5px, 0.8vw, 0.7rem);
+    min-width: 0;
+    min-height: 0;
+}
+
+#notebook-left {
+    left: 7.8%;
+}
+
+#notebook-right {
+    right: 8.2%;
+}
+
+.gallery-photo {
+    --rotation: 0deg;
+    --offset-x: 0%;
+    --offset-y: 0%;
+
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #e3dacb;
+    border: clamp(2px, 0.3vw, 4px) solid #fffdf9;
+    border-radius: 0.55rem;
+    box-shadow: 1px 2px 4px #0003;
+    cursor: pointer;
+    transform:
+        translate(var(--offset-x), var(--offset-y))
+        rotate(var(--rotation));
+    transition:
+        transform 0.4s var(--ease-out),
+        box-shadow 0.4s ease;
+}
+
+.gallery-photo:hover {
+    z-index: 5;
+    transform:
+        translate(var(--offset-x), var(--offset-y))
+        rotate(calc(var(--rotation) * 0.35))
+        scale(1.05);
+    box-shadow: 2px 5px 10px #0004;
+}
+
+.gallery-photo img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0.3rem;
+}
+
+.gallery-sheet .gallery-photo:nth-child(1) {
+    grid-column: 1 / 3;
+    grid-row: 1;
+}
+
+.gallery-sheet .gallery-photo:nth-child(2) {
+    grid-column: 3 / 5;
+    grid-row: 1;
+}
+
+.gallery-sheet .gallery-photo:nth-child(3) {
+    grid-column: 1 / 3;
+    grid-row: 2;
+}
+
+.gallery-sheet .gallery-photo:nth-child(4) {
+    grid-column: 3 / 5;
+    grid-row: 2;
+}
+
+.gallery-sheet[data-count="3"] .gallery-photo:last-child {
+    grid-column: 2 / 4;
+    grid-row: 2;
+}
+
+.gallery-sheet[data-count="2"] .gallery-photo {
+    grid-row: 1 / -1;
+}
+
+.gallery-sheet[data-count="1"] .gallery-photo {
+    grid-column: 2 / 4;
+    grid-row: 1 / -1;
+}
+
+#notebook-left .gallery-photo:nth-child(1) {
+    --rotation: -9deg;
+    --offset-x: -5%;
+    --offset-y: -8%;
+}
+
+#notebook-left .gallery-photo:nth-child(2) {
+    --rotation: 6deg;
+    --offset-x: 4%;
+    --offset-y: 9%;
+}
+
+#notebook-left .gallery-photo:nth-child(3) {
+    --rotation: -5deg;
+    --offset-x: -7%;
+    --offset-y: -5%;
+}
+
+#notebook-left .gallery-photo:nth-child(4) {
+    --rotation: 8deg;
+    --offset-x: 3%;
+    --offset-y: 5%;
+}
+
+#notebook-right .gallery-photo:nth-child(1) {
+    --rotation: 7deg;
+    --offset-x: -3%;
+    --offset-y: 5%;
+}
+
+#notebook-right .gallery-photo:nth-child(2) {
+    --rotation: -5deg;
+    --offset-x: 5%;
+    --offset-y: -8%;
+}
+
+#notebook-right .gallery-photo:nth-child(3) {
+    --rotation: -7deg;
+    --offset-x: 4%;
+    --offset-y: -4%;
+}
+
+#notebook-right .gallery-photo:nth-child(4) {
+    --rotation: 9deg;
+    --offset-x: -3%;
+    --offset-y: 7%;
+}
+
+#notebook-left[data-count="3"] .gallery-photo:last-child {
+    --rotation: -7deg;
+    --offset-x: -15%;
+    --offset-y: 3%;
+}
+
+#notebook-right[data-count="3"] .gallery-photo:last-child {
+    --rotation: 8deg;
+    --offset-x: 15%;
+    --offset-y: -3%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .gallery-photo:hover {
+        z-index: 5;
+        transform:
+            translate(var(--offset-x), var(--offset-y)) rotate(calc(var(--rotation) * 0.35)) scale(1.08);
+    }
+}
+
+#notebook-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+}
+
+#notebook-counter {
+    min-width: 3rem;
+    text-align: center;
+}
+
+#notebook-image-close {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 0.3rem);
+    right: 0;
+    z-index: 10;
+    margin: 0;
+    cursor: pointer;
+}
+
+#gallery-close,
+#notebook-navigation button,
+#notebook-image-close {
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0.15rem;
+    color: var(--white);
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition:
+        transform var(--transition-fast),
+        opacity var(--transition-fast);
+}
+
+#gallery-close:hover,
+#notebook-navigation button:hover:not(:disabled),
+#notebook-image-close:hover {
+    transform: scale(1.06);
+}
+
+#notebook-navigation button:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+#notebook-image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 3.5rem 1rem 1.5rem;
+    background: rgba(0, 0, 0, 0.88);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+#notebook-image-viewer.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#notebook-image-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    margin: 0;
+}
+
+#notebook-image-wrapper {
+    position: relative;
+    max-width: 100%;
+    min-height: 0;
+}
+
+#notebook-expanded-image {
+    display: block;
+    max-width: 100%;
+    max-height: 68vh;
+    max-height: 68dvh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+#notebook-image-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.6rem;
+    max-width: 35rem;
+    max-height: 16dvh;
+    overflow-y: auto;
+    text-align: center;
+    color: var(--white);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+#notebook-image-date {
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+#notebook-image-text {
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+#notebook-image-text:empty,
+#notebook-image-date:empty {
+    display: none;
+}
+
+
+/* mobile */
+
+@media (max-width: 700px) {
+
+    #gallery-page {
+        padding: 0.5rem;
+    }
+
+    #gallery-book {
+        width: min(100%, calc(max(0px, 100dvh - 4.5rem) * 1.6097));
+    }
+
+    #gallery-title,
+    #notebook-navigation {
+        font-size: max(0.8rem, 11px);
+    }
+
+    .gallery-sheet {
+        top: 10.5%;
+        bottom: 10.5%;
+        width: 34%;
+        gap: 5px;
+        padding: 4px;
+    }
+
+    .gallery-photo {
+        border-width: 2px;
+        border-radius: 0.4rem;
+    }
+
+    .gallery-photo img {
+        border-radius: 0.25rem;
+    }
+
+    #gallery-close,
+    #notebook-navigation button,
+    #notebook-image-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    #notebook-image-viewer {
+        padding: 50px 0.75rem 1rem;
+    }
+
+    #notebook-expanded-image {
+        border-radius: 0.4rem;
+    }
+
+    #notebook-image-caption {
+        font-size: max(0.8rem, 12px);
+    }
+}
