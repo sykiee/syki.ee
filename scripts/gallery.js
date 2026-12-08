@@ -192,8 +192,6 @@ function renderSpread() {
     galleryMessage.textContent = total ? "" : "no photos yet.";
     galleryMessage.hidden = Boolean(total);
 
-    // don't delay the popup while photos decode
-
     Promise.allSettled(images.map(image => image.decode?.())).then(() => {
         if (
             version !== renderVersion ||
@@ -221,7 +219,6 @@ function preloadNextSpread(version) {
     const start = (currentSpread + 1) * photosPerSpread;
 
     photos.slice(start, start + photosPerSpread).forEach(photo => {
-        // only preload thumbnails, not original photographs
 
         if (photo.thumbnail === photo.src) return;
 
