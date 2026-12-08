@@ -1,0 +1,39 @@
+
+name: Update Nekoweb
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Update Nekoweb redirect
+        env:
+          NEKOWEB_API_KEY: ${{ secrets.NEKOWEB_API_KEY }}
+        run: |
+          cat > redirect.html <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+              <meta charset="UTF-8">
+              <meta http-equiv="refresh" content="0; url=https://sykiee.me/">
+              <link rel="canonical" href="https://sykiee.me/">
+              <title>bruce</title>
+          </head>
+          <body>
+              <a href="https://sykiee.me/">visit my website!</a>
+              <!-- github revision: $GITHUB_SHA -->
+          </body>
+          </html>
+          EOF
+
+          curl --fail-with-body \
+            -X POST "https://nekoweb.org/api/files/edit" \
+            -H "Authorization: $NEKOWEB_API_KEY" \
+            --form-string "pathname=/bruce.nekoweb.org/index.html" \
+            -F "content=<redirect.html"
