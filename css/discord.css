@@ -25,7 +25,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url("../images/discord-button-cloud.svg") center / contain no-repeat;
+    background: url("../images/discord-button-cloud.png") center / contain no-repeat;
     pointer-events: none;
 }
 
@@ -77,7 +77,7 @@
     position: absolute;
     inset: -0.65rem;
     z-index: -1;
-    background: url("../images/discord-card-cloud.svg") center / 100% 100% no-repeat;
+    background: url("../images/discord-card-cloud.png") center / 100% 100% no-repeat;
     pointer-events: none;
 }
 

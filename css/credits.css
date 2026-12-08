@@ -61,15 +61,17 @@ body.credits-open {
     top: 5%;
     right: 1.5rem;
     z-index: 10;
-    min-width: 2rem;
-    min-height: 2rem;
-    padding: 0.15rem;
-    color: var(--white);
-    background: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    background: url("../images/square-button.png") center / contain no-repeat;
     border: none;
-    font-size: 1.2rem;
+    color: var(--text);
+    font-size: 1.4rem;
     cursor: pointer;
-    transition: transform var(--transition-fast);
+    transition: transform 0.4s var(--ease-out);
 }
 
 #credits-close:hover {
@@ -192,5 +194,10 @@ body.credits-open {
 
     .clipboard-section {
         padding: 0.6rem 0;
+    }
+
+    #credits-close {
+        width: max(3rem, 44px);
+        height: max(3rem, 44px);
     }
 }
