@@ -1,3 +1,4 @@
+
 name: build and deploy website
 
 on:
@@ -7,7 +8,7 @@ on:
     workflow_dispatch:
 
 permissions:
-    contents: read
+    contents: write
     pages: write
     id-token: write
 
@@ -34,6 +35,38 @@ jobs:
 
             - name: install pillow
               run: python -m pip install Pillow
+
+            - name: install exiftool
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y libimage-exiftool-perl
+
+            - name: remove image metadata
+              run: |
+                  exiftool -r \
+                      -ext jpg \
+                      -ext jpeg \
+                      -ext png \
+                      -ext webp \
+                      -all= \
+                      -tagsfromfile @ \
+                      -icc_profile \
+                      -orientation \
+                      -overwrite_original \
+                      images/
+
+            - name: commit cleaned images
+              if: github.ref == 'refs/heads/main'
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                  git add -u -- images/
+
+                  if ! git diff --cached --quiet; then
+                      git commit -m "remove image metadata"
+                      git push origin HEAD:main
+                  fi
 
             - name: generate gallery thumbnails
               run: python scripts/generate-thumbnails.py
