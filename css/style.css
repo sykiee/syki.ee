@@ -79,7 +79,7 @@ a {
 
 a:hover {
     color: #a6a6a0;
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 button {
@@ -242,7 +242,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 .logo:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #header {
@@ -309,7 +309,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 #status:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #status-time {
@@ -360,7 +360,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 #about:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #about-inner {
@@ -385,7 +385,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 .creature:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #nav-bar {
@@ -414,7 +414,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 .social-icon:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
     opacity: 0.75;
 }
 
@@ -465,7 +465,33 @@ body.animations-finished #status {
 
 .footer-heart:hover {
     color: #e57373;
-    transform: scale(1.06);
+    transform: scale(1.07);
+}
+
+.footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+#nekoweb-button {
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: none;
+    text-decoration: none;
+    font-size: 0.8rem;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+#nekoweb-button:hover {
+    color: var(--gray);
+    transform: scale(1.08);
+    text-decoration: underline;
 }
 
 
@@ -502,7 +528,7 @@ body.animations-finished #status {
 
 #aquarium-button:hover,
 #gallery-button:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .update-tag {
@@ -581,7 +607,7 @@ body.animations-finished #status {
 
     #spotify-phone:hover {
         z-index: 3;
-        transform: scale(1.06);
+        transform: scale(1.08);
     }
 }
 
@@ -679,7 +705,7 @@ body.animations-finished #status {
 }
 
 .phone-playlist:hover img {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .phone-playlist:hover .phone-playlist-name {
@@ -713,7 +739,7 @@ body.animations-finished #status {
 }
 
 #spotify-phone.open #phone-toggle:hover::after {
-    transform: scale(1.15);
+    transform: scale(1.08);
 }
 
 #mobile-phone-toggle,
@@ -921,7 +947,7 @@ body.animations-finished #status {
     }
 
     #mobile-phone-toggle:active {
-        transform: rotate(0deg) scale(1.06);
+        transform: rotate(0deg) scale(1.08);
     }
 
     #spotify-phone,

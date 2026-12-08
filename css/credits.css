@@ -75,7 +75,7 @@ body.credits-open {
 }
 
 #credits-close:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #clipboard-header {
@@ -156,8 +156,8 @@ body.credits-open {
     color: inherit;
     background: none;
     border: none;
+    text-decoration: none;
     font-size: 0.8rem;
-    text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
     transition: transform var(--transition-fast), color var(--transition-fast);
@@ -165,7 +165,8 @@ body.credits-open {
 
 #credits-button:hover {
     color: var(--gray);
-    transform: scale(1.06);
+    transform: scale(1.08);
+    text-decoration: underline;
 }
 
 

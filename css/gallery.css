@@ -101,7 +101,7 @@
 }
 
 #gallery-close:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 
@@ -203,7 +203,7 @@
     .gallery-photo:hover {
         z-index: 5;
         transform:
-            translate(var(--offset-x), var(--offset-y)) rotate(calc(var(--rotation) * 0.35)) scale(1.05);
+            translate(var(--offset-x), var(--offset-y)) rotate(calc(var(--rotation) * 0.35)) scale(1.08);
         box-shadow: 2px 5px 10px #0004;
     }
 }
@@ -359,7 +359,7 @@
 }
 
 #notebook-navigation button:hover:not(:disabled) {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #notebook-navigation button:disabled {
@@ -440,7 +440,7 @@
 }
 
 #notebook-image-close:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 #notebook-image-caption {

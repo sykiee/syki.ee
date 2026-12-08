@@ -30,7 +30,7 @@
 }
 
 #discord-button:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .discord-button-pfp {
@@ -181,7 +181,7 @@
 }
 
 .discord-card-badge:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .discord-button-dot,
@@ -325,7 +325,7 @@
 
 .discord-card-pfp:hover,
 .discord-card-image:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .discord-card-spotify-playing {
@@ -361,7 +361,7 @@
 .discord-card-spotify-song-link:hover,
 .discord-card-spotify-artist-link:hover {
     color: var(--text);
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .discord-card-spotify-progress {
