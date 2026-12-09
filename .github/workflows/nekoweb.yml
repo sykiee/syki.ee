@@ -21,12 +21,12 @@ jobs:
           <html lang="en">
           <head>
               <meta charset="UTF-8">
-              <meta http-equiv="refresh" content="0; url=https://sykiee.me/">
-              <link rel="canonical" href="https://sykiee.me/">
+              <meta http-equiv="refresh" content="0; url=https://syki.ee/">
+              <link rel="canonical" href="https://syki.ee/">
               <title>bruce</title>
           </head>
           <body>
-              <a href="https://sykiee.me/">visit my website!</a>
+              <a href="https://syki.ee/">visit my website!</a>
               <!-- github revision: $GITHUB_SHA -->
           </body>
           </html>
