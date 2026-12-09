@@ -194,9 +194,6 @@ const discordBadges = [
 ];
 
 const manualBadges = [
-    // { name: "discord nitro", icon: "discord-nitro.svg" },
-    // { name: "originally known as", icon: "legacy-username.png" },
-    // { name: "completed a quest", icon: "completed-a-quest.png" }
 ];
 
 function getDiscordBadges(user) {
