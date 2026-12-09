@@ -151,6 +151,37 @@ body.credits-open {
     line-height: 1.4;
 }
 
+.clipboard-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.clipboard-buttons a {
+    display: block;
+    text-decoration: none;
+    border: none;
+    background: none;
+    padding: 0;
+    line-height: 0;
+    transition: transform var(--transition-fast);
+}
+
+.clipboard-buttons a img {
+    display: block;
+    width: 88px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.clipboard-buttons a:hover {
+    text-decoration: none;
+    transform: scale(1.06);
+}
+
 #credits-button {
     padding: 0;
     color: inherit;
