@@ -36,15 +36,15 @@
                 </div>
               </div>
             </div>
-            <button id="mobile-phone-toggle" type="button" title="my playlists"></button>
+            <button id="mobile-phone-toggle" title="my music"></button>
             <img class="creature" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
           </div>
         </div>
       </div>
       <div id="spotify-phone">
-        <button id="phone-toggle" type="button" title="my playlists"></button>
-        <div id="phone-inner" inert>
-          <div id="phone-header">my playlists ♪</div>
+        <button id="phone-toggle" title="my music"></button>
+        <div id="phone-inner">
+          <div id="phone-header">bruce's music ♪</div>
           <div id="phone-content">
             loading playlists...
           </div>
@@ -55,13 +55,13 @@
         <button id="aquarium-button" title="my aquarium (coming soon!)">
           <img src="images/clownfish.png">
         </button>
-        <button id="gallery-button" type="button" title="my scrapbook">
+        <button id="gallery-button" title="my scrapbook">
           <img src="images/notepad-icon.png">
           <span class="update-tag">new!</span>
         </button>
         <span class="link-divider"></span>
-        <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon">
-          <img src="images/github.png" alt="github">
+        <a href="https://discord.com/users/384860738482733057" title="discord" target="_blank" class="social-icon">
+          <img src="images/discord.png" alt="steam">
         </a>
         <a href="https://steamcommunity.com/id/47r739423/" title="steam" target="_blank" class="social-icon">
           <img src="images/steam-logo.png" alt="steam">
@@ -69,45 +69,38 @@
         <a href="https://www.last.fm/user/sykiee" title="last.fm" target="_blank" class="social-icon">
           <img src="images/lastfm.png" alt="last.fm">
         </a>
+        <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon">
+          <img src="images/github.png" alt="github">
+        </a>
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ" title="youtube" target="_blank"
           class="social-icon">
           <img src="images/youtube.png" alt="youtube">
         </a>
       </div>
-      <div id="discord-widget">
-        <div id="discord-card">loading...</div>
-        <button id="discord-button">
-          <span class="discord-button-pfp">
-            <img id="discord-button-pfp">
-            <span id="discord-button-dot" class="discord-button-dot status-offline"></span>
-          </span>
-          <span id="discord-button-time"></span>
-        </button>
-      </div>
     </div>
-    <div id="gallery-page" inert>
+    <div id="gallery-page">
       <div id="gallery-layout">
         <div id="gallery-book">
           <div id="gallery-header">
             <h2 id="gallery-title">[ bruce's scrapbook ]</h2>
-            <button id="gallery-close" type="button">×</button>
+            <button id="gallery-close">×</button>
           </div>
-          <p id="gallery-message" hidden></p>
+          <p id="gallery-message"></p>
           <div id="gallery-notebook">
             <div id="notebook-left" class="gallery-sheet"></div>
             <div id="notebook-right" class="gallery-sheet"></div>
           </div>
           <div id="notebook-navigation">
-            <button id="notebook-back" type="button" disabled>←</button>
+            <button id="notebook-back">←</button>
             <span id="notebook-counter">0 / 0</span>
-            <button id="notebook-forward" type="button" disabled>→</button>
+            <button id="notebook-forward">→</button>
           </div>
         </div>
       </div>
-      <div id="notebook-image-viewer" inert>
+      <div id="notebook-image-viewer">
         <div id="notebook-image-container">
           <div id="notebook-image-wrapper">
-            <button id="notebook-image-close" type="button">×</button>
+            <button id="notebook-image-close">×</button>
             <img id="notebook-expanded-image">
           </div>
           <div id="notebook-image-caption">
@@ -119,7 +112,7 @@
     </div>
     <div id="credits-page">
       <div id="credits-clipboard">
-        <button id="credits-close" type="button">×</button>
+        <button id="credits-close">×</button>
         <div id="clipboard-inner">
           <div id="clipboard-header">
             <h2 id="clipboard-title">credits + resources</h2>
@@ -162,7 +155,7 @@
                 <a href="https://github.com/Phineas/lanyard" target="_blank">
                   lanyard
                 </a>
-                <p>the api behind my discord presence widget.</p>
+                <p>the api behind the live listening activity on my music widget.</p>
               </div>
               <div class="clipboard-item">
                 <a href="https://pagescms.org/" target="_blank">

@@ -80,7 +80,7 @@ function getThumbnail(src) {
 }
 
 
-// load gallery metadata | {https://stackoverflow.com/questions/10123953/}
+// load gallery metadata
 
 function loadGallery() {
     if (galleryRequest) return galleryRequest;

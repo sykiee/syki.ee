@@ -1,15 +1,14 @@
-// collected and adapted from around the internet, take what you want :)
-// original authors and related references are credited throughout.
+// written, collected and adapted from around the internet, take what you want :)
+// original sources and related references are credited throughout.
 
 
 import "./gallery.js";
-
 
 // custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
 
 if (typeof jQuery !== "undefined" && jQuery.fn.style_my_tooltips) {
     jQuery(document).ready(function () {
-        jQuery("[title]").not("#discord-card [title]").style_my_tooltips({
+        jQuery("[title]").style_my_tooltips({
             tip_follows_cursor: true,
             tip_delay_time: 100,
             tip_fade_speed: 200,
@@ -19,7 +18,7 @@ if (typeof jQuery !== "undefined" && jQuery.fn.style_my_tooltips) {
 }
 
 
-// loading screen | {https://stackoverflow.com/questions/1853662/}
+// loading screen
 
 const loader = document.getElementById("loading-screen");
 let loaderFinished = false;
@@ -56,7 +55,7 @@ if (document.readyState === "complete") {
 }
 
 
-// rotate background on refresh | {https://stackoverflow.com/questions/55170278/}
+// rotate background on refresh
 
 const backgrounds = Array.from({ length: 5 }, (_, index) =>
     new URL(`../images/background-${index + 1}.jpg`, import.meta.url).href
@@ -195,6 +194,7 @@ if (status && statusTime && statusText) {
 }
 
 
+
 // spotify phone
 
 const spotifyPhone = document.getElementById("spotify-phone");
@@ -215,7 +215,9 @@ function openPhone() {
 
     spotifyPhone.classList.add("open");
     phoneInner.inert = false;
-    phoneToggle.title = "close playlists";
+
+    phoneToggle.title = "close music";
+    phoneToggle.setAttribute("aria-expanded", "true");
 
     loadPlaylists();
 }
@@ -225,7 +227,9 @@ function closePhone() {
 
     spotifyPhone.classList.remove("open");
     phoneInner.inert = true;
-    phoneToggle.title = "my playlists";
+
+    phoneToggle.title = "my music";
+    phoneToggle.setAttribute("aria-expanded", "false");
 }
 
 function togglePhone() {
@@ -271,6 +275,7 @@ async function createPlaylist(playlist) {
             const image = document.createElement("img");
 
             image.src = data.thumbnail_url;
+            image.alt = "";
             image.loading = "lazy";
             image.decoding = "async";
 
@@ -302,7 +307,7 @@ async function createPlaylist(playlist) {
 }
 
 
-// load playlists
+// load playlists | {https://stackoverflow.com/questions/31710768/}
 
 async function loadPlaylists() {
     if (!phoneContent || playlistsLoaded || playlistsLoading) return;
@@ -363,6 +368,7 @@ async function loadPlaylists() {
 if (spotifyPhone && phoneToggle && phoneInner) {
     phoneToggle.addEventListener("click", togglePhone);
     mobilePhoneToggle?.addEventListener("click", openPhone);
+    phoneBackdrop?.addEventListener("click", closePhone);
 
     phoneInner.inert = true;
 
@@ -370,6 +376,12 @@ if (spotifyPhone && phoneToggle && phoneInner) {
         if (!spotifyPhone.classList.contains("open")) return;
 
         if (!event.target.closest("#spotify-phone, #mobile-phone-toggle")) {
+            closePhone();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
             closePhone();
         }
     });

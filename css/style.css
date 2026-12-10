@@ -167,9 +167,10 @@ button {
 }
 
 
+
 /* entrance animations */
 
-:where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #footer) {
+:where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     opacity: 0;
     translate: 0 20px;
     transition:
@@ -178,7 +179,7 @@ button {
         var(--extra-transition, transform var(--transition-fast));
 }
 
-body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #footer) {
+body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     opacity: 1;
     translate: 0 0;
 }
@@ -201,14 +202,9 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
     --slide-delay: 0.4s;
 }
 
-#discord-button {
+#footer {
     --fade-delay: 0.6s;
     --slide-delay: 0.6s;
-}
-
-#footer {
-    --fade-delay: 0.8s;
-    --slide-delay: 0.8s;
 }
 
 
@@ -236,7 +232,7 @@ body.loaded :where(.logo, #header, #nav-bar, #discord-button, #spotify-phone, #f
 }
 
 .logo {
-    width: 23.5rem;
+    width: 18.5rem;
     max-width: 100%;
     z-index: 2;
 }
@@ -620,8 +616,8 @@ body.animations-finished #status {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    text-transform: lowercase;
     min-height: 0;
+    text-transform: lowercase;
     overflow: hidden;
     opacity: 0;
     visibility: hidden;
@@ -657,6 +653,7 @@ body.animations-finished #status {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
+    touch-action: pan-y;
     font-size: 0.75rem;
 }
 
@@ -732,14 +729,6 @@ body.animations-finished #status {
     width: 14%;
     aspect-ratio: 1 / 1;
     transform: translateX(-50%);
-}
-
-#spotify-phone.open #phone-toggle::after {
-    font-size: 1.6rem;
-}
-
-#spotify-phone.open #phone-toggle:hover::after {
-    transform: scale(1.08);
 }
 
 #mobile-phone-toggle,
@@ -1032,6 +1021,31 @@ body.animations-finished #status {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
+    }
+
+        .phone-section-title {
+        font-size: 1.05rem;
+    }
+
+    #now-playing-art {
+        width: 4rem;
+    }
+
+    #now-playing-song {
+        font-size: 1rem;
+    }
+
+    #now-playing-artist {
+        font-size: 0.9rem;
+    }
+
+    #now-playing-album,
+    #now-playing-message {
+        font-size: 0.8rem;
+    }
+
+    #now-playing-time {
+        font-size: 0.75rem;
     }
 
     html:has(#spotify-phone.open),
