@@ -1,4 +1,3 @@
-
 name: build and deploy website
 
 on:
@@ -68,7 +67,7 @@ jobs:
                       git push origin HEAD:main
                   fi
 
-            - name: generate gallery thumbnails
+            - name: generate scrapbook thumbnails
               run: python scripts/generate-thumbnails.py
 
             - name: configure github pages
