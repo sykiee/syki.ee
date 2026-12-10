@@ -1,36 +1,36 @@
 from pathlib import Path
 from PIL import Image, ImageOps
 
-gallery = Path("images/gallery")
-thumbnails = gallery / "thumbnails"
+scrapbook_folder = Path("images/scrapbook")
+thumbnails_folder = scrapbook_folder / "thumbnails"
 
-size = 200
-quality = 30
+thumbnail_size = 200
+thumbnail_quality = 30
 
-extensions = {".jpg", ".jpeg", ".png", ".webp"}
+image_extensions = {".jpg", ".jpeg", ".png", ".webp"}
 
-thumbnails.mkdir(parents=True, exist_ok=True)
+thumbnails_folder.mkdir(parents=True, exist_ok=True)
 
-for file in gallery.iterdir():
-    if not file.is_file() or file.suffix.lower() not in extensions:
+for image_file in scrapbook_folder.iterdir():
+    if not image_file.is_file() or image_file.suffix.lower() not in image_extensions:
         continue
 
-    with Image.open(file) as image:
+    with Image.open(image_file) as image:
         image = ImageOps.exif_transpose(image).convert("RGB")
 
         thumbnail = ImageOps.fit(
             image,
-            (size, size),
+            (thumbnail_size, thumbnail_size),
             method=Image.Resampling.LANCZOS
         )
 
-        output = thumbnails / f"{file.name}.webp"
+        output_file = thumbnails_folder / f"{image_file.name}.webp"
 
         thumbnail.save(
-            output,
+            output_file,
             "WEBP",
-            quality=quality,
+            quality=thumbnail_quality,
             method=6
         )
 
-        print(f"generated: {output}")
+        print(f"generated: {output_file}")

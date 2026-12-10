@@ -77,8 +77,8 @@ function getThumbnail(src) {
     const url = new URL(src, document.baseURI);
 
     return url.pathname.replace(
-        "/images/gallery/",
-        "/images/gallery/thumbnails/"
+        "/images/scrapbook/",
+        "/images/scrapbook/thumbnails/"
     ) + ".webp";
 }
 

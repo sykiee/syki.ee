@@ -1,15 +1,13 @@
-
 media:
-    input: images/gallery
-    output: /images/gallery
+    input: images/scrapbook
+    output: /images/scrapbook
 
 content:
-    - name: gallery
-      label: photo gallery
+    - name: scrapbook
+      label: scrapbook
       type: file
-      path: json/gallery-posts.json
+      path: json/scrapbook.json
       list: true
-
       fields:
           - name: date
             label: date
@@ -17,11 +15,9 @@ content:
             required: true
             options:
                 format: "yyyy-MM-dd"
-
           - name: text
             label: optional caption
             type: text
-
           - name: images
             label: photos
             type: image
@@ -32,7 +28,6 @@ content:
       label: status
       type: file
       path: json/status.json
-
       fields:
           - name: text
             label: status
@@ -44,13 +39,11 @@ content:
       type: file
       path: json/playlists.json
       list: true
-
       fields:
           - name: url
             label: spotify link
             type: string
             required: true
-
           - name: description
             label: description
             type: text
@@ -59,24 +52,16 @@ content:
       label: currently
       type: file
       path: json/currently.json
-
       fields:
-          - name: listening
-            label: listening to
-            type: string
-
-          - name: watching
-            label: watching
-            type: string
-
           - name: playing
             label: playing
             type: string
-
+          - name: watching
+            label: watching
+            type: string
+          - name: reading
+            label: reading
+            type: string
           - name: working
             label: working on
-            type: string
-
-          - name: feeling
-            label: feeling
             type: string
