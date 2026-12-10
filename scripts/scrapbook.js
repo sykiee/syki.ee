@@ -1,39 +1,42 @@
+
 // collected and adapted from around the internet, take what you want :)
 // original authors and related references are credited throughout.
 
 
-// gallery popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
+// scrapbook popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
 
-const galleryPage = document.getElementById("gallery-page");
-const galleryButton = document.getElementById("gallery-button");
-const galleryClose = document.getElementById("gallery-close");
-const galleryMessage = document.getElementById("gallery-message");
-const leftPage = document.getElementById("notebook-left");
-const rightPage = document.getElementById("notebook-right");
-const notebookBack = document.getElementById("notebook-back");
-const notebookForward = document.getElementById("notebook-forward");
-const notebookCounter = document.getElementById("notebook-counter");
-const updateTag = galleryButton.querySelector(".update-tag");
+const scrapbookPopup = document.getElementById("scrapbook-popup");
+const scrapbookButton = document.getElementById("scrapbook-button");
+const scrapbookClose = document.getElementById("scrapbook-close");
+const scrapbookMessage = document.getElementById("scrapbook-message");
 
-const imageViewer = document.getElementById("notebook-image-viewer");
-const expandedImage = document.getElementById("notebook-expanded-image");
-const imageDate = document.getElementById("notebook-image-date");
-const imageText = document.getElementById("notebook-image-text");
-const imageClose = document.getElementById("notebook-image-close");
+const scrapbookLeft = document.getElementById("scrapbook-left");
+const scrapbookRight = document.getElementById("scrapbook-right");
+const scrapbookBack = document.getElementById("scrapbook-back");
+const scrapbookForward = document.getElementById("scrapbook-forward");
+const scrapbookCounter = document.getElementById("scrapbook-counter");
+
+const updateTag = scrapbookButton.querySelector(".update-tag");
+
+const imageViewer = document.getElementById("scrapbook-image-viewer");
+const expandedImage = document.getElementById("scrapbook-expanded-image");
+const imageDate = document.getElementById("scrapbook-image-date");
+const imageText = document.getElementById("scrapbook-image-text");
+const imageClose = document.getElementById("scrapbook-image-close");
 
 const photosPerSpread = 7;
 
 let photos = [];
-let currentSpread = 0;
-let currentImage = 0;
-let galleryRequest;
-let openRequest = 0;
-let renderVersion = 0;
+let currentPageIndex = 0;
+let currentImageIndex = 0;
+let scrapbookRequest;
+let openRequestId = 0;
+let pageRenderId = 0;
 let imageCloseTimer;
 let preloadTimer;
 
 
-// gallery date formatting | {https://stackoverflow.com/questions/15141762/}
+// scrapbook date formatting | {https://stackoverflow.com/questions/15141762/}
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago",
@@ -51,7 +54,7 @@ function getChicagoDay(date) {
 }
 
 
-// new gallery notification | {https://stackoverflow.com/questions/19839860/}
+// new scrapbook notification | {https://stackoverflow.com/questions/19839860/}
 
 function updateNewTag() {
     if (!updateTag) return;
@@ -68,7 +71,7 @@ function updateNewTag() {
 }
 
 
-// gallery thumbnails
+// scrapbook thumbnails
 
 function getThumbnail(src) {
     const url = new URL(src, document.baseURI);
@@ -80,13 +83,13 @@ function getThumbnail(src) {
 }
 
 
-// load gallery metadata
+// load scrapbook photos
 
-function loadGallery() {
-    if (galleryRequest) return galleryRequest;
+function loadScrapbook() {
+    if (scrapbookRequest) return scrapbookRequest;
 
-    galleryRequest = fetch(
-        new URL("../json/gallery-posts.json", import.meta.url),
+    scrapbookRequest = fetch(
+        new URL("../json/scrapbook.json", import.meta.url),
         { cache: "no-cache" }
     ).then(response => {
         if (!response.ok) {
@@ -97,7 +100,7 @@ function loadGallery() {
 
     }).then(posts => {
         if (!Array.isArray(posts)) {
-            throw new Error("invalid gallery data");
+            throw new Error("invalid scrapbook data");
         }
 
         photos = posts
@@ -123,20 +126,20 @@ function loadGallery() {
         return true;
 
     }).catch(error => {
-        console.error("gallery error:", error);
+        console.error("scrapbook error:", error);
 
-        galleryRequest = null;
+        scrapbookRequest = null;
 
         return false;
     });
 
-    return galleryRequest;
+    return scrapbookRequest;
 }
 
 
-// gallery pages | {https://stackoverflow.com/questions/60620498/}
+// scrapbook pages | {https://stackoverflow.com/questions/60620498/}
 
-function renderPage(page, items, startIndex) {
+function displayPagePhotos(page, items, startIndex) {
     page.replaceChildren();
     page.dataset.count = items.length;
 
@@ -145,8 +148,7 @@ function renderPage(page, items, startIndex) {
         const image = document.createElement("img");
         const photoIndex = startIndex + index;
 
-        button.type = "button";
-        button.className = "gallery-photo";
+        button.className = "scrapbook-photo";
         button.dataset.index = photoIndex;
 
         image.decoding = "async";
@@ -164,51 +166,51 @@ function renderPage(page, items, startIndex) {
     });
 }
 
-function renderSpread() {
+function displayScrapbookPages() {
     clearTimeout(preloadTimer);
 
-    const version = ++renderVersion;
+    const version = ++pageRenderId;
     const total = Math.ceil(photos.length / photosPerSpread);
-    const start = currentSpread * photosPerSpread;
+    const start = currentPageIndex * photosPerSpread;
     const spread = photos.slice(start, start + photosPerSpread);
-    const leftCapacity = currentSpread % 2 === 0 ? 3 : 4;
+    const leftCapacity = currentPageIndex % 2 === 0 ? 3 : 4;
 
     const leftCount = spread.length === photosPerSpread
         ? leftCapacity
         : Math.ceil(spread.length / 2);
 
     const images = [
-        ...renderPage(leftPage, spread.slice(0, leftCount), start),
-        ...renderPage(rightPage, spread.slice(leftCount), start + leftCount)
+        ...displayPagePhotos(scrapbookLeft, spread.slice(0, leftCount), start),
+        ...displayPagePhotos(scrapbookRight, spread.slice(leftCount), start + leftCount)
     ];
 
-    notebookCounter.textContent = total
-        ? `${currentSpread + 1} / ${total}`
+    scrapbookCounter.textContent = total
+        ? `${currentPageIndex + 1} / ${total}`
         : "0 / 0";
 
-    notebookBack.disabled = currentSpread === 0;
-    notebookForward.disabled = currentSpread >= total - 1;
+    scrapbookBack.disabled = currentPageIndex === 0;
+    scrapbookForward.disabled = currentPageIndex >= total - 1;
 
-    galleryMessage.textContent = total ? "" : "no photos yet.";
-    galleryMessage.hidden = Boolean(total);
+    scrapbookMessage.textContent = total ? "" : "no photos yet.";
+    scrapbookMessage.hidden = Boolean(total);
 
     Promise.allSettled(images.map(image => image.decode?.())).then(() => {
         if (
-            version !== renderVersion ||
-            !galleryPage.classList.contains("open")
+            version !== pageRenderId ||
+            !scrapbookPopup.classList.contains("open")
         ) return;
 
-        preloadTimer = setTimeout(() => preloadNextSpread(version), 500);
+        preloadTimer = setTimeout(() => preloadNextPages(version), 500);
     });
 }
 
 
-// next spread preloading | {https://stackoverflow.com/questions/2342132/}
+// next scrapbook pages preloading | {https://stackoverflow.com/questions/2342132/}
 
-function preloadNextSpread(version) {
+function preloadNextPages(version) {
     if (
-        version !== renderVersion ||
-        !galleryPage.classList.contains("open")
+        version !== pageRenderId ||
+        !scrapbookPopup.classList.contains("open")
     ) return;
 
     if (
@@ -216,10 +218,9 @@ function preloadNextSpread(version) {
         /2g/.test(navigator.connection?.effectiveType || "")
     ) return;
 
-    const start = (currentSpread + 1) * photosPerSpread;
+    const start = (currentPageIndex + 1) * photosPerSpread;
 
     photos.slice(start, start + photosPerSpread).forEach(photo => {
-
         if (photo.thumbnail === photo.src) return;
 
         const image = new Image();
@@ -230,81 +231,78 @@ function preloadNextSpread(version) {
 }
 
 
-// notebook navigation
+// scrapbook navigation
 
-function changeSpread(direction) {
-    const next = currentSpread + direction;
+function changeScrapbookPage(direction) {
+    const next = currentPageIndex + direction;
     const total = Math.ceil(photos.length / photosPerSpread);
 
     if (next < 0 || next >= total) return;
 
-    currentSpread = next;
+    currentPageIndex = next;
 
-    renderSpread();
+    displayScrapbookPages();
 }
 
 
-// gallery controls
+// scrapbook controls
 
-async function openGallery() {
-    if (galleryPage.classList.contains("open")) return;
+async function openScrapbook() {
+    if (scrapbookPopup.classList.contains("open")) return;
 
-    const request = ++openRequest;
+    const request = ++openRequestId;
 
-    galleryPage.inert = false;
-    galleryPage.classList.add("open");
-    document.body.classList.add("gallery-open");
+    scrapbookPopup.classList.add("open");
+    document.body.classList.add("scrapbook-open");
 
-    galleryPage.scrollTop = 0;
+    scrapbookPopup.scrollTop = 0;
 
-    galleryMessage.hidden = false;
-    galleryMessage.textContent = "loading photos...";
+    scrapbookMessage.hidden = false;
+    scrapbookMessage.textContent = "loading photos...";
 
-    const ready = await loadGallery();
+    const ready = await loadScrapbook();
 
     if (
-        request !== openRequest ||
-        !galleryPage.classList.contains("open")
+        request !== openRequestId ||
+        !scrapbookPopup.classList.contains("open")
     ) return;
 
     if (ready) {
-        renderSpread();
+        displayScrapbookPages();
     } else {
-        galleryMessage.textContent = "couldn't load photos. reopen to try again.";
+        scrapbookMessage.textContent = "couldn't load photos. reopen to try again.";
     }
 }
 
-function closeGallery() {
-    openRequest++;
-    renderVersion++;
+function closeScrapbook() {
+    openRequestId++;
+    pageRenderId++;
 
     clearTimeout(preloadTimer);
 
-    closeGalleryImage();
+    closeScrapbookImage();
 
-    galleryPage.classList.remove("open");
-    document.body.classList.remove("gallery-open");
-
-    galleryPage.inert = true;
+    scrapbookPopup.classList.remove("open");
+    document.body.classList.remove("scrapbook-open");
 }
 
-galleryButton.addEventListener("click", openGallery);
+scrapbookButton.addEventListener("click", openScrapbook);
 
-galleryClose.addEventListener("click", closeGallery);
+scrapbookClose.addEventListener("click", closeScrapbook);
 
-notebookBack.addEventListener("click", () => {
-    changeSpread(-1);
+scrapbookBack.addEventListener("click", () => {
+    changeScrapbookPage(-1);
 });
 
-notebookForward.addEventListener("click", () => {
-    changeSpread(1);
+scrapbookForward.addEventListener("click", () => {
+    changeScrapbookPage(1);
 });
 
 
-// expanded images
+// scrapbook expanded images
 
 function updateExpandedImage() {
-    const photo = photos[currentImage];
+    const photo = photos[currentImageIndex];
 
     if (!photo) return;
 
@@ -314,24 +312,22 @@ function updateExpandedImage() {
     imageText.textContent = photo.caption || "";
 }
 
-function openGalleryImage(index) {
+function openScrapbookImage(index) {
     if (!photos[index]) return;
 
     clearTimeout(imageCloseTimer);
 
-    currentImage = index;
+    currentImageIndex = index;
 
     updateExpandedImage();
 
-    imageViewer.inert = false;
     imageViewer.classList.add("open");
 }
 
-function closeGalleryImage() {
+function closeScrapbookImage() {
     if (!imageViewer.classList.contains("open")) return;
 
     imageViewer.classList.remove("open");
-    imageViewer.inert = true;
 
     clearTimeout(imageCloseTimer);
 
@@ -342,13 +338,13 @@ function closeGalleryImage() {
     }, 250);
 }
 
-[leftPage, rightPage].forEach(page => {
+[scrapbookLeft, scrapbookRight].forEach(page => {
     page.addEventListener("click", event => {
-        const button = event.target.closest(".gallery-photo");
+        const button = event.target.closest(".scrapbook-photo");
 
         if (!button) return;
 
-        openGalleryImage(Number(button.dataset.index));
+        openScrapbookImage(Number(button.dataset.index));
     });
 });
 
@@ -356,12 +352,12 @@ imageClose.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
 
-    closeGalleryImage();
+    closeScrapbookImage();
 });
 
 
-// initialize metadata only
+// initialize scrapbook metadata only
 
-loadGallery();
+loadScrapbook();
 
 setInterval(updateNewTag, 60000);

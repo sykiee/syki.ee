@@ -1,3 +1,3 @@
 import "./s-m-t.js";
-import "./sitejs.js";
-import "./gallery.js";
+import "./site.js";
+import "./scrapbook.js";

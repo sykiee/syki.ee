@@ -32,15 +32,15 @@
 html {
     min-height: 100%;
     font-family: var(--font);
-    font-size: 0.95rem;
+    font-size: clamp(13px, min(1.05vw, 1.65vh), 18px);
     background: var(--black);
     overflow-x: hidden;
     overflow-y: auto;
 }
 
-html:has(body.gallery-open, body.credits-open),
-body.gallery-open,
-body.credits-open {
+html:has(body.scrapbook-open, body.clipboard-open),
+body.scrapbook-open,
+body.clipboard-open {
     overflow: hidden;
 }
 
@@ -146,6 +146,7 @@ button {
 }
 
 @keyframes loadingfadein {
+
     from {
         opacity: 0;
     }
@@ -156,6 +157,7 @@ button {
 }
 
 @keyframes loadingfadeout {
+
     from {
         opacity: 1;
     }
@@ -167,10 +169,9 @@ button {
 }
 
 
-
 /* entrance animations */
 
-:where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
+:where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer) {
     opacity: 0;
     translate: 0 20px;
     transition:
@@ -179,18 +180,18 @@ button {
         var(--extra-transition, transform var(--transition-fast));
 }
 
-body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
+body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer) {
     opacity: 1;
     translate: 0 0;
 }
 
 #header,
-#spotify-phone {
+#phone {
     --fade-delay: 0.2s;
     --slide-delay: 0.2s;
 }
 
-#spotify-phone {
+#phone {
     --extra-transition:
         visibility 0s linear var(--fade-delay, 0s),
         width 0.4s var(--ease-out),
@@ -202,9 +203,19 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     --slide-delay: 0.4s;
 }
 
-#footer {
+#notepad {
     --fade-delay: 0.6s;
     --slide-delay: 0.6s;
+}
+
+#userbox {
+    --fade-delay: 0.8s;
+    --slide-delay: 0.8s;
+}
+
+#footer {
+    --fade-delay: 1s;
+    --slide-delay: 1s;
 }
 
 
@@ -241,6 +252,9 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     transform: scale(1.08);
 }
 
+
+/* header */
+
 #header {
     display: flex;
     justify-content: center;
@@ -270,7 +284,10 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     min-width: 0;
 }
 
-#status {
+
+/* status cloud */
+
+#status-cloud {
     position: relative;
     isolation: isolate;
     bottom: 1.9rem;
@@ -286,7 +303,7 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     transition: transform var(--transition-fast);
 }
 
-#status::before {
+#status-cloud::before {
     content: "";
     position: absolute;
     inset: -0.75rem -0.75rem -1.65rem;
@@ -304,7 +321,7 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     margin-bottom: 0.3rem;
 }
 
-#status:hover {
+#status-cloud:hover {
     transform: scale(1.08);
 }
 
@@ -320,6 +337,9 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     white-space: nowrap;
     text-align: center;
 }
+
+
+/* status scrolling text */
 
 #status-text.marquee {
     text-align: left;
@@ -342,7 +362,10 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     }
 }
 
-#about {
+
+/* about cloud */
+
+#about-cloud {
     position: relative;
     bottom: 1.1rem;
     left: 1.2rem;
@@ -355,7 +378,7 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     transition: transform var(--transition-fast);
 }
 
-#about:hover {
+#about-cloud:hover {
     transform: scale(1.08);
 }
 
@@ -368,21 +391,49 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     overscroll-behavior: contain;
 }
 
-#about p {
+#about-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    max-width: 180px;
+    margin: 0 auto 0.6rem;
+}
+
+#about-badges img {
+    display: block;
+    width: 85px;
+    height: auto;
+    image-rendering: pixelated;
+    transition: transform var(--transition-fast);
+}
+
+#about-badges img:hover {
+    transform: scale(1.08);
+}
+
+#about-cloud p {
     margin: 0;
     line-height: 1.2rem;
     text-align: center;
 }
 
-.creature {
+
+/* pagedoll */
+
+.pagedoll {
     display: block;
     width: 14.5rem;
     transition: transform var(--transition-fast);
 }
 
-.creature:hover {
+.pagedoll:hover {
     transform: scale(1.08);
 }
+
+
+/* navbar / social icons */
 
 #nav-bar {
     display: flex;
@@ -424,6 +475,9 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     margin: 0 0.25rem;
 }
 
+
+/* status floating animation */
+
 @keyframes gentleFloat {
 
     0%,
@@ -436,10 +490,206 @@ body.loaded :where(.logo, #header, #nav-bar, #spotify-phone, #footer) {
     }
 }
 
-body.animations-finished #status {
+body.animations-finished #status-cloud {
     animation: gentleFloat 5s ease-in-out infinite;
     backface-visibility: hidden;
 }
+
+
+/* notepad */
+
+#notepad {
+    position: relative;
+    width: 14.5rem;
+    max-width: 100%;
+    aspect-ratio: 599 / 807;
+    background: url("../images/notepad.png") center / 100% 100% no-repeat;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+}
+
+#notepad:hover {
+    transform: scale(1.04);
+}
+
+#notepad-inner {
+    position: absolute;
+    top: 23%;
+    right: 12%;
+    bottom: 11%;
+    left: 12%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.3rem;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 0.8rem;
+    text-transform: lowercase;
+}
+
+
+/* notepad tabs */
+
+#notepad-tabs {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-bottom: 0.5rem;
+    border-bottom: var(--paper-border);
+}
+
+.notepad-tab {
+    flex: 1;
+    padding: 0.3rem 0.15rem;
+    border: 1px dashed transparent;
+    border-radius: 0.3rem;
+    background: none;
+    color: var(--gray);
+    font: inherit;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.notepad-tab:hover {
+    color: var(--text);
+    transform: scale(1.05);
+}
+
+.notepad-tab.active {
+    background: rgba(105, 105, 99, 0.12);
+    border: var(--paper-border);
+    color: var(--text);
+    font-weight: bold;
+}
+
+
+/* notepad content */
+
+#notepad-content {
+    --scrollbar-thumb: #6b4836;
+    --scrollbar-hover: #4e3023;
+
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    padding: 0.2rem;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+
+    #notepad-content {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}
+
+.notepad-section[hidden] {
+    display: none;
+}
+
+.notepad-section p {
+    margin: 0.3rem 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+
+/* notepad site updates */
+
+.notepad-update {
+    margin-bottom: 0.7rem;
+}
+
+.notepad-date {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--gray);
+}
+
+.notepad-update:last-child {
+    margin-bottom: 0;
+}
+
+
+/* notepad currently */
+
+#notepad-currently p {
+    margin: 0 0 0.7rem;
+    line-height: 1.4;
+}
+
+#notepad-currently b {
+    display: block;
+    color: var(--text);
+}
+
+#notepad-currently p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* deer plushie */
+
+#plushie-deer {
+    position: absolute;
+    bottom: -0.8rem;
+    right: -7rem;
+    z-index: 2;
+    width: 10rem;
+    height: auto;
+    transition: transform var(--transition-fast);
+}
+
+#plushie-deer:hover {
+    transform: scale(1.08);
+}
+
+
+/* notepad footer */
+
+#notepad-footer {
+    display: none;
+    flex-shrink: 0;
+    padding-top: 0.4rem;
+    border-top: var(--paper-border);
+    color: var(--gray);
+    font-size: 0.65rem;
+    text-align: center;
+}
+
+#notepad-inner:has(#notepad-currently:not([hidden])) #notepad-footer {
+    display: block;
+}
+
+
+/* userbox */
+
+#userbox {
+    display: block;
+    width: 15rem;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1.5rem;
+}
+
+#userbox:hover {
+    transform: scale(1.08);
+}
+
+
+/* footer */
 
 #footer {
     width: 100%;
@@ -491,10 +741,10 @@ body.animations-finished #status {
 }
 
 
-/* gallery and aquarium buttons */
+/* scrapbook and aquarium buttons */
 
 #aquarium-button,
-#gallery-button {
+#scrapbook-button {
     position: relative;
     display: flex;
     align-items: center;
@@ -509,7 +759,7 @@ body.animations-finished #status {
 }
 
 #aquarium-button img,
-#gallery-button img {
+#scrapbook-button img {
     display: block;
     height: auto;
 }
@@ -518,14 +768,17 @@ body.animations-finished #status {
     width: 3.5rem;
 }
 
-#gallery-button img {
+#scrapbook-button img {
     width: 1.9rem;
 }
 
 #aquarium-button:hover,
-#gallery-button:hover {
+#scrapbook-button:hover {
     transform: scale(1.08);
 }
+
+
+/* scrapbook update tag */
 
 .update-tag {
     position: absolute;
@@ -579,9 +832,9 @@ body.animations-finished #status {
 }
 
 
-/* spotify phone widget */
+/* phone */
 
-#spotify-phone {
+#phone {
     position: absolute;
     top: 45%;
     left: 100%;
@@ -591,17 +844,16 @@ body.animations-finished #status {
     background: url("../images/phone.png") center / 100% 100% no-repeat;
     color: var(--text);
     font-family: inherit;
-    transform: rotate(4deg);
     visibility: hidden;
 }
 
-#spotify-phone.open {
-    width: 16rem;
+#phone.open {
+    width: 18.5rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
 
-    #spotify-phone:hover {
+    #phone:hover {
         z-index: 3;
         transform: scale(1.08);
     }
@@ -627,7 +879,7 @@ body.animations-finished #status {
         visibility 0.2s ease;
 }
 
-#spotify-phone.open #phone-inner {
+#phone.open #phone-inner {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -656,6 +908,9 @@ body.animations-finished #status {
     touch-action: pan-y;
     font-size: 0.75rem;
 }
+
+
+/* phone playlists */
 
 .phone-playlist {
     display: flex;
@@ -709,7 +964,10 @@ body.animations-finished #status {
     text-decoration: underline;
 }
 
-#phone-toggle {
+
+/* phone buttons */
+
+#phone-button {
     position: absolute;
     inset: 0;
     z-index: 10;
@@ -722,7 +980,7 @@ body.animations-finished #status {
     cursor: pointer;
 }
 
-#spotify-phone.open #phone-toggle {
+#phone.open #phone-button {
     inset: auto;
     left: 50%;
     bottom: 6.2%;
@@ -731,20 +989,20 @@ body.animations-finished #status {
     transform: translateX(-50%);
 }
 
-#mobile-phone-toggle,
+#mobile-phone-button,
 #phone-backdrop {
     display: none;
 }
 
 @media (width > 700px) {
 
-    body.loaded #spotify-phone {
+    body.loaded #phone {
         visibility: visible;
     }
 }
 
 
-/* credits page */
+/* clipboard scrollbar */
 
 #clipboard-content {
     --scrollbar-thumb: #6b4836;
@@ -815,6 +1073,9 @@ body.animations-finished #status {
         max-width: 90%;
     }
 
+
+    /* mobile header */
+
     #header {
         margin-top: 1.5rem;
     }
@@ -839,7 +1100,10 @@ body.animations-finished #status {
         gap: 2rem;
     }
 
-    #status {
+
+    /* mobile status cloud */
+
+    #status-cloud {
         bottom: 0;
         left: 5.6rem;
         width: 16.4rem;
@@ -849,7 +1113,7 @@ body.animations-finished #status {
         font-size: 0.85rem;
     }
 
-    #status::before {
+    #status-cloud::before {
         inset: -0.6rem -0.65rem -1.4rem;
     }
 
@@ -858,7 +1122,10 @@ body.animations-finished #status {
         margin-bottom: 0.3rem;
     }
 
-    #about {
+
+    /* mobile about cloud */
+
+    #about-cloud {
         bottom: 0;
         left: 0;
         width: 100%;
@@ -874,17 +1141,23 @@ body.animations-finished #status {
         touch-action: pan-y;
     }
 
-    #about p {
+    #about-cloud p {
         line-height: 1.2;
     }
 
-    .creature {
+
+    /* mobile pagedoll */
+
+    .pagedoll {
         flex: 0 0 40%;
         width: 40%;
         max-width: 14.5rem;
         min-width: 0;
         height: auto;
     }
+
+
+    /* mobile navbar */
 
     #nav-bar {
         max-width: 100%;
@@ -906,12 +1179,15 @@ body.animations-finished #status {
     }
 
     #aquarium-button,
-    #gallery-button {
+    #scrapbook-button {
         min-width: 36px;
         min-height: 40px;
     }
 
-    #mobile-phone-toggle {
+
+    /* mobile phone */
+
+    #mobile-phone-button {
         position: absolute;
         top: 0;
         right: 0.5rem;
@@ -931,16 +1207,16 @@ body.animations-finished #status {
         transition: transform var(--transition-fast);
     }
 
-    body.loaded #mobile-phone-toggle {
+    body.loaded #mobile-phone-button {
         visibility: visible;
     }
 
-    #mobile-phone-toggle:active {
+    #mobile-phone-button:active {
         transform: rotate(0deg) scale(1.08);
     }
 
-    #spotify-phone,
-    #spotify-phone.open {
+    #phone,
+    #phone.open {
         position: fixed;
         top: 50%;
         left: 50%;
@@ -956,22 +1232,22 @@ body.animations-finished #status {
             visibility 0.4s ease;
     }
 
-    #spotify-phone:not(.open) {
+    #phone:not(.open) {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
         transform: translate(-50%, -50%) scale(0.65) rotate(8deg);
     }
 
-    #spotify-phone.open,
-    #spotify-phone.open:hover {
+    #phone.open,
+    #phone.open:hover {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         transform: translate(-50%, -50%) scale(1);
     }
 
-    #spotify-phone.open #phone-toggle {
+    #phone.open #phone-button {
         top: auto;
         bottom: calc(100% + 0.2rem);
         right: 0;
@@ -1017,39 +1293,58 @@ body.animations-finished #status {
             visibility 0.3s ease;
     }
 
-    #spotify-phone.open+#phone-backdrop {
+    #phone.open+#phone-backdrop {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
     }
 
-        .phone-section-title {
-        font-size: 1.05rem;
+
+    /* mobile notepad */
+
+    #notepad {
+        width: 16.5rem;
+        max-width: 80vw;
     }
 
-    #now-playing-art {
-        width: 4rem;
+    #notepad-inner {
+        font-size: 0.95rem;
     }
 
-    #now-playing-song {
-        font-size: 1rem;
+    #plushie-deer {
+        width: 7rem;
+        right: -3.5rem;
+        bottom: -0.8rem;
     }
 
-    #now-playing-artist {
-        font-size: 0.9rem;
+    .notepad-tab {
+        font-size: 0.85rem;
     }
 
-    #now-playing-album,
-    #now-playing-message {
+    .notepad-date {
         font-size: 0.8rem;
     }
 
-    #now-playing-time {
-        font-size: 0.75rem;
+    #notepad-content {
+        touch-action: pan-y;
     }
 
-    html:has(#spotify-phone.open),
-    body:has(#spotify-phone.open) {
+    html:has(#phone.open),
+    body:has(#phone.open) {
         overflow: hidden;
+    }
+}
+
+
+/* desktop popup sizing */
+
+@media (min-width: 1200px) and (min-height: 850px) {
+
+    #scrapbook-container {
+        zoom: 1.1;
+    }
+
+    #clipboard {
+        zoom: 1.15;
     }
 }

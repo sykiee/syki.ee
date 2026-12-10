@@ -1,3 +1,11 @@
+
+<!-- ===
+
+ // syki.ee source code!
+ hosted on github, take any code you want, but credit me for any assets!
+
+=== -->
+
 <!doctype html>
 <html lang="en">
 
@@ -5,44 +13,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>bruce</title>
-  <link rel="shortcut icon" type="image/x-icon" href="images/transparent.ico">
+  <link rel="shortcut icon" href="images/transparent.ico">
   <link rel="stylesheet" href="css/main.css">
 </head>
 
 <body>
+
+  <!-- === loading screen === -->
+
   <div id="loading-screen">
     <p class="loading-face">╰૮₍ >\./< ₎ა╯</p>
   </div>
-
   <div class="page-wrapper">
     <div id="main-page">
       <img class="logo" src="images/logo2.gif">
+
+      <!-- === header contents === -->
+
       <div id="header">
         <div id="header-inner">
           <div id="header-content">
             <div id="about-containers">
-              <div id="status">
+
+              <!-- === status cloud === -->
+
+              <div id="status-cloud">
                 <div id="status-header">
                   <span title="thinking about...">💬</span>
                   <span id="status-time"></span>
                 </div>
                 <div id="status-text"></div>
               </div>
-              <div id="about">
+
+              <!-- === about cloud === -->
+
+              <div id="about-cloud">
                 <div id="about-inner">
+                  <div id="about-badges">
+                    <img src="images/dark_flying.png">
+                    <img src="images/based.png">
+                  </div>
                   <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
                     making things, learning new stuff, and meeting new people! i can be a bit avoidant sometimes so
                     please bear with me, i still want to get to know you!</p>
                 </div>
               </div>
             </div>
-            <button id="mobile-phone-toggle" title="my music"></button>
-            <img class="creature" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
+            <button id="mobile-phone-button" title="my music"></button>
+            <img class="pagedoll" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
           </div>
         </div>
       </div>
-      <div id="spotify-phone">
-        <button id="phone-toggle" title="my music"></button>
+
+      <!-- === phone / playlist widget === -->
+
+      <div id="phone">
+        <button id="phone-button" title="my music"></button>
         <div id="phone-inner">
           <div id="phone-header">bruce's music ♪</div>
           <div id="phone-content">
@@ -51,68 +77,77 @@
         </div>
       </div>
       <div id="phone-backdrop"></div>
+
+      <!-- === navbar / social icons === -->
+
       <div id="nav-bar">
         <button id="aquarium-button" title="my aquarium (coming soon!)">
           <img src="images/clownfish.png">
         </button>
-        <button id="gallery-button" title="my scrapbook">
-          <img src="images/notepad-icon.png">
+        <button id="scrapbook-button" title="my scrapbook">
+          <img src="images/scrapbook-icon.png">
           <span class="update-tag">new!</span>
         </button>
         <span class="link-divider"></span>
         <a href="https://discord.com/users/384860738482733057" title="discord" target="_blank" class="social-icon">
-          <img src="images/discord.png" alt="steam">
+          <img src="images/discord.png">
         </a>
         <a href="https://steamcommunity.com/id/47r739423/" title="steam" target="_blank" class="social-icon">
-          <img src="images/steam-logo.png" alt="steam">
+          <img src="images/steam-logo.png">
         </a>
         <a href="https://www.last.fm/user/sykiee" title="last.fm" target="_blank" class="social-icon">
-          <img src="images/lastfm.png" alt="last.fm">
+          <img src="images/lastfm.png">
         </a>
         <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon">
-          <img src="images/github.png" alt="github">
+          <img src="images/github.png">
         </a>
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ" title="youtube" target="_blank"
           class="social-icon">
-          <img src="images/youtube.png" alt="youtube">
+          <img src="images/youtube.png">
         </a>
       </div>
     </div>
-    <div id="gallery-page">
-      <div id="gallery-layout">
-        <div id="gallery-book">
-          <div id="gallery-header">
-            <h2 id="gallery-title">[ bruce's scrapbook ]</h2>
-            <button id="gallery-close">×</button>
+
+    <!-- === scrapbook / microblog + photo gallery widget === -->
+
+    <div id="scrapbook-popup">
+      <div id="scrapbook-layout">
+        <div id="scrapbook-container">
+          <div id="scrapbook-header">
+            <h2 id="scrapbook-title">[ bruce's scrapbook ]</h2>
+            <button id="scrapbook-close">×</button>
           </div>
-          <p id="gallery-message"></p>
-          <div id="gallery-notebook">
-            <div id="notebook-left" class="gallery-sheet"></div>
-            <div id="notebook-right" class="gallery-sheet"></div>
+          <p id="scrapbook-message"></p>
+          <div id="scrapbook">
+            <div id="scrapbook-left" class="scrapbook-page"></div>
+            <div id="scrapbook-right" class="scrapbook-page"></div>
           </div>
-          <div id="notebook-navigation">
-            <button id="notebook-back">←</button>
-            <span id="notebook-counter">0 / 0</span>
-            <button id="notebook-forward">→</button>
+          <div id="scrapbook-navigation">
+            <button id="scrapbook-back">←</button>
+            <span id="scrapbook-counter">0 / 0</span>
+            <button id="scrapbook-forward">→</button>
           </div>
         </div>
       </div>
-      <div id="notebook-image-viewer">
-        <div id="notebook-image-container">
-          <div id="notebook-image-wrapper">
-            <button id="notebook-image-close">×</button>
-            <img id="notebook-expanded-image">
+      <div id="scrapbook-image-viewer">
+        <div id="scrapbook-image-container">
+          <div id="scrapbook-image-wrapper">
+            <button id="scrapbook-image-close">×</button>
+            <img id="scrapbook-expanded-image">
           </div>
-          <div id="notebook-image-caption">
-            <span id="notebook-image-date"></span>
-            <span id="notebook-image-text"></span>
+          <div id="scrapbook-image-caption">
+            <span id="scrapbook-image-date"></span>
+            <span id="scrapbook-image-text"></span>
           </div>
         </div>
       </div>
     </div>
-    <div id="credits-page">
-      <div id="credits-clipboard">
-        <button id="credits-close">×</button>
+
+    <!-- === clipboard / credits + resources widget === -->
+
+    <div id="clipboard-popup">
+      <div id="clipboard">
+        <button id="clipboard-close">×</button>
         <div id="clipboard-inner">
           <div id="clipboard-header">
             <h2 id="clipboard-title">credits + resources</h2>
@@ -152,10 +187,10 @@
                 <p>the custom tooltips used throughout my website.</p>
               </div>
               <div class="clipboard-item">
-                <a href="https://github.com/Phineas/lanyard" target="_blank">
-                  lanyard
+                <a href="https://perchance.org/userboxmaker" target="_blank">
+                  userbox maker
                 </a>
-                <p>the api behind the live listening activity on my music widget.</p>
+                <p>super detailed and awesome userbox maker! i used it to make the silly evangelion one!</p>
               </div>
               <div class="clipboard-item">
                 <a href="https://pagescms.org/" target="_blank">
@@ -222,33 +257,50 @@
               </div>
             </div>
             <div class="clipboard-section">
-              <h3>websites i really like</h3>
+              <h3>websites i really like / really inspired me</h3>
               <div class="clipboard-buttons">
-                <a href="https://sheep.nekoweb.org/" target="_blank"><img
-                    src="https://sheep.nekoweb.org/assets/mybutton.gif"></a>
-                <a href="https://sen.fish/" target="_blank"><img
-                    src="https://sen.fish/_assets/buttons/senfish-button.gif"></a>
-                <a href="https://doqmeat.com" target="_blank"><img
-                    src="https://doqmeat.com/_files/assets/web/buttons/doqmeat-3.png"></a>
-                <a href="https://mip.kiwi" target="_blank"><img
-                    src="https://mip.kiwi/assets/nibblmip-button02.gif?v=mxbutuwm"></a>
-                <a href="https://yatagarasu.nekoweb.org" target="_blank"><img
-                    src="https://yatagarasu.nekoweb.org/images/yatagarasuButtonB.gif"></a>
-                <a href="https://soniweb.org" target="_blank"><img src="https://soniweb.org/images/sonibutton.gif"></a>
-                <a href="https://maki.cafe" target="_blank"><img src="https://maki.cafe/webring/maki.gif"></a>
-                <a href="https://vulpecula.neocities.org" target="_blank"><img
-                    src="https://vulpecula.neocities.org/images/vulpbutton3.gif"></a>
-                <a href="https://lintnaya.com"><img src="https://lintnaya.com/_assets/button.png"></a>
-                <a href="https://hiddentrack.neocities.org/" target="_blank"><img
-                    src="https://cdn.imgchest.com/files/75f6200145ed.png"></a>
-                <a href="https://lazybones.neocities.org/" target="_blank"><img
-                    src="https://lazybones.neocities.org/IMAGES/lazybonesicon4.png" /></a>
-                <a href="https://cyberdemon.neocities.org/" target="_blank"><img
-                    src="https://cyberdemon.neocities.org/button.png"></a>
-                <a href="https://kirb.pet/" target="_blank"><img
-                    src="https://kirb.pet/resources/img/banners/kirb-dark.gif"></a>
-                <a href="https://mishamallow.neocities.org" target="_blank"><img
-                    src="https://mishamallow.neocities.org/buttons/mishamallow_1.gif"></a>
+                <a href="https://archive.doqmeat.com/" target="_blank" title="huge, HUGE inspo for the site layout!">
+                  <img src="https://doqmeat.com/_files/assets/web/buttons/doqmeat-3.png">
+                </a>
+                <a href="https://sheep.nekoweb.org/" target="_blank">
+                  <img src="https://sheep.nekoweb.org/assets/mybutton.gif">
+                </a>
+                <a href="https://sen.fish/" target="_blank">
+                  <img src="https://sen.fish/_assets/buttons/senfish-button.gif">
+                </a>
+                <a href="https://mip.kiwi" target="_blank">
+                  <img src="https://mip.kiwi/assets/nibblmip-button02.gif?v=mxbutuwm">
+                </a>
+                <a href="https://yatagarasu.nekoweb.org" target="_blank">
+                  <img src="https://yatagarasu.nekoweb.org/images/yatagarasuButtonB.gif">
+                </a>
+                <a href="https://soniweb.org" target="_blank">
+                  <img src="https://soniweb.org/images/sonibutton.gif">
+                </a>
+                <a href="https://maki.cafe" target="_blank">
+                  <img src="https://maki.cafe/webring/maki.gif">
+                </a>
+                <a href="https://vulpecula.neocities.org" target="_blank">
+                  <img src="https://vulpecula.neocities.org/images/vulpbutton3.gif">
+                </a>
+                <a href="https://lintnaya.com">
+                  <img src="https://lintnaya.com/_assets/button.png">
+                </a>
+                <a href="https://hiddentrack.neocities.org/" target="_blank">
+                  <img src="https://cdn.imgchest.com/files/75f6200145ed.png">
+                </a>
+                <a href="https://lazybones.neocities.org/" target="_blank">
+                  <img src="https://lazybones.neocities.org/IMAGES/lazybonesicon4.png">
+                </a>
+                <a href="https://cyberdemon.neocities.org/" target="_blank">
+                  <img src="https://cyberdemon.neocities.org/button.png">
+                </a>
+                <a href="https://kirb.pet/" target="_blank">
+                  <img src="https://kirb.pet/resources/img/banners/kirb-dark.gif">
+                </a>
+                <a href="https://mishamallow.neocities.org" target="_blank">
+                  <img src="https://mishamallow.neocities.org/buttons/mishamallow_1.gif">
+                </a>
               </div>
             </div>
             <p class="clipboard-note">
@@ -259,13 +311,56 @@
         </div>
       </div>
     </div>
+
+    <!-- === notepad / site updates + currently widget === -->
+
+    <div id="notepad">
+      <img id="plushie-deer" src="images/plushiedeer.png">
+      <div id="notepad-inner">
+        <div id="notepad-tabs">
+          <button class="notepad-tab active" id="updates-tab">
+            site updates
+          </button>
+          <button class="notepad-tab" id="currently-tab">
+            currently
+          </button>
+        </div>
+        <div id="notepad-content">
+
+          <!-- === updates tab === -->
+
+          <div id="notepad-updates" class="notepad-section">
+            <div class="notepad-update">
+              <span class="notepad-date">• dec. 10. 26</span>
+              <p>added the updates and currently panel!</p>
+            </div>
+          </div>
+
+          <!-- === currently tab === -->
+
+          <div id="notepad-currently" class="notepad-section" hidden>
+            <p>loading currently...</p>
+          </div>
+        </div>
+        <div id="notepad-footer">
+          <span id="notepad-currently-date">last updated: loading...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- === userbox === -->
+
+    <img id="userbox" src="images/borntodieeva.png">
+
+    <!-- === site footer === -->
+
     <div id="footer">
       <p>
         last updated on <b><span id="last-updated"></span></b> /
         made with <b class="footer-heart">♥</b> by <b>bruce</b>
       </p>
       <p class="footer-links">
-        <button id="credits-button">
+        <button id="clipboard-button">
           credits + resources
         </button>
         <span>/</span>
@@ -275,8 +370,8 @@
       </p>
     </div>
   </div>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script type="module" src="scripts/main.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script type="module" src="scripts/main.js"></script>
 </body>
 
 </html>

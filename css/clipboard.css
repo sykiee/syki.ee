@@ -1,4 +1,7 @@
-#credits-page {
+
+/* clipboard popup */
+
+#clipboard-popup {
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -16,7 +19,7 @@
         visibility 0s linear 0.35s;
 }
 
-#credits-page.open {
+#clipboard-popup.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -25,12 +28,15 @@
         visibility 0s;
 }
 
-html:has(body.credits-open),
-body.credits-open {
+html:has(body.clipboard-open),
+body.clipboard-open {
     overflow: hidden;
 }
 
-#credits-clipboard {
+
+/* clipboard */
+
+#clipboard {
     position: relative;
     flex-shrink: 0;
     width: min(100%, 25rem, calc((100dvh - 5rem) * 0.71264));
@@ -42,7 +48,7 @@ body.credits-open {
     outline: none;
 }
 
-#credits-page.open #credits-clipboard {
+#clipboard-popup.open #clipboard {
     transform: translateY(0);
 }
 
@@ -56,7 +62,10 @@ body.credits-open {
     overflow: hidden;
 }
 
-#credits-close {
+
+/* clipboard close button */
+
+#clipboard-close {
     position: absolute;
     top: 5%;
     right: 1.5rem;
@@ -74,9 +83,12 @@ body.credits-open {
     transition: transform 0.4s var(--ease-out);
 }
 
-#credits-close:hover {
+#clipboard-close:hover {
     transform: scale(1.08);
 }
+
+
+/* clipboard header */
 
 #clipboard-header {
     position: relative;
@@ -91,6 +103,9 @@ body.credits-open {
     font-size: 1rem;
     font-weight: bold;
 }
+
+
+/* clipboard content */
 
 #clipboard-content {
     flex: 1;
@@ -151,6 +166,9 @@ body.credits-open {
     line-height: 1.4;
 }
 
+
+/* clipboard website buttons */
+
 .clipboard-buttons {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -182,7 +200,10 @@ body.credits-open {
     transform: scale(1.06);
 }
 
-#credits-button {
+
+/* clipboard footer button */
+
+#clipboard-button {
     padding: 0;
     color: inherit;
     background: none;
@@ -194,7 +215,7 @@ body.credits-open {
     transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
-#credits-button:hover {
+#clipboard-button:hover {
     color: var(--gray);
     transform: scale(1.08);
     text-decoration: underline;
@@ -228,7 +249,7 @@ body.credits-open {
         padding: 0.6rem 0;
     }
 
-    #credits-close {
+    #clipboard-close {
         width: max(3rem, 44px);
         height: max(3rem, 44px);
     }

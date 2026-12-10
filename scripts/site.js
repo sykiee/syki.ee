@@ -1,8 +1,7 @@
+
 // written, collected and adapted from around the internet, take what you want :)
 // original sources and related references are credited throughout.
 
-
-import "./gallery.js";
 
 // custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
 
@@ -71,6 +70,7 @@ try {
     }
 
     localStorage.setItem("last_index", String(backgroundIndex));
+
 } catch {
     backgroundIndex = Math.floor(Math.random() * backgrounds.length);
 }
@@ -78,9 +78,9 @@ try {
 document.body.style.setProperty("--background-url", `url("${backgrounds[backgroundIndex]}")`);
 
 
-// status
+// status cloud
 
-const status = document.getElementById("status");
+const statusCloud = document.getElementById("status-cloud");
 const statusTime = document.getElementById("status-time");
 const statusText = document.getElementById("status-text");
 
@@ -184,7 +184,7 @@ async function loadStatusDate() {
     }
 }
 
-if (status && statusTime && statusText) {
+if (statusCloud && statusTime && statusText) {
     loadStatus();
     loadStatusDate();
 
@@ -194,46 +194,39 @@ if (status && statusTime && statusText) {
 }
 
 
+// phone
 
-// spotify phone
-
-const spotifyPhone = document.getElementById("spotify-phone");
-const phoneToggle = document.getElementById("phone-toggle");
+const phone = document.getElementById("phone");
+const phoneButton = document.getElementById("phone-button");
 const phoneInner = document.getElementById("phone-inner");
 const phoneContent = document.getElementById("phone-content");
 const phoneBackdrop = document.getElementById("phone-backdrop");
-const mobilePhoneToggle = document.getElementById("mobile-phone-toggle");
+const mobilePhoneButton = document.getElementById("mobile-phone-button");
 
 let playlistsLoaded = false;
 let playlistsLoading = false;
 
 
-// spotify phone controls
+// phone controls
 
 function openPhone() {
-    if (spotifyPhone.classList.contains("open")) return;
+    if (phone.classList.contains("open")) return;
 
-    spotifyPhone.classList.add("open");
-    phoneInner.inert = false;
-
-    phoneToggle.title = "close music";
-    phoneToggle.setAttribute("aria-expanded", "true");
+    phone.classList.add("open");
+    phoneButton.title = "close music";
 
     loadPlaylists();
 }
 
 function closePhone() {
-    if (!spotifyPhone.classList.contains("open")) return;
+    if (!phone.classList.contains("open")) return;
 
-    spotifyPhone.classList.remove("open");
-    phoneInner.inert = true;
-
-    phoneToggle.title = "my music";
-    phoneToggle.setAttribute("aria-expanded", "false");
+    phone.classList.remove("open");
+    phoneButton.title = "my music";
 }
 
 function togglePhone() {
-    if (spotifyPhone.classList.contains("open")) {
+    if (phone.classList.contains("open")) {
         closePhone();
     } else {
         openPhone();
@@ -275,7 +268,6 @@ async function createPlaylist(playlist) {
             const image = document.createElement("img");
 
             image.src = data.thumbnail_url;
-            image.alt = "";
             image.loading = "lazy";
             image.decoding = "async";
 
@@ -363,19 +355,17 @@ async function loadPlaylists() {
 }
 
 
-// initialize spotify phone
+// initialize phone
 
-if (spotifyPhone && phoneToggle && phoneInner) {
-    phoneToggle.addEventListener("click", togglePhone);
-    mobilePhoneToggle?.addEventListener("click", openPhone);
+if (phone && phoneButton && phoneInner) {
+    phoneButton.addEventListener("click", togglePhone);
+    mobilePhoneButton?.addEventListener("click", openPhone);
     phoneBackdrop?.addEventListener("click", closePhone);
 
-    phoneInner.inert = true;
-
     document.addEventListener("click", event => {
-        if (!spotifyPhone.classList.contains("open")) return;
+        if (!phone.classList.contains("open")) return;
 
-        if (!event.target.closest("#spotify-phone, #mobile-phone-toggle")) {
+        if (!event.target.closest("#phone, #mobile-phone-button")) {
             closePhone();
         }
     });
@@ -386,6 +376,116 @@ if (spotifyPhone && phoneToggle && phoneInner) {
         }
     });
 }
+
+
+// notepad tabs
+
+const notepadTabs = document.querySelectorAll(".notepad-tab");
+const notepadContent = document.getElementById("notepad-content");
+const notepadUpdates = document.getElementById("notepad-updates");
+const notepadCurrently = document.getElementById("notepad-currently");
+
+notepadTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        notepadTabs.forEach(button => {
+            button.classList.toggle("active", button === tab);
+        });
+
+        const isCurrently = tab.id === "currently-tab";
+
+        notepadUpdates.hidden = isCurrently;
+        notepadCurrently.hidden = !isCurrently;
+
+        notepadContent.scrollTop = 0;
+    });
+});
+
+
+// load currently
+
+async function loadCurrently() {
+    if (!notepadCurrently) return;
+
+    try {
+        const response = await fetch(
+            new URL("../json/currently.json", import.meta.url),
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const fields = [
+            ["playing", "playing"],
+            ["watching", "watching"],
+            ["reading", "reading"],
+            ["working", "working on"]
+        ];
+
+        notepadCurrently.replaceChildren();
+
+        fields.forEach(([key, label]) => {
+            if (typeof data[key] !== "string" || !data[key].trim()) return;
+
+            const paragraph = document.createElement("p");
+            const heading = document.createElement("b");
+
+            heading.textContent = `${label}: `;
+
+            paragraph.append(
+                heading,
+                document.createTextNode(data[key])
+            );
+
+            notepadCurrently.appendChild(paragraph);
+        });
+
+        if (!notepadCurrently.children.length) {
+            notepadCurrently.textContent = "nothing here yet.";
+        }
+
+    } catch (error) {
+        console.error("currently error:", error);
+        notepadCurrently.textContent = "couldn't load currently.";
+    }
+}
+
+loadCurrently();
+
+
+// currently last updated
+
+const currentlyDate = document.getElementById("notepad-currently-date");
+
+async function updateCurrentlyDate() {
+    try {
+        const response = await fetch(
+            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1"
+        );
+
+        if (!response.ok) throw new Error("couldn't fetch date");
+
+        const commits = await response.json();
+        const date = new Date(commits[0].commit.committer.date);
+
+        const formatted = date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "2-digit",
+            timeZone: "America/Chicago"
+        }).replace(/,?\s+/g, ". ").toLowerCase();
+
+        currentlyDate.textContent = `last updated: ${formatted}`;
+
+    } catch {
+        currentlyDate.textContent = "last updated: unknown";
+    }
+}
+
+updateCurrentlyDate();
 
 
 // footer date update | {https://stackoverflow.com/questions/67745637/}
@@ -409,7 +509,7 @@ if (lastUpdated) {
                     year: "2-digit",
                     timeZone: "America/Chicago"
                 })
-                .replace(",", ".")
+                .replace(/,?\s+/g, ". ")
                 .toLowerCase();
 
             lastUpdated.textContent = date;
@@ -430,11 +530,11 @@ const aquariumSound = new Audio(
     new URL("../audio/fish-swim.ogg", import.meta.url).href
 );
 
-const gallerySound = new Audio(
+const scrapbookSound = new Audio(
     new URL("../audio/book-turn.mp3", import.meta.url).href
 );
 
-[tapSound, aquariumSound, gallerySound].forEach(sound => {
+[tapSound, aquariumSound, scrapbookSound].forEach(sound => {
     sound.preload = "auto";
     sound.volume = 0.25;
 });
@@ -450,36 +550,33 @@ function playSound(sound) {
 document.addEventListener("click", event => {
     if (event.target.closest("#aquarium-button")) {
         playSound(aquariumSound);
-    } else if (event.target.closest("#gallery-button, #notebook-back, #notebook-forward")) {
-        playSound(gallerySound);
+    } else if (event.target.closest("#scrapbook-button, #scrapbook-back, #scrapbook-forward")) {
+        playSound(scrapbookSound);
     } else {
         playSound(tapSound);
     }
 });
 
 
-// credits popup
+// clipboard popup
 
-const creditsPage = document.getElementById("credits-page");
-const creditsClose = document.getElementById("credits-close");
-const creditsButton = document.getElementById("credits-button");
+const clipboardPopup = document.getElementById("clipboard-popup");
+const clipboardClose = document.getElementById("clipboard-close");
+const clipboardButton = document.getElementById("clipboard-button");
 
-function openCredits() {
-    if (!creditsPage || creditsPage.classList.contains("open")) return;
+function openClipboard() {
+    if (!clipboardPopup || clipboardPopup.classList.contains("open")) return;
 
-    creditsPage.inert = false;
-    creditsPage.classList.add("open");
-    document.body.classList.add("credits-open");
+    clipboardPopup.classList.add("open");
+    document.body.classList.add("clipboard-open");
 }
 
-function closeCredits() {
-    if (!creditsPage?.classList.contains("open")) return;
+function closeClipboard() {
+    if (!clipboardPopup?.classList.contains("open")) return;
 
-    creditsPage.classList.remove("open");
-    document.body.classList.remove("credits-open");
-
-    creditsPage.inert = true;
+    clipboardPopup.classList.remove("open");
+    document.body.classList.remove("clipboard-open");
 }
 
-creditsButton?.addEventListener("click", openCredits);
-creditsClose?.addEventListener("click", closeCredits);
+clipboardButton?.addEventListener("click", openClipboard);
+clipboardClose?.addEventListener("click", closeClipboard);
