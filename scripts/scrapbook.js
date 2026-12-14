@@ -6,7 +6,7 @@
 // scrapbook popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
 
 const scrapbookPopup = document.getElementById("scrapbook-popup");
-const scrapbookButton = document.getElementById("scrapbook-button");
+const scrapbookButton = document.getElementById("scrapbook-icon");
 const scrapbookClose = document.getElementById("scrapbook-close");
 const scrapbookMessage = document.getElementById("scrapbook-message");
 
@@ -16,7 +16,7 @@ const scrapbookBack = document.getElementById("scrapbook-back");
 const scrapbookForward = document.getElementById("scrapbook-forward");
 const scrapbookCounter = document.getElementById("scrapbook-counter");
 
-const updateTag = scrapbookButton.querySelector(".update-tag");
+const updateTag = scrapbookButton?.querySelector(".update-tag");
 
 const imageViewer = document.getElementById("scrapbook-image-viewer");
 const expandedImage = document.getElementById("scrapbook-expanded-image");
@@ -24,6 +24,12 @@ const imageDate = document.getElementById("scrapbook-image-date");
 const imageText = document.getElementById("scrapbook-image-text");
 const imageClose = document.getElementById("scrapbook-image-close");
 
+const isScrapbookReady = Boolean(scrapbookPopup && scrapbookButton && scrapbookClose &&
+    scrapbookLeft && scrapbookRight && scrapbookBack &&
+    scrapbookForward && scrapbookCounter && scrapbookMessage && imageViewer &&
+    expandedImage && imageDate && imageText && imageClose);
+
+const siteRoot = new URL("../", import.meta.url);
 const photosPerSpread = 7;
 
 let photos = [];
@@ -74,7 +80,7 @@ function updateNewTag() {
 // scrapbook thumbnails
 
 function getThumbnail(src) {
-    const url = new URL(src, document.baseURI);
+    const url = new URL(src, siteRoot);
 
     return url.pathname.replace(
         "/images/scrapbook/",
@@ -112,9 +118,10 @@ function loadScrapbook() {
                 if (typeof src !== "string" || !src) return null;
 
                 return {
-                    src,
+                    src: new URL(src, siteRoot).href,
                     thumbnail: typeof image === "object" && image?.thumbnail
-                        || getThumbnail(src),
+                        ? new URL(image.thumbnail, siteRoot).href
+                        : getThumbnail(src),
                     date: post.date || "",
                     caption: typeof image === "object" && image?.caption
                         || post.text || ""
@@ -221,7 +228,7 @@ function preloadNextPages(version) {
     const start = (currentPageIndex + 1) * photosPerSpread;
 
     photos.slice(start, start + photosPerSpread).forEach(photo => {
-        if (photo.thumbnail === photo.src) return;
+        if (new URL(photo.thumbnail, siteRoot).href === photo.src) return;
 
         const image = new Image();
 
@@ -270,11 +277,14 @@ async function openScrapbook() {
     if (ready) {
         displayScrapbookPages();
     } else {
-        scrapbookMessage.textContent = "couldn't load photos. reopen to try again.";
+        scrapbookMessage.textContent =
+            "couldn't load photos. reopen to try again.";
     }
 }
 
 function closeScrapbook() {
+    if (!scrapbookPopup.classList.contains("open")) return;
+
     openRequestId++;
     pageRenderId++;
 
@@ -285,18 +295,6 @@ function closeScrapbook() {
     scrapbookPopup.classList.remove("open");
     document.body.classList.remove("scrapbook-open");
 }
-
-scrapbookButton.addEventListener("click", openScrapbook);
-
-scrapbookClose.addEventListener("click", closeScrapbook);
-
-scrapbookBack.addEventListener("click", () => {
-    changeScrapbookPage(-1);
-});
-
-scrapbookForward.addEventListener("click", () => {
-    changeScrapbookPage(1);
-});
 
 
 // scrapbook expanded images
@@ -338,26 +336,45 @@ function closeScrapbookImage() {
     }, 250);
 }
 
-[scrapbookLeft, scrapbookRight].forEach(page => {
-    page.addEventListener("click", event => {
-        const button = event.target.closest(".scrapbook-photo");
 
-        if (!button) return;
+// initialize scrapbook
 
-        openScrapbookImage(Number(button.dataset.index));
+if (isScrapbookReady) {
+    scrapbookButton.addEventListener("click", openScrapbook);
+    scrapbookClose.addEventListener("click", closeScrapbook);
+
+    scrapbookBack.addEventListener("click", () => {
+        changeScrapbookPage(-1);
     });
-});
 
-imageClose.addEventListener("click", event => {
-    event.preventDefault();
-    event.stopPropagation();
+    scrapbookForward.addEventListener("click", () => {
+        changeScrapbookPage(1);
+    });
 
-    closeScrapbookImage();
-});
+    [scrapbookLeft, scrapbookRight].forEach(page => {
+        page.addEventListener("click", event => {
+            const button = event.target.closest(".scrapbook-photo");
+
+            if (!button) return;
+
+            openScrapbookImage(Number(button.dataset.index));
+        });
+    });
+
+    imageClose.addEventListener("click", closeScrapbookImage);
+
+    imageViewer.addEventListener("click", event => {
+        if (event.target === imageViewer) closeScrapbookImage();
+    });
+}
 
 
 // initialize scrapbook metadata only
 
-loadScrapbook();
+if (isScrapbookReady || updateTag) {
+    loadScrapbook();
+}
 
-setInterval(updateNewTag, 60000);
+if (updateTag) {
+    setInterval(updateNewTag, 60000);
+}

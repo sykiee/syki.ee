@@ -46,9 +46,7 @@
 
 #scrapbook-container {
     flex: 0 1 auto;
-    width: min(52rem,
-            100%,
-            calc(max(0px, 100dvh - 11rem) * 1.6097));
+    width: min(50rem, 100%, calc(max(0px, 100dvh - 11rem) * 1.6097));
     min-width: 0;
     color: var(--white);
 }
@@ -486,6 +484,7 @@
 
 @media (max-width: 700px) {
 
+    /* mobile scrapbook */
 
     #scrapbook-popup {
         padding: 0.5rem;
@@ -508,6 +507,7 @@
     #scrapbook-close {
         width: max(3rem, 44px);
         height: max(3rem, 44px);
+        margin-right: 0;
     }
 
     .scrapbook-page {
@@ -542,6 +542,9 @@
     #scrapbook-counter {
         min-width: 2.5rem;
     }
+
+
+    /* mobile scrapbook image viewer */
 
     #scrapbook-image-viewer {
         padding: 50px 0.75rem 1rem;

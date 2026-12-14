@@ -1,3 +1,4 @@
+
 // written, collected and adapted from around the internet, take what you want :)
 // original sources and related references are credited throughout.
 
@@ -208,8 +209,6 @@ let playlistsLoading = false;
 function openPhone() {
     if (!phone || !phoneButton || phone.classList.contains("open")) return;
 
-    closeNotepad();
-
     phone.classList.add("open");
     phoneButton.title = "close music";
 
@@ -354,60 +353,25 @@ async function loadPlaylists() {
 }
 
 
-// notepad
-
-const notepad = document.getElementById("notepad");
-const notepadButton = document.getElementById("notepad-button");
-
-
-// notepad controls
-
-function openNotepad() {
-    if (!notepad || notepad.classList.contains("open")) return;
-
-    closePhone();
-
-    notepad.classList.add("open");
-}
-
-function closeNotepad() {
-    notepad?.classList.remove("open");
-}
-
-function toggleNotepad() {
-    if (notepad?.classList.contains("open")) {
-        closeNotepad();
-    } else {
-        openNotepad();
-    }
-}
-
-
-// initialize widgets
+// initialize phone
 
 phoneButton?.addEventListener("click", togglePhone);
-notepadButton?.addEventListener("click", toggleNotepad);
 
 
-// close widgets when clicking outside
+// close phone when clicking outside
 
 document.addEventListener("click", event => {
     if (!event.target.closest("#phone")) {
         closePhone();
     }
-
-    if (!event.target.closest("#notepad")) {
-        closeNotepad();
-    }
 });
 
 
-// close widgets with escape
+// close phone with escape
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         closePhone();
-        closeNotepad();
     }
 });
 
@@ -495,6 +459,8 @@ loadCurrently();
 const currentlyDate = document.getElementById("notepad-currently-date");
 
 async function updateCurrentlyDate() {
+    if (!currentlyDate) return;
+
     try {
         const response = await fetch(
             "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1"
@@ -584,7 +550,7 @@ function playSound(sound) {
 document.addEventListener("click", event => {
     if (event.target.closest("#aquarium-button")) {
         playSound(aquariumSound);
-    } else if (event.target.closest("#scrapbook-button, #scrapbook-back, #scrapbook-forward")) {
+    } else if (event.target.closest("#scrapbook-icon, #scrapbook-back, #scrapbook-forward")) {
         playSound(scrapbookSound);
     } else {
         playSound(tapSound);

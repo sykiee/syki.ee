@@ -77,53 +77,13 @@
       </div>
       <div id="phone-backdrop"></div>
 
-      <!-- === notepad / site updates + currently widget === -->
-
-      <div id="notepad">
-        <button id="notepad-button" title="site updates"></button>
-        <div id="notepad-tabs">
-          <button class="notepad-tab active" id="updates-tab">
-            site updates
-          </button>
-          <button class="notepad-tab" id="currently-tab">
-            currently
-          </button>
-        </div>
-        <div id="notepad-inner">
-          <div id="notepad-content">
-
-            <!-- === updates tab === -->
-
-            <div id="notepad-updates" class="notepad-section">
-              <div class="notepad-update">
-                <span class="notepad-date">• dec 10. 26</span>
-                <p>added the updates and currently panel!</p>
-                <div class="notepad-update">
-                  <span class="notepad-date">• dec 13. 26</span>
-                  <p>moved updates / currently panel</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- === currently tab === -->
-
-            <div id="notepad-currently" class="notepad-section" hidden>
-              <p>loading currently...</p>
-            </div>
-          </div>
-          <div id="notepad-footer">
-            <span id="notepad-currently-date">last updated: loading...</span>
-          </div>
-        </div>
-      </div>
-
       <!-- === navbar / social icons === -->
 
       <div id="nav-bar">
         <button id="aquarium-button" title="my aquarium (coming soon!)">
           <img src="images/clownfish.png">
         </button>
-        <button id="scrapbook-button" title="my scrapbook">
+        <button id="scrapbook-icon" title="scrapbook">
           <img src="images/scrapbook-icon.png">
           <span class="update-tag">new!</span>
         </button>
@@ -146,12 +106,47 @@
         </a>
       </div>
 
+      <!-- === notepad / site updates + currently === -->
+
+      <div id="notepad">
+        <div id="notepad-tabs">
+          <button class="notepad-tab active" id="updates-tab">site updates</button>
+          <button class="notepad-tab" id="currently-tab">currently</button>
+        </div>
+        <div id="notepad-inner">
+          <div id="notepad-content">
+
+            <!-- === updates tab === -->
+
+            <div id="notepad-updates" class="notepad-section">
+              <div class="notepad-update">
+                <span class="notepad-date">• dec 10. 26</span>
+                <p>added the updates and currently panel!</p>
+              </div>
+              <div class="notepad-update">
+                <span class="notepad-date">• dec 13. 26</span>
+                <p>moved updates / currently panel</p>
+              </div>
+            </div>
+
+            <!-- === currently tab === -->
+
+            <div id="notepad-currently" class="notepad-section" hidden>
+              <p>loading currently...</p>
+            </div>
+          </div>
+          <div id="notepad-footer">
+            <span id="notepad-currently-date">last updated: loading...</span>
+          </div>
+        </div>
+      </div>
+
       <!-- === userbox === -->
 
       <img id="userbox" src="images/borntodieeva.png">
     </div>
 
-    <!-- === scrapbook / microblog + photo gallery widget === -->
+    <!-- === scrapbook / photo gallery widget === -->
 
     <div id="scrapbook-popup">
       <div id="scrapbook-layout">
@@ -160,18 +155,21 @@
             <h2 id="scrapbook-title">[ bruce's scrapbook ]</h2>
             <button id="scrapbook-close">×</button>
           </div>
-          <p id="scrapbook-message"></p>
+          <p id="scrapbook-message">loading photos...</p>
           <div id="scrapbook">
             <div id="scrapbook-left" class="scrapbook-page"></div>
             <div id="scrapbook-right" class="scrapbook-page"></div>
           </div>
           <div id="scrapbook-navigation">
-            <button id="scrapbook-back">←</button>
+            <button id="scrapbook-back" disabled>←</button>
             <span id="scrapbook-counter">0 / 0</span>
-            <button id="scrapbook-forward">→</button>
+            <button id="scrapbook-forward" disabled>→</button>
           </div>
         </div>
       </div>
+
+      <!-- === expanded image viewer === -->
+
       <div id="scrapbook-image-viewer">
         <div id="scrapbook-image-container">
           <div id="scrapbook-image-wrapper">
