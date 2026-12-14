@@ -32,8 +32,8 @@
 html {
     min-height: 100%;
     font-family: var(--font);
-    font-size: clamp(13px, min(1.05vw, 1.65vh), 18px);
-    background: var(--black);
+    font-size: clamp(15px, min(1.2vw, 1.9vh), 20px);
+    background: #4b3931;
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -49,9 +49,12 @@ html:not(:has(body.animations-finished)) {
 }
 
 body {
+    background: var(--black);
+
     min-height: 100vh;
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1.0rem;
+    isolation: isolate;
 }
 
 body::before {
@@ -62,6 +65,18 @@ body::before {
     background: var(--background-url) center / cover no-repeat;
     transform: scale(1.1);
     filter: blur(5px) brightness(0.9);
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url("../images/fabric.png") center / 315px 315px repeat;
+    mix-blend-mode: overlay;
+    filter: contrast(1.5);
+    opacity: 1;
     pointer-events: none;
 }
 
@@ -291,11 +306,11 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
     position: relative;
     isolation: isolate;
     bottom: 1.9rem;
-    left: 6.2rem;
+    left: 8.2rem;
     z-index: 2;
-    width: 16.4rem;
+    width: 18.5rem;
     max-width: 100%;
-    min-height: 3.4rem;
+    min-height: 4.9rem;
     padding: 0.6rem 0.9rem;
     color: var(--text);
     background: transparent;
@@ -368,11 +383,11 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 #about-cloud {
     position: relative;
     bottom: 1.1rem;
-    left: 1.2rem;
+    left: 2.6rem;
     z-index: 1;
-    width: 18rem;
+    width: 20.5rem;
     max-width: calc(100vw - 2rem);
-    height: 10.9rem;
+    height: 12.4rem;
     color: var(--text);
     background: url("../images/about-cloud.png") center / 100% 100% no-repeat;
     transition: transform var(--transition-fast);
@@ -424,7 +439,8 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 
 .pagedoll {
     display: block;
-    width: 14.5rem;
+    width: 20.5rem;
+    margin-top: 3.5rem;
     transition: transform var(--transition-fast);
 }
 
@@ -486,12 +502,12 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
     }
 
     50% {
-        translate: 0 -3px;
+        translate: 0 -8px;
     }
 }
 
 body.animations-finished #status-cloud {
-    animation: gentleFloat 5s ease-in-out infinite;
+    animation: gentleFloat 6s ease-in-out infinite;
     backface-visibility: hidden;
 }
 
@@ -499,16 +515,40 @@ body.animations-finished #status-cloud {
 /* notepad */
 
 #notepad {
-    position: relative;
-    width: 14.5rem;
-    max-width: 100%;
+    --extra-transition:
+        width 0.4s var(--ease-out),
+        transform 0.3s var(--ease-out);
+    position: absolute;
+    bottom: calc(75% - 27.76rem);
+    right: 90%;
+    z-index: 2;
+    width: 4.5rem;
     aspect-ratio: 599 / 807;
     background: url("../images/notepad.png") center / 100% 100% no-repeat;
     color: var(--text);
-    margin-bottom: 1.5rem;
+    transform: rotate(-12deg);
+}
+
+#notepad::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: url("../images/notepad-inner.png") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+#notepad.open {
+    z-index: 5;
+    width: 16.5rem;
+    transform: rotate(0deg);
 }
 
 #notepad:hover {
+    transform: rotate(-6deg) scale(1.08);
+}
+
+#notepad.open:hover {
     transform: scale(1.04);
 }
 
@@ -518,55 +558,109 @@ body.animations-finished #status-cloud {
     right: 12%;
     bottom: 11%;
     left: 12%;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.3rem;
     min-height: 0;
     overflow: hidden;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     text-transform: lowercase;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+}
+
+#notepad.open #notepad-inner {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0.2s;
+}
+
+
+/* notepad button */
+
+#notepad-button {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+#notepad.open #notepad-button {
+    display: none;
 }
 
 
 /* notepad tabs */
 
 #notepad-tabs {
+    position: absolute;
+    top: 23%;
+    left: 76%;
+    z-index: 1;
+    overflow: visible;
     display: flex;
-    flex-shrink: 0;
-    justify-content: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 0.4rem;
-    padding-bottom: 0.5rem;
-    border-bottom: var(--paper-border);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+}
+
+#notepad.open #notepad-tabs {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0.2s;
 }
 
 .notepad-tab {
-    flex: 1;
-    padding: 0.3rem 0.15rem;
-    border: 1px dashed transparent;
-    border-radius: 0.3rem;
-    background: none;
-    color: var(--gray);
-    font: inherit;
-    font-size: 0.75rem;
+    width: 8rem;
+    padding: 0.65rem 1rem 0.65rem 2.5rem;
+    border: none;
+    background: #b39a80;
+    color: #4b3931;
+    font-size: 0.8rem;
+    text-align: center;
     white-space: nowrap;
     cursor: pointer;
+    clip-path: polygon(0 0,
+            100% 0,
+            90% 50%,
+            100% 100%,
+            0 100%);
     transition:
         background var(--transition-fast),
         color var(--transition-fast),
-        transform var(--transition-fast);
+        transform 0.3s var(--ease-out);
 }
 
 .notepad-tab:hover {
-    color: var(--text);
-    transform: scale(1.05);
+    background: #cbb397;
+    transform: translateX(0.25rem);
 }
 
 .notepad-tab.active {
-    background: rgba(105, 105, 99, 0.12);
-    border: var(--paper-border);
+    background: #dfcbb0;
     color: var(--text);
     font-weight: bold;
+    transform: translateX(0.4rem);
 }
 
 
@@ -637,23 +731,6 @@ body.animations-finished #status-cloud {
 
 #notepad-currently p:last-child {
     margin-bottom: 0;
-}
-
-
-/* deer plushie */
-
-#plushie-deer {
-    position: absolute;
-    bottom: -0.8rem;
-    right: -7rem;
-    z-index: 2;
-    width: 10rem;
-    height: auto;
-    transition: transform var(--transition-fast);
-}
-
-#plushie-deer:hover {
-    transform: scale(1.08);
 }
 
 
@@ -836,25 +913,30 @@ body.animations-finished #status-cloud {
 
 #phone {
     position: absolute;
-    top: 45%;
-    left: 100%;
-    z-index: 2;
+    top: 25%;
+    left: 97%;
+    z-index: 4;
     width: 4rem;
     aspect-ratio: 713 / 1021;
     background: url("../images/phone.png") center / 100% 100% no-repeat;
     color: var(--text);
     font-family: inherit;
     visibility: hidden;
+    transform: rotate(12deg);
 }
 
 #phone.open {
     width: 18.5rem;
+    transform: rotate(0deg);
 }
 
 @media (hover: hover) and (pointer: fine) {
 
     #phone:hover {
-        z-index: 3;
+        transform: rotate(6deg) scale(1.08);
+    }
+
+    #phone.open:hover {
         transform: scale(1.08);
     }
 }
@@ -989,7 +1071,6 @@ body.animations-finished #status-cloud {
     transform: translateX(-50%);
 }
 
-#mobile-phone-button,
 #phone-backdrop {
     display: none;
 }
@@ -1049,13 +1130,18 @@ body.animations-finished #status-cloud {
 
 @media (max-width: 700px) {
 
-    /* general rules */
-
     html {
         font-size: clamp(11px, 2.85vw, 0.95rem);
     }
 
+    body {
+        min-height: 100dvh;
+        overflow-x: clip;
+    }
+
     body::before {
+        inset: 0;
+        transform: none;
         filter: blur(3px) brightness(0.9);
     }
 
@@ -1065,6 +1151,7 @@ body.animations-finished #status-cloud {
 
     #main-page {
         width: 100%;
+        min-width: 0;
         gap: 1.25rem;
         padding: 1rem 1rem 2rem;
     }
@@ -1074,7 +1161,7 @@ body.animations-finished #status-cloud {
     }
 
 
-    /* mobile header */
+    /* header */
 
     #header {
         margin-top: 1.5rem;
@@ -1086,7 +1173,6 @@ body.animations-finished #status-cloud {
     }
 
     #header-content {
-        position: relative;
         width: 100%;
         max-width: 33.5rem;
         align-items: flex-end;
@@ -1096,21 +1182,19 @@ body.animations-finished #status-cloud {
     #about-containers {
         flex: 1 1 18rem;
         max-width: 18rem;
-        min-width: 0;
         gap: 2rem;
     }
 
 
-    /* mobile status cloud */
+    /* status cloud */
 
     #status-cloud {
         bottom: 0;
-        left: 5.6rem;
+        left: 7rem;
         width: 16.4rem;
         max-width: calc(100% - 1.5rem);
         min-height: 3.4rem;
         padding: 0.5rem 0.75rem;
-        font-size: 0.85rem;
     }
 
     #status-cloud::before {
@@ -1119,23 +1203,21 @@ body.animations-finished #status-cloud {
 
     #status-header {
         gap: 0.3rem;
-        margin-bottom: 0.3rem;
     }
 
 
-    /* mobile about cloud */
+    /* about cloud */
 
     #about-cloud {
         bottom: 0;
-        left: 0;
+        left: 1.9rem;
         width: 100%;
-        max-width: 18rem;
+        max-width: 23rem;
         height: auto;
         aspect-ratio: 288 / 174;
     }
 
     #about-inner {
-        inset: 16% 12% 22% 9%;
         padding: 0.15rem;
         font-size: max(0.95rem, 12px);
         touch-action: pan-y;
@@ -1146,18 +1228,21 @@ body.animations-finished #status-cloud {
     }
 
 
-    /* mobile pagedoll */
+    /* pagedoll */
 
     .pagedoll {
-        flex: 0 0 40%;
-        width: 40%;
-        max-width: 14.5rem;
+        position: relative;
+        top: 1rem;
+        flex: 0 0 76%;
+        width: 76%;
+        max-width: 17rem;
         min-width: 0;
         height: auto;
+        margin-top: 0;
     }
 
 
-    /* mobile navbar */
+    /* navbar and footer */
 
     #nav-bar {
         max-width: 100%;
@@ -1167,15 +1252,8 @@ body.animations-finished #status-cloud {
     }
 
     .social-icon {
-        flex-shrink: 0;
         min-width: 32px;
         min-height: 32px;
-    }
-
-    #footer {
-        font-size: max(0.9rem, 12px);
-        margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
-        padding: 0.5rem 1rem;
     }
 
     #aquarium-button,
@@ -1184,76 +1262,74 @@ body.animations-finished #status-cloud {
         min-height: 40px;
     }
 
-
-    /* mobile phone */
-
-    #mobile-phone-button {
-        position: absolute;
-        top: 0;
-        right: 0.5rem;
-        z-index: 3;
-        display: grid;
-        place-items: center;
-        width: max(3.5rem, 44px);
-        aspect-ratio: 713 / 1021;
-        padding: 0;
-        background: url("../images/phone.png") center / 100% 100% no-repeat;
-        border: none;
-        color: var(--text);
-        font-size: 1.5rem;
-        cursor: pointer;
-        transform: rotate(8deg);
-        visibility: hidden;
-        transition: transform var(--transition-fast);
+    #footer {
+        font-size: max(0.9rem, 12px);
+        margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
+        padding: 0.5rem 1rem;
     }
 
-    body.loaded #mobile-phone-button {
+
+    /* widgets */
+
+    #phone,
+    #notepad {
+        --extra-transition: transform 0.3s var(--ease-out);
+
+        width: max(3.5rem, 44px);
+        visibility: hidden;
+    }
+
+    body.loaded #phone,
+    body.loaded #notepad {
         visibility: visible;
     }
 
-    #mobile-phone-button:active {
-        transform: rotate(0deg) scale(1.08);
-    }
-
-    #phone,
-    #phone.open {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        z-index: 10001;
-        width: min(23rem,
-                85vw,
-                calc(max(0px, 100dvh - 7rem) * 713 / 1021));
-        margin: 0;
-        translate: none;
-        transition:
-            opacity 0.3s ease,
-            transform 0.4s var(--ease-out),
-            visibility 0.4s ease;
-    }
-
-    #phone:not(.open) {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transform: translate(-50%, -50%) scale(0.65) rotate(8deg);
+    #phone:not(.open),
+    #notepad:not(.open) {
+        overflow: hidden;
     }
 
     #phone.open,
-    #phone.open:hover {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transform: translate(-50%, -50%) scale(1);
+    #notepad.open {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        width: var(--popup-width);
+        margin: auto;
+        translate: none;
+        transform: none;
+        animation: mobileWidgetOpen 0.35s var(--ease-out);
+    }
+
+    #phone.open:hover,
+    #notepad.open:hover {
+        transform: none;
+    }
+
+
+    /* phone */
+
+    #phone {
+        right: 1rem;
+        left: auto;
+    }
+
+    #phone:not(.open) {
+        transform: rotate(8deg);
+    }
+
+    #phone.open {
+        --popup-width: min(
+            23rem,
+            85vw,
+            calc(max(0px, 100dvh - 7rem) * 713 / 1021)
+        );
+
+        height: calc(var(--popup-width) * 1021 / 713);
     }
 
     #phone.open #phone-button {
-        top: auto;
-        bottom: calc(100% + 0.2rem);
-        right: 0;
-        width: 44px;
-        height: 44px;
-        font-size: 2rem;
+        width: max(14%, 44px);
     }
 
     #phone-header {
@@ -1264,7 +1340,6 @@ body.animations-finished #status-cloud {
         gap: 1rem;
         padding: 0.5rem;
         font-size: 1rem;
-        touch-action: pan-y;
     }
 
     .phone-playlist img {
@@ -1278,6 +1353,70 @@ body.animations-finished #status-cloud {
     .phone-playlist-description {
         font-size: 0.85rem;
     }
+
+
+    /* notepad */
+
+    #notepad {
+        right: auto;
+        bottom: 3rem;
+        left: max(1rem, calc(50% - 13rem));
+    }
+
+    #notepad:not(.open) {
+        transform: rotate(-12deg);
+    }
+
+    #notepad.open {
+        --popup-width: min(
+            20rem,
+            calc(100vw - 8.5rem),
+            calc(max(0px, 100dvh - 7rem) * 599 / 807)
+        );
+
+        right: 6rem;
+        height: calc(var(--popup-width) * 807 / 599);
+    }
+
+    #notepad-inner {
+        font-size: 0.95rem;
+    }
+
+    #notepad-tabs {
+        left: 85%;
+    }
+
+    .notepad-tab {
+        width: 7.5rem;
+        padding: 0.65rem 0.95rem 0.65rem 1.8rem;
+    }
+
+    .notepad-date {
+        font-size: 0.8rem;
+    }
+
+    #notepad-content {
+        touch-action: pan-y;
+    }
+
+
+    /* widget animation */
+
+    @keyframes mobileWidgetOpen {
+
+        from {
+            opacity: 0;
+            transform: scale(0.75);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+
+    /* widget backdrop */
 
     #phone-backdrop {
         position: fixed;
@@ -1293,58 +1432,14 @@ body.animations-finished #status-cloud {
             visibility 0.3s ease;
     }
 
-    #phone.open+#phone-backdrop {
+    #main-page:has(#phone.open, #notepad.open) #phone-backdrop {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
     }
 
-
-    /* mobile notepad */
-
-    #notepad {
-        width: 16.5rem;
-        max-width: 80vw;
-    }
-
-    #notepad-inner {
-        font-size: 0.95rem;
-    }
-
-    #plushie-deer {
-        width: 7rem;
-        right: -3.5rem;
-        bottom: -0.8rem;
-    }
-
-    .notepad-tab {
-        font-size: 0.85rem;
-    }
-
-    .notepad-date {
-        font-size: 0.8rem;
-    }
-
-    #notepad-content {
-        touch-action: pan-y;
-    }
-
-    html:has(#phone.open),
-    body:has(#phone.open) {
+    html:has(#phone.open, #notepad.open),
+    body:has(#phone.open, #notepad.open) {
         overflow: hidden;
-    }
-}
-
-
-/* desktop popup sizing */
-
-@media (min-width: 1200px) and (min-height: 850px) {
-
-    #scrapbook-container {
-        zoom: 1.1;
-    }
-
-    #clipboard {
-        zoom: 1.15;
     }
 }

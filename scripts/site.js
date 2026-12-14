@@ -1,4 +1,3 @@
-
 // written, collected and adapted from around the internet, take what you want :)
 // original sources and related references are credited throughout.
 
@@ -198,10 +197,7 @@ if (statusCloud && statusTime && statusText) {
 
 const phone = document.getElementById("phone");
 const phoneButton = document.getElementById("phone-button");
-const phoneInner = document.getElementById("phone-inner");
 const phoneContent = document.getElementById("phone-content");
-const phoneBackdrop = document.getElementById("phone-backdrop");
-const mobilePhoneButton = document.getElementById("mobile-phone-button");
 
 let playlistsLoaded = false;
 let playlistsLoading = false;
@@ -210,7 +206,9 @@ let playlistsLoading = false;
 // phone controls
 
 function openPhone() {
-    if (phone.classList.contains("open")) return;
+    if (!phone || !phoneButton || phone.classList.contains("open")) return;
+
+    closeNotepad();
 
     phone.classList.add("open");
     phoneButton.title = "close music";
@@ -219,14 +217,15 @@ function openPhone() {
 }
 
 function closePhone() {
-    if (!phone.classList.contains("open")) return;
+    if (!phone?.classList.contains("open")) return;
 
     phone.classList.remove("open");
-    phoneButton.title = "my music";
+
+    if (phoneButton) phoneButton.title = "my music";
 }
 
 function togglePhone() {
-    if (phone.classList.contains("open")) {
+    if (phone?.classList.contains("open")) {
         closePhone();
     } else {
         openPhone();
@@ -355,27 +354,62 @@ async function loadPlaylists() {
 }
 
 
-// initialize phone
+// notepad
 
-if (phone && phoneButton && phoneInner) {
-    phoneButton.addEventListener("click", togglePhone);
-    mobilePhoneButton?.addEventListener("click", openPhone);
-    phoneBackdrop?.addEventListener("click", closePhone);
+const notepad = document.getElementById("notepad");
+const notepadButton = document.getElementById("notepad-button");
 
-    document.addEventListener("click", event => {
-        if (!phone.classList.contains("open")) return;
 
-        if (!event.target.closest("#phone, #mobile-phone-button")) {
-            closePhone();
-        }
-    });
+// notepad controls
 
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closePhone();
-        }
-    });
+function openNotepad() {
+    if (!notepad || notepad.classList.contains("open")) return;
+
+    closePhone();
+
+    notepad.classList.add("open");
 }
+
+function closeNotepad() {
+    notepad?.classList.remove("open");
+}
+
+function toggleNotepad() {
+    if (notepad?.classList.contains("open")) {
+        closeNotepad();
+    } else {
+        openNotepad();
+    }
+}
+
+
+// initialize widgets
+
+phoneButton?.addEventListener("click", togglePhone);
+notepadButton?.addEventListener("click", toggleNotepad);
+
+
+// close widgets when clicking outside
+
+document.addEventListener("click", event => {
+    if (!event.target.closest("#phone")) {
+        closePhone();
+    }
+
+    if (!event.target.closest("#notepad")) {
+        closeNotepad();
+    }
+});
+
+
+// close widgets with escape
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closePhone();
+        closeNotepad();
+    }
+});
 
 
 // notepad tabs

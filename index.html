@@ -1,4 +1,3 @@
-
 <!-- ===
 
  // syki.ee source code!
@@ -59,8 +58,8 @@
                 </div>
               </div>
             </div>
-            <button id="mobile-phone-button" title="my music"></button>
-            <img class="pagedoll" src="images/deer1.gif" title="drawn by @kylorunn on vgen!">
+
+            <img class="pagedoll" src="images/cougar1.gif" title="drawn by @kylorunn on vgen!">
           </div>
         </div>
       </div>
@@ -70,13 +69,53 @@
       <div id="phone">
         <button id="phone-button" title="my music"></button>
         <div id="phone-inner">
-          <div id="phone-header">bruce's music ♪</div>
+          <div id="phone-header">my music ♪</div>
           <div id="phone-content">
             loading playlists...
           </div>
         </div>
       </div>
       <div id="phone-backdrop"></div>
+
+      <!-- === notepad / site updates + currently widget === -->
+
+      <div id="notepad">
+        <button id="notepad-button" title="site updates"></button>
+        <div id="notepad-tabs">
+          <button class="notepad-tab active" id="updates-tab">
+            site updates
+          </button>
+          <button class="notepad-tab" id="currently-tab">
+            currently
+          </button>
+        </div>
+        <div id="notepad-inner">
+          <div id="notepad-content">
+
+            <!-- === updates tab === -->
+
+            <div id="notepad-updates" class="notepad-section">
+              <div class="notepad-update">
+                <span class="notepad-date">• dec 10. 26</span>
+                <p>added the updates and currently panel!</p>
+                <div class="notepad-update">
+                  <span class="notepad-date">• dec 13. 26</span>
+                  <p>moved updates / currently panel</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- === currently tab === -->
+
+            <div id="notepad-currently" class="notepad-section" hidden>
+              <p>loading currently...</p>
+            </div>
+          </div>
+          <div id="notepad-footer">
+            <span id="notepad-currently-date">last updated: loading...</span>
+          </div>
+        </div>
+      </div>
 
       <!-- === navbar / social icons === -->
 
@@ -106,6 +145,10 @@
           <img src="images/youtube.png">
         </a>
       </div>
+
+      <!-- === userbox === -->
+
+      <img id="userbox" src="images/borntodieeva.png">
     </div>
 
     <!-- === scrapbook / microblog + photo gallery widget === -->
@@ -312,46 +355,6 @@
       </div>
     </div>
 
-    <!-- === notepad / site updates + currently widget === -->
-
-    <div id="notepad">
-      <img id="plushie-deer" src="images/plushiedeer.png">
-      <div id="notepad-inner">
-        <div id="notepad-tabs">
-          <button class="notepad-tab active" id="updates-tab">
-            site updates
-          </button>
-          <button class="notepad-tab" id="currently-tab">
-            currently
-          </button>
-        </div>
-        <div id="notepad-content">
-
-          <!-- === updates tab === -->
-
-          <div id="notepad-updates" class="notepad-section">
-            <div class="notepad-update">
-              <span class="notepad-date">• dec. 10. 26</span>
-              <p>added the updates and currently panel!</p>
-            </div>
-          </div>
-
-          <!-- === currently tab === -->
-
-          <div id="notepad-currently" class="notepad-section" hidden>
-            <p>loading currently...</p>
-          </div>
-        </div>
-        <div id="notepad-footer">
-          <span id="notepad-currently-date">last updated: loading...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- === userbox === -->
-
-    <img id="userbox" src="images/borntodieeva.png">
-
     <!-- === site footer === -->
 
     <div id="footer">
@@ -370,8 +373,8 @@
       </p>
     </div>
   </div>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script type="module" src="scripts/main.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script type="module" src="scripts/main.js"></script>
 </body>
 
 </html>
