@@ -1,4 +1,3 @@
-
 // collected and adapted from around the internet, take what you want :)
 // original authors and related references are credited throughout.
 
@@ -9,7 +8,6 @@ const scrapbookPopup = document.getElementById("scrapbook-popup");
 const scrapbookButton = document.getElementById("scrapbook-icon");
 const scrapbookClose = document.getElementById("scrapbook-close");
 const scrapbookMessage = document.getElementById("scrapbook-message");
-
 const scrapbookLeft = document.getElementById("scrapbook-left");
 const scrapbookRight = document.getElementById("scrapbook-right");
 const scrapbookBack = document.getElementById("scrapbook-back");
@@ -17,6 +15,8 @@ const scrapbookForward = document.getElementById("scrapbook-forward");
 const scrapbookCounter = document.getElementById("scrapbook-counter");
 
 const updateTag = scrapbookButton?.querySelector(".update-tag");
+const phoneUpdateTag = document.querySelector("#phone .update-tag");
+const aquariumUpdateTag = document.querySelector("#aquarium-button .update-tag");
 
 const imageViewer = document.getElementById("scrapbook-image-viewer");
 const expandedImage = document.getElementById("scrapbook-expanded-image");
@@ -33,6 +33,9 @@ const siteRoot = new URL("../", import.meta.url);
 const photosPerSpread = 7;
 
 let photos = [];
+let playlistDates = [];
+let aquariumDates = [];
+
 let currentPageIndex = 0;
 let currentImageIndex = 0;
 let scrapbookRequest;
@@ -42,7 +45,7 @@ let imageCloseTimer;
 let preloadTimer;
 
 
-// scrapbook date formatting | {https://stackoverflow.com/questions/15141762/}
+// date formatting | {https://stackoverflow.com/questions/15141762/}
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago",
@@ -60,20 +63,58 @@ function getChicagoDay(date) {
 }
 
 
-// new scrapbook notification | {https://stackoverflow.com/questions/19839860/}
+// new content notifications | {https://stackoverflow.com/questions/19839860/}
 
 function updateNewTag() {
-    if (!updateTag) return;
-
-    const date = photos[0]?.date;
     const now = new Date();
-    const age = now.getTime() - Date.parse(date);
 
-    const isNew = /^\d{4}-\d{2}-\d{2}$/.test(date || "")
-        ? date === getChicagoDay(now)
-        : age >= 0 && age < 86400000;
+    function isNew(date) {
+        const age = now.getTime() - Date.parse(date);
 
-    updateTag.classList.toggle("show", isNew);
+        return /^\d{4}-\d{2}-\d{2}$/.test(date || "")
+            ? date === getChicagoDay(now)
+            : age >= 0 && age < 86400000;
+    }
+
+    updateTag?.classList.toggle("show", photos.some(photo => isNew(photo.date)));
+    phoneUpdateTag?.classList.toggle("show", playlistDates.some(isNew));
+    aquariumUpdateTag?.classList.toggle("show", aquariumDates.some(isNew));
+}
+
+async function loadUpdateDates(path) {
+    try {
+        const response = await fetch(
+            new URL(path, import.meta.url),
+            { cache: "no-cache" }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const entries = await response.json();
+
+        return Array.isArray(entries)
+            ? entries.map(entry => entry?.date).filter(Boolean)
+            : [];
+
+    } catch (error) {
+        console.error("update notification error:", error);
+        return [];
+    }
+}
+
+async function loadUpdateTags() {
+    if (phoneUpdateTag) {
+        playlistDates = await loadUpdateDates("../json/playlists.json");
+    }
+
+    // enable when aquarium logs are added
+    // if (aquariumUpdateTag) {
+    //     aquariumDates = await loadUpdateDates("../json/aquarium.json");
+    // }
+
+    updateNewTag();
 }
 
 
@@ -161,7 +202,9 @@ function displayPagePhotos(page, items, startIndex) {
         image.decoding = "async";
 
         image.addEventListener("error", () => {
-            console.warn("thumbnail failed:", photo.thumbnail);
+            if (image.src !== photo.src) {
+                image.src = photo.src;
+            }
         }, { once: true });
 
         image.src = photo.thumbnail;
@@ -366,6 +409,25 @@ if (isScrapbookReady) {
     imageViewer.addEventListener("click", event => {
         if (event.target === imageViewer) closeScrapbookImage();
     });
+
+    scrapbookPopup.addEventListener("click", event => {
+        if (
+            event.target === scrapbookPopup ||
+            event.target.id === "scrapbook-layout"
+        ) {
+            closeScrapbook();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+
+        if (imageViewer.classList.contains("open")) {
+            closeScrapbookImage();
+        } else {
+            closeScrapbook();
+        }
+    });
 }
 
 
@@ -375,6 +437,10 @@ if (isScrapbookReady || updateTag) {
     loadScrapbook();
 }
 
-if (updateTag) {
+
+// initialize new content notifications
+
+if (updateTag || phoneUpdateTag || aquariumUpdateTag) {
+    loadUpdateTags();
     setInterval(updateNewTag, 60000);
 }

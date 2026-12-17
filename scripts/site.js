@@ -1,4 +1,3 @@
-
 // written, collected and adapted from around the internet, take what you want :)
 // original sources and related references are credited throughout.
 
@@ -112,15 +111,17 @@ function updateStatusTime() {
 // status marquee | {https://stackoverflow.com/questions/48322031/}
 
 function updateStatusMarquee() {
-    const text = statusText.querySelector(".status-marquee-text");
+    const text = statusText?.querySelector(".status-marquee-text");
 
-    if (!text) return;
+    if (!text || !statusText.clientWidth) return;
 
-    const distance = Math.max(0, text.scrollWidth - statusText.clientWidth);
+    const distance = Math.max(
+        0,
+        Math.max(text.offsetWidth, text.scrollWidth) - statusText.clientWidth
+    );
 
+    text.style.setProperty("--marquee-distance", `${-distance}px`);
     statusText.classList.toggle("marquee", distance > 0);
-
-    text.style.setProperty("--marquee-distance", `-${distance}px`);
 }
 
 
@@ -148,8 +149,15 @@ async function loadStatus() {
         requestAnimationFrame(updateStatusMarquee);
         document.fonts?.ready.then(updateStatusMarquee);
 
+        if (typeof ResizeObserver !== "undefined") {
+            const textObserver = new ResizeObserver(updateStatusMarquee);
+            textObserver.observe(text);
+        }
+
     } catch (error) {
         console.error("status error:", error);
+
+        statusText.classList.remove("marquee");
         statusText.textContent = "couldn't load status.";
     }
 }
@@ -184,13 +192,27 @@ async function loadStatusDate() {
     }
 }
 
-if (statusCloud && statusTime && statusText) {
+
+// initialize status cloud
+
+if (statusCloud && statusText) {
     loadStatus();
+
+    window.addEventListener("resize", updateStatusMarquee);
+    window.addEventListener("load", updateStatusMarquee, { once: true });
+
+    statusCloud.addEventListener("transitionend", updateStatusMarquee);
+
+    if (typeof ResizeObserver !== "undefined") {
+        const statusObserver = new ResizeObserver(updateStatusMarquee);
+        statusObserver.observe(statusText);
+    }
+}
+
+if (statusCloud && statusTime) {
     loadStatusDate();
 
     setInterval(updateStatusTime, 60000);
-
-    window.addEventListener("resize", updateStatusMarquee);
 }
 
 
@@ -382,6 +404,7 @@ const notepadTabs = document.querySelectorAll(".notepad-tab");
 const notepadContent = document.getElementById("notepad-content");
 const notepadUpdates = document.getElementById("notepad-updates");
 const notepadCurrently = document.getElementById("notepad-currently");
+const notepadButtons = document.getElementById("notepad-buttons");
 
 notepadTabs.forEach(tab => {
     tab.addEventListener("click", () => {
@@ -389,12 +412,11 @@ notepadTabs.forEach(tab => {
             button.classList.toggle("active", button === tab);
         });
 
-        const isCurrently = tab.id === "currently-tab";
+        if (notepadUpdates) notepadUpdates.hidden = tab.id !== "updates-tab";
+        if (notepadCurrently) notepadCurrently.hidden = tab.id !== "currently-tab";
+        if (notepadButtons) notepadButtons.hidden = tab.id !== "buttons-tab";
 
-        notepadUpdates.hidden = isCurrently;
-        notepadCurrently.hidden = !isCurrently;
-
-        notepadContent.scrollTop = 0;
+        if (notepadContent) notepadContent.scrollTop = 0;
     });
 });
 
@@ -580,3 +602,15 @@ function closeClipboard() {
 
 clipboardButton?.addEventListener("click", openClipboard);
 clipboardClose?.addEventListener("click", closeClipboard);
+
+clipboardPopup?.addEventListener("click", event => {
+    if (event.target === clipboardPopup) {
+        closeClipboard();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeClipboard();
+    }
+});

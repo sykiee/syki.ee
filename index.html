@@ -25,7 +25,7 @@
   </div>
   <div class="page-wrapper">
     <div id="main-page">
-      <img class="logo" src="images/logo2.gif">
+      <img class="logo" src="images/logo.gif">
 
       <!-- === header contents === -->
 
@@ -44,9 +44,9 @@
                 <div id="status-text"></div>
               </div>
 
-              <!-- === about cloud === -->
+              <!-- === about note === -->
 
-              <div id="about-cloud">
+              <div id="about-note">
                 <div id="about-inner">
                   <div id="about-badges">
                     <img src="images/dark_flying.png">
@@ -68,6 +68,7 @@
 
       <div id="phone">
         <button id="phone-button" title="my music"></button>
+        <span class="update-tag">new!</span>
         <div id="phone-inner">
           <div id="phone-header">my music ♪</div>
           <div id="phone-content">
@@ -77,17 +78,23 @@
       </div>
       <div id="phone-backdrop"></div>
 
+      <!-- aquarium -->
+
+      <button id="aquarium-button" title="my aquarium (coming soon!)">
+        <img src="images/clownfish.png">
+        <span class="update-tag">new!</span>
+      </button>
+
+      <!-- scrapbook -->
+
+      <button id="scrapbook-icon" title="my scrapbook">
+        <img src="images/scrapbook-icon.png">
+        <span class="update-tag">new!</span>
+      </button>
+
       <!-- === navbar / social icons === -->
 
       <div id="nav-bar">
-        <button id="aquarium-button" title="my aquarium (coming soon!)">
-          <img src="images/clownfish.png">
-        </button>
-        <button id="scrapbook-icon" title="scrapbook">
-          <img src="images/scrapbook-icon.png">
-          <span class="update-tag">new!</span>
-        </button>
-        <span class="link-divider"></span>
         <a href="https://discord.com/users/384860738482733057" title="discord" target="_blank" class="social-icon">
           <img src="images/discord.png">
         </a>
@@ -106,13 +113,15 @@
         </a>
       </div>
 
-      <!-- === notepad / site updates + currently === -->
+      <!-- === notepad / changelog + currently + site buttons === -->
 
       <div id="notepad">
         <div id="notepad-tabs">
-          <button class="notepad-tab active" id="updates-tab">site updates</button>
+          <button class="notepad-tab active" id="updates-tab">changelog</button>
           <button class="notepad-tab" id="currently-tab">currently</button>
+          <button class="notepad-tab" id="buttons-tab">buttons</button>
         </div>
+
         <div id="notepad-inner">
           <div id="notepad-content">
 
@@ -121,11 +130,11 @@
             <div id="notepad-updates" class="notepad-section">
               <div class="notepad-update">
                 <span class="notepad-date">• dec 10. 26</span>
-                <p>added the updates and currently panel!</p>
+                <p>added the updates and currently panel</p>
               </div>
               <div class="notepad-update">
-                <span class="notepad-date">• dec 13. 26</span>
-                <p>moved updates / currently panel</p>
+                <span class="notepad-date">• dec 16. 26</span>
+                <p>changed about section</p>
               </div>
             </div>
 
@@ -133,6 +142,55 @@
 
             <div id="notepad-currently" class="notepad-section" hidden>
               <p>loading currently...</p>
+            </div>
+
+            <!-- === site buttons tab === -->
+
+            <div id="notepad-buttons" class="notepad-section" hidden>
+              <div class="notepad-button-grid">
+                <a href="https://archive.doqmeat.com/" target="_blank" title="huge, HUGE inspo for the site layout!">
+                  <img src="https://doqmeat.com/_files/assets/web/buttons/doqmeat-3.png">
+                </a>
+                <a href="https://sheep.nekoweb.org/" target="_blank">
+                  <img src="https://sheep.nekoweb.org/assets/mybutton.gif">
+                </a>
+                <a href="https://sen.fish/" target="_blank">
+                  <img src="https://sen.fish/_assets/buttons/senfish-button.gif">
+                </a>
+                <a href="https://mip.kiwi" target="_blank">
+                  <img src="https://mip.kiwi/assets/nibblmip-button02.gif?v=mxbutuwm">
+                </a>
+                <a href="https://yatagarasu.nekoweb.org" target="_blank">
+                  <img src="https://yatagarasu.nekoweb.org/images/yatagarasuButtonB.gif">
+                </a>
+                <a href="https://soniweb.org" target="_blank">
+                  <img src="https://soniweb.org/images/sonibutton.gif">
+                </a>
+                <a href="https://maki.cafe" target="_blank">
+                  <img src="https://maki.cafe/webring/maki.gif">
+                </a>
+                <a href="https://vulpecula.neocities.org" target="_blank">
+                  <img src="https://vulpecula.neocities.org/images/vulpbutton3.gif">
+                </a>
+                <a href="https://lintnaya.com" target="_blank">
+                  <img src="https://lintnaya.com/_assets/button.png">
+                </a>
+                <a href="https://hiddentrack.neocities.org/" target="_blank">
+                  <img src="https://cdn.imgchest.com/files/75f6200145ed.png">
+                </a>
+                <a href="https://lazybones.neocities.org/" target="_blank">
+                  <img src="https://lazybones.neocities.org/IMAGES/lazybonesicon4.png">
+                </a>
+                <a href="https://cyberdemon.neocities.org/" target="_blank">
+                  <img src="https://cyberdemon.neocities.org/button.png">
+                </a>
+                <a href="https://kirb.pet/" target="_blank">
+                  <img src="https://kirb.pet/resources/img/banners/kirb-dark.gif">
+                </a>
+                <a href="https://mishamallow.neocities.org" target="_blank">
+                  <img src="https://mishamallow.neocities.org/buttons/mishamallow_1.gif">
+                </a>
+              </div>
             </div>
           </div>
           <div id="notepad-footer">
@@ -197,7 +255,7 @@
             <div class="clipboard-section">
               <h3>assets + artwork</h3>
               <div class="clipboard-item">
-                <a href="">paper assets</a>
+                <b>paper assets</b>
                 <p>all little paper graphics made by me in photoshop! feel free to use them with credit!</p>
               </div>
               <div class="clipboard-item">
@@ -295,53 +353,6 @@
                   emojidb.org
                 </a>
                 <p>huge emoticon database.</p>
-              </div>
-            </div>
-            <div class="clipboard-section">
-              <h3>websites i really like / really inspired me</h3>
-              <div class="clipboard-buttons">
-                <a href="https://archive.doqmeat.com/" target="_blank" title="huge, HUGE inspo for the site layout!">
-                  <img src="https://doqmeat.com/_files/assets/web/buttons/doqmeat-3.png">
-                </a>
-                <a href="https://sheep.nekoweb.org/" target="_blank">
-                  <img src="https://sheep.nekoweb.org/assets/mybutton.gif">
-                </a>
-                <a href="https://sen.fish/" target="_blank">
-                  <img src="https://sen.fish/_assets/buttons/senfish-button.gif">
-                </a>
-                <a href="https://mip.kiwi" target="_blank">
-                  <img src="https://mip.kiwi/assets/nibblmip-button02.gif?v=mxbutuwm">
-                </a>
-                <a href="https://yatagarasu.nekoweb.org" target="_blank">
-                  <img src="https://yatagarasu.nekoweb.org/images/yatagarasuButtonB.gif">
-                </a>
-                <a href="https://soniweb.org" target="_blank">
-                  <img src="https://soniweb.org/images/sonibutton.gif">
-                </a>
-                <a href="https://maki.cafe" target="_blank">
-                  <img src="https://maki.cafe/webring/maki.gif">
-                </a>
-                <a href="https://vulpecula.neocities.org" target="_blank">
-                  <img src="https://vulpecula.neocities.org/images/vulpbutton3.gif">
-                </a>
-                <a href="https://lintnaya.com">
-                  <img src="https://lintnaya.com/_assets/button.png">
-                </a>
-                <a href="https://hiddentrack.neocities.org/" target="_blank">
-                  <img src="https://cdn.imgchest.com/files/75f6200145ed.png">
-                </a>
-                <a href="https://lazybones.neocities.org/" target="_blank">
-                  <img src="https://lazybones.neocities.org/IMAGES/lazybonesicon4.png">
-                </a>
-                <a href="https://cyberdemon.neocities.org/" target="_blank">
-                  <img src="https://cyberdemon.neocities.org/button.png">
-                </a>
-                <a href="https://kirb.pet/" target="_blank">
-                  <img src="https://kirb.pet/resources/img/banners/kirb-dark.gif">
-                </a>
-                <a href="https://mishamallow.neocities.org" target="_blank">
-                  <img src="https://mishamallow.neocities.org/buttons/mishamallow_1.gif">
-                </a>
               </div>
             </div>
             <p class="clipboard-note">

@@ -33,7 +33,7 @@ html {
     min-height: 100%;
     font-family: var(--font);
     font-size: clamp(15px, min(1.2vw, 1.9vh), 20px);
-    background: #4b3931;
+    background: #4d4d4d;
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -186,7 +186,7 @@ button {
 
 /* entrance animations */
 
-:where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer) {
+:where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapbook-icon, #notepad, #userbox, #footer) {
     opacity: 0;
     translate: 0 20px;
     transition:
@@ -195,13 +195,15 @@ button {
         var(--extra-transition, transform var(--transition-fast));
 }
 
-body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer) {
+body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapbook-icon, #notepad, #userbox, #footer) {
     opacity: 1;
     translate: 0 0;
 }
 
 #header,
-#phone {
+#phone,
+#aquarium-button,
+#scrapbook-icon {
     --fade-delay: 0.2s;
     --slide-delay: 0.2s;
 }
@@ -308,10 +310,10 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
     bottom: 1.9rem;
     left: 8.2rem;
     z-index: 2;
-    width: 18.5rem;
+    width: 19.5rem;
     max-width: 100%;
-    min-height: 4.9rem;
-    padding: 0.6rem 0.9rem;
+    min-height: 5.2rem;
+    padding: 1rem 0.9rem 0.2rem;
     color: var(--text);
     background: transparent;
     font-size: 0.85rem;
@@ -347,7 +349,11 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 }
 
 #status-text {
-    width: 100%;
+    display: block;
+    width: 65%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0 auto;
     overflow: hidden;
     white-space: nowrap;
     text-align: center;
@@ -355,6 +361,13 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 
 
 /* status scrolling text */
+
+#status-text .status-marquee-text {
+    display: inline-block;
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+}
 
 #status-text.marquee {
     text-align: left;
@@ -378,32 +391,57 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 }
 
 
-/* about cloud */
+/* about sticky note */
 
-#about-cloud {
+#about-note {
     position: relative;
+    isolation: isolate;
     bottom: 1.1rem;
     left: 2.6rem;
     z-index: 1;
-    width: 20.5rem;
+    width: 17.8rem;
     max-width: calc(100vw - 2rem);
-    height: 12.4rem;
+    height: auto;
+    aspect-ratio: 2036 / 1656;
     color: var(--text);
-    background: url("../images/about-cloud.png") center / 100% 100% no-repeat;
-    transition: transform var(--transition-fast);
+    background: url("../images/about-note.png") center / 100% 100% no-repeat;
+    transform: rotate(-3deg);
+    transition: transform 0.35s var(--ease-out);
 }
 
-#about-cloud:hover {
-    transform: scale(1.08);
+/* sticky note curled corner */
+
+#about-note::after {
+    content: "";
+    position: absolute;
+    top: 70%;
+    left: 67.9%;
+    width: 31.2%;
+    height: 29.1%;
+    z-index: 2;
+    background: url("../images/about-note-curl.png") center / 100% 100% no-repeat;
+    pointer-events: none;
 }
+
+
+/* about content */
 
 #about-inner {
+    --scrollbar-thumb: #a99b87;
+    --scrollbar-hover: #8c7c66;
     position: absolute;
-    inset: 16% 12% 22% 9%;
+    inset: 21% 8% 7% 8%;
+    z-index: 1;
     padding: 0.2rem;
+    padding-bottom: 18%;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    clip-path: polygon(0 0,
+            100% 0,
+            100% 78%,
+            80% 100%,
+            0 100%);
 }
 
 #about-badges {
@@ -428,7 +466,7 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
     transform: scale(1.08);
 }
 
-#about-cloud p {
+#about-note p {
     margin: 0;
     line-height: 1.2rem;
     text-align: center;
@@ -439,13 +477,9 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #notepad, #userbox, #footer
 
 .pagedoll {
     display: block;
-    width: 20.5rem;
-    margin-top: 3.5rem;
+    width: 21.5rem;
+    margin-top: 2.9rem;
     transition: transform var(--transition-fast);
-}
-
-.pagedoll:hover {
-    transform: scale(1.08);
 }
 
 
@@ -519,7 +553,7 @@ body.animations-finished #status-cloud {
     isolation: isolate;
     flex-shrink: 0;
     width: min(100%, 21rem);
-    aspect-ratio: 599 / 465;
+    aspect-ratio: 595 / 416;
     background: url("../images/notepad.png") center / 100% 100% no-repeat;
     color: var(--text);
 }
@@ -529,14 +563,13 @@ body.animations-finished #status-cloud {
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: url("../images/notepad-inner.png") center 64% / 100% 84.8% no-repeat;
-    clip-path: inset(33% 1% 0 0);
+    background: url("../images/notepad-inner.png") center / 100% 100% no-repeat;
     pointer-events: none;
 }
 
 #notepad-inner {
     position: absolute;
-    inset: 33% 12% 15% 12%;
+    inset: 36% 12% 13% 12%;
     z-index: 3;
     display: flex;
     flex-direction: column;
@@ -657,6 +690,37 @@ body.animations-finished #status-cloud {
 }
 
 
+/* notepad site buttons */
+
+.notepad-button-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0;
+}
+
+.notepad-button-grid a {
+    display: block;
+    max-width: 100%;
+    line-height: 0;
+    transition: transform var(--transition-fast);
+}
+
+.notepad-button-grid img {
+    display: block;
+    width: 88px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.notepad-button-grid a:hover {
+    transform: scale(1.06);
+}
+
+
 /* notepad footer */
 
 #notepad-footer {
@@ -682,10 +746,6 @@ body.animations-finished #status-cloud {
     max-width: 100%;
     height: auto;
     margin: 0 auto 1.5rem;
-}
-
-#userbox:hover {
-    transform: scale(1.08);
 }
 
 
@@ -741,44 +801,64 @@ body.animations-finished #status-cloud {
 }
 
 
-/* scrapbook and aquarium buttons */
+/* aquarium */
 
-#aquarium-button,
-#scrapbook-icon {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+#aquarium-button {
+    position: absolute;
+    top: 58%;
+    left: -4%;
+    z-index: 4;
+    width: 6.2rem;
     padding: 0;
     border: none;
     background: none;
     cursor: pointer;
-    transform: rotate(-3deg);
-    transition: transform var(--transition-fast);
-}
-
-#aquarium-button img,
-#scrapbook-icon img {
-    display: block;
-    height: auto;
+    transform: rotate(-12deg);
+    --extra-transition: transform var(--transition-fast);
 }
 
 #aquarium-button img {
-    width: 3.5rem;
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+
+/* scrapbook */
+
+#scrapbook-icon {
+    position: absolute;
+    top: 65%;
+    left: 97%;
+    z-index: 4;
+    width: 4rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transform: rotate(12deg);
+    --extra-transition: transform var(--transition-fast);
 }
 
 #scrapbook-icon img {
-    width: 1.9rem;
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
-#aquarium-button:hover,
-#scrapbook-icon:hover {
-    transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+
+    #aquarium-button:hover {
+        transform: rotate(-6deg) scale(1.08);
+    }
+
+    #scrapbook-icon:hover {
+        transform: rotate(6deg) scale(1.08);
+    }
 }
 
 
-/* scrapbook update tag */
+/* new update tag */
 
 .update-tag {
     position: absolute;
@@ -831,6 +911,26 @@ body.animations-finished #status-cloud {
     }
 }
 
+#phone .update-tag {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.8rem;
+    z-index: 5;
+    transform: rotate(-12deg);
+}
+
+#aquarium-button .update-tag {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.6rem;
+    z-index: 5;
+    transform: rotate(12deg);
+}
+
+#phone.open .update-tag {
+    display: none;
+}
+
 
 /* phone */
 
@@ -849,6 +949,8 @@ body.animations-finished #status-cloud {
 }
 
 #phone.open {
+    left: min(97%, calc(50% + 50vw - 18.5rem - 1.25rem));
+    z-index: 6;
     width: 18.5rem;
     transform: rotate(0deg);
 }
@@ -1049,8 +1151,6 @@ body.animations-finished #status-cloud {
 }
 
 
-/* mobile */
-
 @media (max-width: 700px) {
 
     html {
@@ -1083,9 +1183,6 @@ body.animations-finished #status-cloud {
         max-width: 90%;
     }
 
-
-    /* header */
-
     #header {
         margin-top: 1.5rem;
     }
@@ -1108,9 +1205,6 @@ body.animations-finished #status-cloud {
         gap: 2rem;
     }
 
-
-    /* status cloud */
-
     #status-cloud {
         bottom: 0;
         left: 7rem;
@@ -1128,30 +1222,23 @@ body.animations-finished #status-cloud {
         gap: 0.3rem;
     }
 
-
-    /* about cloud */
-
-    #about-cloud {
+    #about-note {
         bottom: 0;
         left: 1.9rem;
         width: 100%;
-        max-width: 23rem;
-        height: auto;
-        aspect-ratio: 288 / 174;
+        max-width: 17.8rem;
+        transform: rotate(-2deg);
     }
 
     #about-inner {
-        padding: 0.15rem;
+        padding: 0.15rem 0.15rem 18%;
         font-size: max(0.95rem, 12px);
         touch-action: pan-y;
     }
 
-    #about-cloud p {
+    #about-note p {
         line-height: 1.2;
     }
-
-
-    /* pagedoll */
 
     .pagedoll {
         position: relative;
@@ -1163,9 +1250,6 @@ body.animations-finished #status-cloud {
         height: auto;
         margin-top: 0;
     }
-
-
-    /* navbar and footer */
 
     #nav-bar {
         max-width: 100%;
@@ -1181,41 +1265,38 @@ body.animations-finished #status-cloud {
 
     #aquarium-button,
     #scrapbook-icon {
-        min-width: 36px;
-        min-height: 40px;
+        min-width: 44px;
+        min-height: 44px;
     }
 
-    #footer {
-        font-size: max(0.9rem, 12px);
-        margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
-        padding: 0.5rem 1rem;
+    #aquarium-button {
+        left: 1rem;
     }
 
-
-    /* phone */
+    #scrapbook-icon {
+        top: 54%;
+        right: 1rem;
+        left: auto;
+    }
 
     #phone {
         --extra-transition: transform 0.3s var(--ease-out);
-
         right: 1rem;
         left: auto;
         width: max(3.5rem, 44px);
-        visibility: hidden;
+        transform: rotate(8deg);
     }
 
     body.loaded #phone {
         visibility: visible;
     }
 
-    #phone:not(.open) {
-        overflow: hidden;
-        transform: rotate(8deg);
-    }
-
     #phone.open {
-        --popup-width: min(23rem,
-                85vw,
-                calc(max(0px, 100dvh - 7rem) * 713 / 1021));
+        --popup-width: min(
+            23rem,
+            85vw,
+            calc(max(0px, 100dvh - 7rem) * 713 / 1021)
+        );
 
         position: fixed;
         inset: 0;
@@ -1226,10 +1307,6 @@ body.animations-finished #status-cloud {
         translate: none;
         transform: none;
         animation: mobileWidgetOpen 0.35s var(--ease-out);
-    }
-
-    #phone.open:hover {
-        transform: none;
     }
 
     #phone.open #phone-button {
@@ -1258,16 +1335,6 @@ body.animations-finished #status-cloud {
         font-size: 0.85rem;
     }
 
-
-    /* notepad */
-
-    #notepad-inner {
-        font-size: max(0.85rem, 12px);
-    }
-
-
-    /* phone animation */
-
     @keyframes mobileWidgetOpen {
 
         from {
@@ -1280,9 +1347,6 @@ body.animations-finished #status-cloud {
             transform: scale(1);
         }
     }
-
-
-    /* phone backdrop */
 
     #phone-backdrop {
         position: fixed;
@@ -1307,5 +1371,36 @@ body.animations-finished #status-cloud {
     html:has(#phone.open),
     body:has(#phone.open) {
         overflow: hidden;
+    }
+
+    #notepad-inner {
+        font-size: max(0.85rem, 12px);
+    }
+
+    #footer {
+        font-size: max(0.9rem, 12px);
+        margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
+        padding: 0.5rem 1rem;
+    }
+
+    .logo:hover,
+    #status-cloud:hover {
+        transform: scale(1.08);
+    }
+
+    #aquarium-button:hover {
+        transform: rotate(-6deg) scale(1.08);
+    }
+
+    #scrapbook-icon:hover {
+        transform: rotate(6deg) scale(1.08);
+    }
+
+    #phone:hover {
+        transform: rotate(4deg) scale(1.08);
+    }
+
+    #phone.open:hover {
+        transform: scale(1.08);
     }
 }

@@ -40,6 +40,11 @@ content:
       path: json/playlists.json
       list: true
       fields:
+          - name: date
+            label: date added
+            type: date
+            options:
+                format: "yyyy-MM-dd"
           - name: url
             label: spotify link
             type: string
