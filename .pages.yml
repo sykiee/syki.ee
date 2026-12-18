@@ -1,12 +1,12 @@
 media:
-    input: images/scrapbook
-    output: /images/scrapbook
+    input: images/journal
+    output: /images/journal
 
 content:
-    - name: scrapbook
-      label: scrapbook
+    - name: journal
+      label: journal
       type: file
-      path: json/scrapbook.json
+      path: json/journal.json
       list: true
       fields:
           - name: date
@@ -16,7 +16,7 @@ content:
             options:
                 format: "yyyy-MM-dd"
           - name: text
-            label: optional caption
+            label: entry
             type: text
           - name: images
             label: photos

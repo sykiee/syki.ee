@@ -1,8 +1,8 @@
 from pathlib import Path
 from PIL import Image, ImageOps
 
-scrapbook_folder = Path("images/scrapbook")
-thumbnails_folder = scrapbook_folder / "thumbnails"
+journal_folder = Path("images/journal")
+thumbnails_folder = journal_folder / "thumbnails"
 
 thumbnail_size = 200
 thumbnail_quality = 30
@@ -11,7 +11,7 @@ image_extensions = {".jpg", ".jpeg", ".png", ".webp"}
 
 thumbnails_folder.mkdir(parents=True, exist_ok=True)
 
-for image_file in scrapbook_folder.iterdir():
+for image_file in journal_folder.iterdir():
     if not image_file.is_file() or image_file.suffix.lower() not in image_extensions:
         continue
 

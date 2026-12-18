@@ -1,0 +1,217 @@
+/* phone popup */
+
+#phone-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.35s ease,
+        visibility 0s linear 0.35s;
+}
+
+#phone-popup.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+        opacity 0.35s ease,
+        visibility 0s;
+}
+
+#phone-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    margin: auto;
+    transform: translateY(1rem);
+    transition: transform 0.35s var(--ease-out);
+}
+
+#phone-popup.open #phone-layout {
+    transform: none;
+}
+
+#phone-container {
+    flex: 0 1 auto;
+    width: min(18.5rem, 100%, calc(max(0px, 100dvh - 6rem) * 713 / 1021));
+    min-width: 0;
+    color: var(--white);
+}
+
+
+/* phone header */
+
+#phone-header {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    justify-items: center;
+    min-height: 4rem;
+    margin-bottom: 0.5rem;
+}
+
+#phone-title {
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+    width: min(13rem, 100%);
+    height: 4rem;
+    padding: 0.8rem;
+    margin: 0;
+    background: url("../images/rectangle-button.png") center / 100% 100% no-repeat;
+    color: var(--text);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+#phone-close {
+    grid-column: 3;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    background: url("../images/square-button.png") center / contain no-repeat;
+    border: none;
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform 0.4s var(--ease-out);
+}
+
+#phone-close:hover {
+    transform: scale(1.08);
+}
+
+
+/* phone */
+
+#phone {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 713 / 1021;
+    background: url("../images/phone.png") center / 100% 100% no-repeat;
+}
+
+
+/* phone content */
+
+#phone-content {
+    position: absolute;
+    inset: 15% 18% 21% 18%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.6rem;
+    color: var(--text);
+    font-size: 0.75rem;
+    text-transform: lowercase;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+
+/* phone playlists */
+
+.phone-playlist {
+    display: flex;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.phone-playlist:hover {
+    color: inherit;
+    transform: none;
+}
+
+.phone-playlist img {
+    display: block;
+    flex-shrink: 0;
+    width: 2.5rem;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0.3rem;
+    transition: transform var(--transition-fast);
+}
+
+.phone-playlist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.phone-playlist-name {
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.phone-playlist-description {
+    font-size: 0.65rem;
+    font-weight: normal;
+    line-height: 1.4;
+    opacity: 0.7;
+}
+
+.phone-playlist:hover img {
+    transform: scale(1.08);
+}
+
+.phone-playlist:hover .phone-playlist-name {
+    text-decoration: underline;
+}
+
+
+/* mobile */
+
+@media (max-width: 700px) {
+
+    #phone-container {
+        width: min(23rem, 100%, calc(max(0px, 100dvh - 6rem) * 713 / 1021));
+    }
+
+    #phone-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    #phone-content {
+        gap: 1rem;
+        padding: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .phone-playlist img {
+        width: 3.5rem;
+    }
+
+    .phone-playlist-name {
+        font-size: 1rem;
+    }
+
+    .phone-playlist-description {
+        font-size: 0.85rem;
+    }
+}

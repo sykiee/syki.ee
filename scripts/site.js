@@ -218,8 +218,9 @@ if (statusCloud && statusTime) {
 
 // phone
 
-const phone = document.getElementById("phone");
+const phonePopup = document.getElementById("phone-popup");
 const phoneButton = document.getElementById("phone-button");
+const phoneClose = document.getElementById("phone-close");
 const phoneContent = document.getElementById("phone-content");
 
 let playlistsLoaded = false;
@@ -229,28 +230,19 @@ let playlistsLoading = false;
 // phone controls
 
 function openPhone() {
-    if (!phone || !phoneButton || phone.classList.contains("open")) return;
+    if (!phonePopup || phonePopup.classList.contains("open")) return;
 
-    phone.classList.add("open");
-    phoneButton.title = "close music";
+    phonePopup.classList.add("open");
+    document.body.classList.add("phone-open");
 
     loadPlaylists();
 }
 
 function closePhone() {
-    if (!phone?.classList.contains("open")) return;
+    if (!phonePopup?.classList.contains("open")) return;
 
-    phone.classList.remove("open");
-
-    if (phoneButton) phoneButton.title = "my music";
-}
-
-function togglePhone() {
-    if (phone?.classList.contains("open")) {
-        closePhone();
-    } else {
-        openPhone();
-    }
+    phonePopup.classList.remove("open");
+    document.body.classList.remove("phone-open");
 }
 
 
@@ -377,19 +369,17 @@ async function loadPlaylists() {
 
 // initialize phone
 
-phoneButton?.addEventListener("click", togglePhone);
+phoneButton?.addEventListener("click", openPhone);
+phoneClose?.addEventListener("click", closePhone);
 
-
-// close phone when clicking outside
-
-document.addEventListener("click", event => {
-    if (!event.target.closest("#phone")) {
+phonePopup?.addEventListener("click", event => {
+    if (
+        event.target === phonePopup ||
+        event.target.id === "phone-layout"
+    ) {
         closePhone();
     }
 });
-
-
-// close phone with escape
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
@@ -552,11 +542,11 @@ const aquariumSound = new Audio(
     new URL("../audio/fish-swim.ogg", import.meta.url).href
 );
 
-const scrapbookSound = new Audio(
+const journalSound = new Audio(
     new URL("../audio/book-turn.mp3", import.meta.url).href
 );
 
-[tapSound, aquariumSound, scrapbookSound].forEach(sound => {
+[tapSound, aquariumSound, journalSound].forEach(sound => {
     sound.preload = "auto";
     sound.volume = 0.25;
 });
@@ -572,8 +562,8 @@ function playSound(sound) {
 document.addEventListener("click", event => {
     if (event.target.closest("#aquarium-button")) {
         playSound(aquariumSound);
-    } else if (event.target.closest("#scrapbook-icon, #scrapbook-back, #scrapbook-forward")) {
-        playSound(scrapbookSound);
+    } else if (event.target.closest("#journal-icon, .journal-entry, #journal-archive-tab, #journal-entry-tab")) {
+        playSound(journalSound);
     } else {
         playSound(tapSound);
     }

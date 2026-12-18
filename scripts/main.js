@@ -13,5 +13,5 @@ if (typeof window.jQuery !== "undefined") {
 
 await Promise.all([
     import("./site.js"),
-    import("./scrapbook.js")
+    import("./journal.js")
 ]);

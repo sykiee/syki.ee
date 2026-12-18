@@ -58,55 +58,49 @@
                 </div>
               </div>
             </div>
-
             <img class="pagedoll" src="images/cougar1.gif" title="drawn by @kylorunn on vgen!">
           </div>
         </div>
       </div>
 
-      <!-- === phone / playlist widget === -->
-
-      <div id="phone">
-        <button id="phone-button" title="my music"></button>
-        <span class="update-tag">new!</span>
-        <div id="phone-inner">
-          <div id="phone-header">my music ♪</div>
-          <div id="phone-content">
-            loading playlists...
-          </div>
-        </div>
-      </div>
-      <div id="phone-backdrop"></div>
-
-      <!-- aquarium -->
-
-      <button id="aquarium-button" title="my aquarium (coming soon!)">
-        <img src="images/clownfish.png">
-        <span class="update-tag">new!</span>
-      </button>
-
-      <!-- scrapbook -->
-
-      <button id="scrapbook-icon" title="my scrapbook">
-        <img src="images/scrapbook-icon.png">
-        <span class="update-tag">new!</span>
-      </button>
-
-      <!-- === navbar / social icons === -->
+      <!-- === navbar / widget buttons === -->
 
       <div id="nav-bar">
+        <button id="aquarium-button" title="reef tank (coming soon!)">
+          <img src="images/clownfish.png">
+          <span class="update-tag">new!</span>
+        </button>
+
+        <button id="phone-button" title="music">
+          <img src="images/phone.png">
+          <span class="update-tag">new!</span>
+        </button>
+
+        <button id="journal-icon" title="journal">
+          <img src="images/journal-icon.png">
+          <span class="update-tag">new!</span>
+        </button>
+
+        <div class="link-divider"></div>
+
+        <!-- === navbar / social icons === -->
+
         <a href="https://discord.com/users/384860738482733057" title="discord" target="_blank" class="social-icon">
           <img src="images/discord.png">
         </a>
+
         <a href="https://steamcommunity.com/id/47r739423/" title="steam" target="_blank" class="social-icon">
           <img src="images/steam-logo.png">
         </a>
+
         <a href="https://www.last.fm/user/sykiee" title="last.fm" target="_blank" class="social-icon">
           <img src="images/lastfm.png">
         </a>
+
         <a href="https://www.github.com/sykiee" title="github" target="_blank" class="social-icon">
           <img src="images/github.png">
         </a>
+
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ" title="youtube" target="_blank"
           class="social-icon">
           <img src="images/youtube.png">
@@ -135,6 +129,10 @@
               <div class="notepad-update">
                 <span class="notepad-date">• dec 16. 26</span>
                 <p>changed about section</p>
+              </div>
+              <div class="notepad-update">
+                <span class="notepad-date">• dec 18. 26</span>
+                <p>scrapbook -> journal, changed how the journal is displayed</p>
               </div>
             </div>
 
@@ -204,39 +202,57 @@
       <img id="userbox" src="images/borntodieeva.png">
     </div>
 
-    <!-- === scrapbook / photo gallery widget === -->
+    <!-- === phone / playlist widget === -->
 
-    <div id="scrapbook-popup">
-      <div id="scrapbook-layout">
-        <div id="scrapbook-container">
-          <div id="scrapbook-header">
-            <h2 id="scrapbook-title">[ bruce's scrapbook ]</h2>
-            <button id="scrapbook-close">×</button>
+    <div id="phone-popup">
+      <div id="phone-layout">
+        <div id="phone-container">
+          <div id="phone-header">
+            <h2 id="phone-title">[ bruce's music ]</h2>
+            <button id="phone-close">×</button>
           </div>
-          <p id="scrapbook-message">loading photos...</p>
-          <div id="scrapbook">
-            <div id="scrapbook-left" class="scrapbook-page"></div>
-            <div id="scrapbook-right" class="scrapbook-page"></div>
+
+          <div id="phone">
+            <div id="phone-content">
+              loading playlists...
+            </div>
           </div>
-          <div id="scrapbook-navigation">
-            <button id="scrapbook-back" disabled>←</button>
-            <span id="scrapbook-counter">0 / 0</span>
-            <button id="scrapbook-forward" disabled>→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- === journal / miniblog widget === -->
+
+    <div id="journal-popup">
+      <div id="journal-layout">
+        <div id="journal-container">
+          <div id="journal-header">
+            <h2 id="journal-title">[ bruce's journal ]</h2>
+            <button id="journal-close">×</button>
+          </div>
+          <p id="journal-message">loading entries...</p>
+          <div id="journal">
+            <div id="journal-left" class="journal-page"></div>
+            <div id="journal-right" class="journal-page"></div>
+          </div>
+          <div id="journal-navigation">
+            <button id="journal-archive-tab" class="journal-tab">entries</button>
+            <button id="journal-entry-tab" class="journal-tab active" disabled>entry</button>
           </div>
         </div>
       </div>
 
       <!-- === expanded image viewer === -->
 
-      <div id="scrapbook-image-viewer">
-        <div id="scrapbook-image-container">
-          <div id="scrapbook-image-wrapper">
-            <button id="scrapbook-image-close">×</button>
-            <img id="scrapbook-expanded-image">
+      <div id="journal-image-viewer">
+        <div id="journal-image-container">
+          <div id="journal-image-wrapper">
+            <button id="journal-image-close">×</button>
+            <img id="journal-expanded-image">
           </div>
-          <div id="scrapbook-image-caption">
-            <span id="scrapbook-image-date"></span>
-            <span id="scrapbook-image-text"></span>
+          <div id="journal-image-caption">
+            <span id="journal-image-date"></span>
+            <span id="journal-image-text"></span>
           </div>
         </div>
       </div>
@@ -376,7 +392,8 @@
           credits + resources
         </button>
         <span>/</span>
-        <button id="nekoweb-button" onclick="window.open('https://nekoweb.org/follow/bruce.nekoweb.org', '_blank')">
+        <button id="nekoweb-button"
+          onclick="window.open('https://nekoweb.org/follow/bruce.nekoweb.org', '_blank', 'noopener,noreferrer')">
           follow me on nekoweb!
         </button>
       </p>

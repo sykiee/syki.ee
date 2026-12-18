@@ -38,9 +38,10 @@ html {
     overflow-y: auto;
 }
 
-html:has(body.scrapbook-open, body.clipboard-open),
-body.scrapbook-open,
-body.clipboard-open {
+html:has(body.journal-open, body.clipboard-open, body.phone-open),
+body.journal-open,
+body.clipboard-open,
+body.phone-open {
     overflow: hidden;
 }
 
@@ -50,7 +51,6 @@ html:not(:has(body.animations-finished)) {
 
 body {
     background: var(--black);
-
     min-height: 100vh;
     margin: 0;
     font-size: 1.0rem;
@@ -186,33 +186,23 @@ button {
 
 /* entrance animations */
 
-:where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapbook-icon, #notepad, #userbox, #footer) {
+:where(.logo, #header, #nav-bar, #notepad, #userbox, #footer) {
     opacity: 0;
     translate: 0 20px;
     transition:
         opacity 0.4s ease var(--fade-delay, 0s),
         translate 0.5s var(--ease-out) var(--slide-delay, 0s),
-        var(--extra-transition, transform var(--transition-fast));
+        transform var(--transition-fast);
 }
 
-body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapbook-icon, #notepad, #userbox, #footer) {
+body.loaded :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer) {
     opacity: 1;
     translate: 0 0;
 }
 
-#header,
-#phone,
-#aquarium-button,
-#scrapbook-icon {
+#header {
     --fade-delay: 0.2s;
     --slide-delay: 0.2s;
-}
-
-#phone {
-    --extra-transition:
-        visibility 0s linear var(--fade-delay, 0s),
-        width 0.4s var(--ease-out),
-        transform 0.3s var(--ease-out);
 }
 
 #nav-bar {
@@ -360,7 +350,7 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapboo
 }
 
 
-/* status scrolling text */
+/* status text marquee */
 
 #status-text .status-marquee-text {
     display: inline-block;
@@ -391,7 +381,27 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapboo
 }
 
 
-/* about sticky note */
+/* status floating animation */
+
+@keyframes gentleFloat {
+
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -8px;
+    }
+}
+
+body.animations-finished #status-cloud {
+    animation: gentleFloat 6s ease-in-out infinite;
+    backface-visibility: hidden;
+}
+
+
+/* about note */
 
 #about-note {
     position: relative;
@@ -408,6 +418,7 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapboo
     transform: rotate(-3deg);
     transition: transform 0.35s var(--ease-out);
 }
+
 
 /* sticky note curled corner */
 
@@ -526,9 +537,97 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapboo
 }
 
 
-/* status floating animation */
+/* navbar / widget buttons */
 
-@keyframes gentleFloat {
+#aquarium-button,
+#journal-icon,
+#phone-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 2.2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+#aquarium-button {
+    width: 3.5rem;
+    transform: rotate(-3deg);
+}
+
+#journal-icon {
+    width: 2.2rem;
+    transform: rotate(3deg);
+}
+
+#phone-button {
+    width: 2.2rem;
+    transform: rotate(6deg);
+}
+
+#aquarium-button img,
+#journal-icon img,
+#phone-button img {
+    display: block;
+    width: 100%;
+    max-height: 2.2rem;
+    object-fit: contain;
+}
+
+#aquarium-button:hover,
+#journal-icon:hover,
+#phone-button:hover {
+    transform: scale(1.08);
+}
+
+
+/* new update tag */
+
+.update-tag {
+    position: absolute;
+    top: -2rem;
+    right: -0.7rem;
+    padding: 0.2rem 0.5rem;
+    color: var(--text);
+    background: var(--white);
+    border: var(--paper-border);
+    border-radius: 0.3rem;
+    box-shadow: var(--ring-small);
+    font-size: 0.7rem;
+    transform: rotate(8deg);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.update-tag.show {
+    opacity: 1;
+    visibility: visible;
+    animation: tagFloat 2s ease-in-out infinite;
+}
+
+.update-tag::after {
+    content: "";
+    position: absolute;
+    bottom: -0.4rem;
+    left: 0.4rem;
+    z-index: -1;
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--white);
+    border-right: var(--paper-border);
+    border-bottom: var(--paper-border);
+    box-shadow: 2px 2px 0 var(--white);
+    transform: rotate(45deg);
+}
+
+@keyframes tagFloat {
 
     0%,
     100% {
@@ -536,13 +635,16 @@ body.loaded :where(.logo, #header, #nav-bar, #phone, #aquarium-button, #scrapboo
     }
 
     50% {
-        translate: 0 -8px;
+        translate: 0 -5px;
     }
 }
 
-body.animations-finished #status-cloud {
-    animation: gentleFloat 6s ease-in-out infinite;
-    backface-visibility: hidden;
+#aquarium-button .update-tag,
+#journal-icon .update-tag,
+#phone-button .update-tag {
+    top: -1rem;
+    right: -0.6rem;
+    z-index: 5;
 }
 
 
@@ -801,313 +903,6 @@ body.animations-finished #status-cloud {
 }
 
 
-/* aquarium */
-
-#aquarium-button {
-    position: absolute;
-    top: 58%;
-    left: -4%;
-    z-index: 4;
-    width: 6.2rem;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    transform: rotate(-12deg);
-    --extra-transition: transform var(--transition-fast);
-}
-
-#aquarium-button img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-
-/* scrapbook */
-
-#scrapbook-icon {
-    position: absolute;
-    top: 65%;
-    left: 97%;
-    z-index: 4;
-    width: 4rem;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    transform: rotate(12deg);
-    --extra-transition: transform var(--transition-fast);
-}
-
-#scrapbook-icon img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-    #aquarium-button:hover {
-        transform: rotate(-6deg) scale(1.08);
-    }
-
-    #scrapbook-icon:hover {
-        transform: rotate(6deg) scale(1.08);
-    }
-}
-
-
-/* new update tag */
-
-.update-tag {
-    position: absolute;
-    top: -2rem;
-    right: -0.7rem;
-    padding: 0.2rem 0.5rem;
-    color: var(--text);
-    background: var(--white);
-    border: var(--paper-border);
-    border-radius: 0.3rem;
-    box-shadow: var(--ring-small);
-    font-size: 0.7rem;
-    transform: rotate(8deg);
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.update-tag.show {
-    opacity: 1;
-    visibility: visible;
-    animation: tagFloat 2s ease-in-out infinite;
-}
-
-.update-tag::after {
-    content: "";
-    position: absolute;
-    bottom: -0.4rem;
-    left: 0.4rem;
-    z-index: -1;
-    width: 0.6rem;
-    height: 0.6rem;
-    background: var(--white);
-    border-right: var(--paper-border);
-    border-bottom: var(--paper-border);
-    box-shadow: 2px 2px 0 var(--white);
-    transform: rotate(45deg);
-}
-
-@keyframes tagFloat {
-
-    0%,
-    100% {
-        translate: 0 0;
-    }
-
-    50% {
-        translate: 0 -5px;
-    }
-}
-
-#phone .update-tag {
-    position: absolute;
-    top: -0.5rem;
-    right: -0.8rem;
-    z-index: 5;
-    transform: rotate(-12deg);
-}
-
-#aquarium-button .update-tag {
-    position: absolute;
-    top: -0.5rem;
-    right: -0.6rem;
-    z-index: 5;
-    transform: rotate(12deg);
-}
-
-#phone.open .update-tag {
-    display: none;
-}
-
-
-/* phone */
-
-#phone {
-    position: absolute;
-    top: 25%;
-    left: 97%;
-    z-index: 4;
-    width: 4rem;
-    aspect-ratio: 713 / 1021;
-    background: url("../images/phone.png") center / 100% 100% no-repeat;
-    color: var(--text);
-    font-family: inherit;
-    visibility: hidden;
-    transform: rotate(12deg);
-}
-
-#phone.open {
-    left: min(97%, calc(50% + 50vw - 18.5rem - 1.25rem));
-    z-index: 6;
-    width: 18.5rem;
-    transform: rotate(0deg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-    #phone:hover {
-        transform: rotate(6deg) scale(1.08);
-    }
-
-    #phone.open:hover {
-        transform: scale(1.08);
-    }
-}
-
-#phone-inner {
-    position: absolute;
-    top: 15%;
-    right: 18%;
-    bottom: 21%;
-    left: 18%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    min-height: 0;
-    text-transform: lowercase;
-    overflow: hidden;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-        opacity 0.2s ease,
-        visibility 0.2s ease;
-}
-
-#phone.open #phone-inner {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition-delay: 0.2s;
-}
-
-#phone-header {
-    flex-shrink: 0;
-    padding-bottom: 0.5rem;
-    border-bottom: var(--paper-border);
-    text-align: center;
-    font-size: 0.9rem;
-    font-weight: bold;
-}
-
-#phone-content {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    gap: 0.8rem;
-    padding: 0.6rem;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    font-size: 0.75rem;
-}
-
-
-/* phone playlists */
-
-.phone-playlist {
-    display: flex;
-    align-items: flex-start;
-    flex-shrink: 0;
-    gap: 0.5rem;
-    color: var(--text);
-    text-decoration: none;
-}
-
-.phone-playlist:hover {
-    color: inherit;
-    transform: none;
-}
-
-.phone-playlist img {
-    display: block;
-    flex-shrink: 0;
-    width: 2.5rem;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 0.3rem;
-    transition: transform var(--transition-fast);
-}
-
-.phone-playlist-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.phone-playlist-name {
-    font-size: 0.75rem;
-    font-weight: bold;
-}
-
-.phone-playlist-description {
-    font-size: 0.65rem;
-    font-weight: normal;
-    line-height: 1.4;
-    opacity: 0.7;
-}
-
-.phone-playlist:hover img {
-    transform: scale(1.08);
-}
-
-.phone-playlist:hover .phone-playlist-name {
-    text-decoration: underline;
-}
-
-
-/* phone buttons */
-
-#phone-button {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-}
-
-#phone.open #phone-button {
-    inset: auto;
-    left: 50%;
-    bottom: 6.2%;
-    width: 14%;
-    aspect-ratio: 1 / 1;
-    transform: translateX(-50%);
-}
-
-#phone-backdrop {
-    display: none;
-}
-
-@media (width > 700px) {
-
-    body.loaded #phone {
-        visibility: visible;
-    }
-}
-
-
 /* clipboard scrollbar */
 
 #clipboard-content {
@@ -1115,20 +910,44 @@ body.animations-finished #status-cloud {
     --scrollbar-hover: #4e3023;
 }
 
-#clipboard-content::-webkit-scrollbar-thumb {
-    background: #6b4836;
+
+/* ruled paper */
+
+#about-note p,
+#notepad-content .notepad-section p,
+#notepad-content .notepad-date,
+#clipboard-content .clipboard-section h3,
+#clipboard-content .clipboard-item>a,
+#clipboard-content .clipboard-item>b,
+#clipboard-content .clipboard-item p,
+#journal .journal-post-text {
+    --line-height: 1.3rem;
+
+    line-height: var(--line-height);
+    background-image: linear-gradient(to bottom,
+            transparent calc(100% - 1px),
+            rgba(170, 65, 65, 0.25) 0);
+    background-size: 100% var(--line-height);
+    background-repeat: repeat-y;
+    background-position: 0 -0.1rem;
+    background-origin: content-box;
+    background-clip: content-box;
 }
 
-#clipboard-content::-webkit-scrollbar-thumb:hover,
-#clipboard-content::-webkit-scrollbar-thumb:active {
-    background: #4e3023;
+#clipboard-content .clipboard-section h3,
+#clipboard-content .clipboard-item>a,
+#clipboard-content .clipboard-item>b,
+#clipboard-content .clipboard-item p {
+    --line-height: 1.4em;
 }
 
-@supports not selector(::-webkit-scrollbar) {
+#clipboard-content .clipboard-item>a,
+#clipboard-content .clipboard-item>b {
+    display: block;
+}
 
-    #clipboard-content {
-        scrollbar-color: #6b4836 transparent;
-    }
+#journal .journal-post-text {
+    --line-height: 1.5em;
 }
 
 
@@ -1264,53 +1083,19 @@ body.animations-finished #status-cloud {
     }
 
     #aquarium-button,
-    #scrapbook-icon {
+    #journal-icon,
+    #phone-button {
         min-width: 44px;
         min-height: 44px;
     }
 
-    #aquarium-button {
-        left: 1rem;
+    #phone-layout {
+        width: min(23rem, 100%, calc(max(0px, 100dvh - 6rem) * 713 / 1021));
     }
 
-    #scrapbook-icon {
-        top: 54%;
-        right: 1rem;
-        left: auto;
-    }
-
-    #phone {
-        --extra-transition: transform 0.3s var(--ease-out);
-        right: 1rem;
-        left: auto;
-        width: max(3.5rem, 44px);
-        transform: rotate(8deg);
-    }
-
-    body.loaded #phone {
-        visibility: visible;
-    }
-
-    #phone.open {
-        --popup-width: min(
-            23rem,
-            85vw,
-            calc(max(0px, 100dvh - 7rem) * 713 / 1021)
-        );
-
-        position: fixed;
-        inset: 0;
-        z-index: 10001;
-        width: var(--popup-width);
-        height: calc(var(--popup-width) * 1021 / 713);
-        margin: auto;
-        translate: none;
-        transform: none;
-        animation: mobileWidgetOpen 0.35s var(--ease-out);
-    }
-
-    #phone.open #phone-button {
-        width: max(14%, 44px);
+    #phone-close {
+        min-width: 44px;
+        min-height: 44px;
     }
 
     #phone-header {
@@ -1335,44 +1120,6 @@ body.animations-finished #status-cloud {
         font-size: 0.85rem;
     }
 
-    @keyframes mobileWidgetOpen {
-
-        from {
-            opacity: 0;
-            transform: scale(0.75);
-        }
-
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    #phone-backdrop {
-        position: fixed;
-        inset: 0;
-        z-index: 10000;
-        display: block;
-        background: rgba(0, 0, 0, 0.65);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition:
-            opacity 0.3s ease,
-            visibility 0.3s ease;
-    }
-
-    #main-page:has(#phone.open) #phone-backdrop {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-    }
-
-    html:has(#phone.open),
-    body:has(#phone.open) {
-        overflow: hidden;
-    }
-
     #notepad-inner {
         font-size: max(0.85rem, 12px);
     }
@@ -1381,26 +1128,5 @@ body.animations-finished #status-cloud {
         font-size: max(0.9rem, 12px);
         margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
         padding: 0.5rem 1rem;
-    }
-
-    .logo:hover,
-    #status-cloud:hover {
-        transform: scale(1.08);
-    }
-
-    #aquarium-button:hover {
-        transform: rotate(-6deg) scale(1.08);
-    }
-
-    #scrapbook-icon:hover {
-        transform: rotate(6deg) scale(1.08);
-    }
-
-    #phone:hover {
-        transform: rotate(4deg) scale(1.08);
-    }
-
-    #phone.open:hover {
-        transform: scale(1.08);
     }
 }
