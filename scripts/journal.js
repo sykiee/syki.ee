@@ -420,6 +420,7 @@ async function openJournal() {
     journalMessage.hidden = true;
     displayJournalArchive();
     displayJournalEntry(0);
+    showJournalPage(false);
 }
 
 function closeJournal() {

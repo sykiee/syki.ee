@@ -472,30 +472,32 @@
     }
 
     #journal {
-        aspect-ratio: 1233 / 1532;
-        background-size: 200% 100%;
-        background-position: left center;
-    }
+    aspect-ratio: 659 / 764;
+    background: url("../images/journal-left.png") center / 100% 100% no-repeat;
+}
 
-    #journal.show-entry {
-        background-position: right center;
-    }
+#journal.show-entry {
+    background-image: url("../images/journal-right.png");
+}
 
-    .journal-page {
-        top: 11%;
-        bottom: 11%;
-        width: 67%;
-        padding: 0.5rem;
-        font-size: 0.9rem;
-    }
+.journal-page {
+    width: auto;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
 
-    #journal-left {
-        left: 15.6%;
-    }
+#journal-left {
+    inset: 11% 26% 11% 13%;
+}
 
-    #journal-right {
-        right: 16.4%;
-    }
+#journal-right {
+    inset: 11% 13% 11% 26%;
+}
+
+#journal:not(.show-entry) #journal-right,
+#journal.show-entry #journal-left {
+    display: none;
+}
 
     #journal:not(.show-entry) #journal-right,
     #journal.show-entry #journal-left {
