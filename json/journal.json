@@ -1,31 +1,41 @@
 [
-    {
-        "date": "2026-11-27",
-        "text": "• took a trip to see one of my closest friends in memphis, tennessee this past weekend. got some really good photos there too. it was super fun, but i'm happy to be home :)",
-        "images": [
-            "/images/journal/image-002.jpg",
-            "/images/journal/image-003.jpg",
-            "/images/journal/image-004.jpg",
-            "/images/journal/image-005.jpg",
-            "/images/journal/image-006.jpg",
-            "/images/journal/image-007.jpg",
-            "/images/journal/image-008.jpg",
-            "/images/journal/image-010.jpg",
-            "/images/journal/image-011.jpg",
-            "/images/journal/image-012.jpg",
-            "/images/journal/image-013.jpg",
-            "/images/journal/image-014.jpg",
-            "/images/journal/image-015.jpg"
-        ]
-    },
-    {
-        "date": "2026-12-01",
-        "text": "• can't really say i remember what happened last night, but it was pretty enough to take pictures of.",
-        "images": [
-            "/images/journal/image-016.jpg",
-            "/images/journal/image-017.jpg",
-            "/images/journal/image-018.jpg",
-            "/images/journal/image-019.jpg"
-        ]
-    }
+  {
+    "date": "2026-11-27",
+    "text": "• took a trip to see one of my closest friends in memphis, tennessee this past weekend. got some really good photos there too. it was super fun, but i'm happy to be home :)",
+    "images": [
+      "/images/journal/image-002.jpg",
+      "/images/journal/image-003.jpg",
+      "/images/journal/image-004.jpg",
+      "/images/journal/image-005.jpg",
+      "/images/journal/image-006.jpg",
+      "/images/journal/image-007.jpg",
+      "/images/journal/image-008.jpg",
+      "/images/journal/image-010.jpg",
+      "/images/journal/image-011.jpg",
+      "/images/journal/image-012.jpg",
+      "/images/journal/image-013.jpg",
+      "/images/journal/image-014.jpg",
+      "/images/journal/image-015.jpg"
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "text": "• can't really say i remember what happened last night, but it was pretty enough to take pictures of.",
+    "images": [
+      "/images/journal/image-016.jpg",
+      "/images/journal/image-017.jpg",
+      "/images/journal/image-018.jpg",
+      "/images/journal/image-019.jpg"
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "text": "• been up to a lot of stuff lately besides webdev. i've been introduced to painting warhammer 40k miniatures. i told a coworker and the next day he brought me these little guys he 3d printed himself. i only wanted to paint the one guy i had, but i'm sure that's what everyone says at first lol",
+    "images": [
+      "/images/journal/20261219_090656.jpg",
+      "/images/journal/20261219_090715.jpg",
+      "/images/journal/20261219_090719.jpg",
+      "/images/journal/20261219_090727.jpg"
+    ]
+  }
 ]
