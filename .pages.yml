@@ -1,6 +1,13 @@
 media:
-    input: images/journal
-    output: /images/journal
+    - name: journal
+      label: journal photos
+      input: images/journal
+      output: /images/journal
+
+    - name: polaroid
+      label: polaroid photos
+      input: images/polaroid
+      output: /images/polaroid
 
 content:
     - name: journal
@@ -15,13 +22,16 @@ content:
             required: true
             options:
                 format: "yyyy-MM-dd"
+
           - name: text
             label: entry
             type: text
+
           - name: images
             label: photos
             type: image
             options:
+                media: journal
                 multiple: true
 
     - name: status
@@ -40,15 +50,11 @@ content:
       path: json/playlists.json
       list: true
       fields:
-          - name: date
-            label: date added
-            type: date
-            options:
-                format: "yyyy-MM-dd"
           - name: url
             label: spotify link
             type: string
             required: true
+
           - name: description
             label: description
             type: text
@@ -61,12 +67,27 @@ content:
           - name: playing
             label: playing
             type: string
+
           - name: watching
             label: watching
             type: string
+
           - name: reading
             label: reading
             type: string
+
           - name: working
             label: working on
             type: string
+
+    - name: polaroid
+      label: polaroid
+      type: file
+      path: json/polaroid.json
+      fields:
+          - name: image
+            label: photograph
+            type: image
+            required: true
+            options:
+                media: polaroid

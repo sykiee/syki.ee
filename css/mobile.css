@@ -1,0 +1,510 @@
+/* mobile homepage */
+
+@media (max-width: 700px) {
+
+    /* homepage */
+
+    html {
+        font-size: clamp(11px, 2.85vw, 0.95rem);
+    }
+
+    body {
+        min-height: 100dvh;
+        overflow-x: clip;
+    }
+
+    body::before {
+        inset: 0;
+        transform: none;
+        filter: blur(3px) brightness(0.9);
+    }
+
+    .page-wrapper {
+        padding-top: max(1.5rem, env(safe-area-inset-top));
+    }
+
+    #main-page {
+        width: 100%;
+        min-width: 0;
+        gap: 1.25rem;
+        padding: 1rem 1rem 2rem;
+    }
+
+    .logo {
+        max-width: 90%;
+    }
+
+
+    /* header */
+
+    #header {
+        margin-top: 1.5rem;
+    }
+
+    #header-inner {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #header-content {
+        width: 100%;
+        max-width: 33.5rem;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    #about-containers {
+        flex: 1 1 18rem;
+        max-width: 18rem;
+        gap: 2rem;
+    }
+
+
+    /* status cloud */
+
+    #status-cloud {
+        bottom: 0;
+        left: 7rem;
+        width: 16.4rem;
+        max-width: calc(100% - 1.5rem);
+        min-height: 3.4rem;
+        padding: 0.5rem 0.75rem;
+        scale: 1.23;
+    }
+
+    #status-cloud::before {
+        inset: -0.6rem -0.65rem -1.4rem;
+    }
+
+    #status-header {
+        gap: 0.3rem;
+    }
+
+
+    /* about note */
+
+    #about-note {
+        bottom: 0;
+        left: 1.9rem;
+        width: calc(100% + 0.7rem);
+        max-width: 19.5rem;
+        transform: rotate(-2deg);
+    }
+
+    #about-inner {
+        padding: 0.15rem 0.15rem 18%;
+        font-size: max(0.95rem, 12px);
+        touch-action: pan-y;
+    }
+
+    #about-badges {
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    #about-badges img {
+        width: calc((100% - 4px) / 2);
+        max-width: 85px;
+        min-width: 0;
+    }
+
+    #about-note p {
+        line-height: 1.2;
+    }
+
+
+    /* pagedoll */
+
+    .pagedoll {
+        position: relative;
+        top: -0.2rem;
+        left: -0.5rem;
+        flex: 0 0 76%;
+        width: 76%;
+        max-width: 17rem;
+        min-width: 0;
+        height: auto;
+        margin-top: 0;
+        scale: 1.18;
+    }
+
+
+    /* navbar */
+
+    #nav-bar {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        padding: 0.8rem 0.5rem;
+    }
+
+    .social-icon {
+        min-width: 32px;
+        min-height: 32px;
+    }
+
+
+    /* aquarium and journal buttons */
+
+    #aquarium-button,
+    #journal-icon {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    #aquarium-button {
+        left: -1.5rem;
+        top: -1.2rem;
+        width: 4.3rem;
+    }
+
+    #journal-icon {
+        right: -5.7rem;
+        top: -2.7rem;
+        width: 4.8rem;
+    }
+
+
+    /* mobile widget buttons */
+
+    .mobile-widget-button:not([hidden]) {
+        position: absolute;
+        display: block;
+        z-index: 6;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        transition: transform var(--transition-fast);
+    }
+
+    .mobile-widget-button img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    #mobile-phone-button {
+        right: 1.6rem;
+        bottom: 12rem;
+        width: 4.2rem;
+        transform: rotate(-8deg);
+    }
+
+    #mobile-polaroid-button {
+        top: -5.3rem;
+        left: -3.1rem;
+        width: 4.8rem;
+        transform: rotate(-12deg);
+    }
+
+    .mobile-widget-button:hover {
+        transform: rotate(0deg) scale(var(--hover-scale));
+    }
+
+
+    /* notepad */
+
+    #notepad-inner {
+        font-size: max(0.85rem, 12px);
+    }
+
+    .notepad-button-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .notepad-button-grid a {
+        width: 100%;
+        max-width: 88px;
+        min-width: 0;
+    }
+
+    .notepad-button-grid img {
+        width: 100%;
+    }
+
+
+    /* phone and polaroid */
+
+    #phone,
+    #polaroid {
+        position: relative;
+        inset: auto;
+        translate: none;
+        z-index: auto;
+    }
+
+    #phone {
+        width: min(16rem, 84%);
+        transform: rotate(-5deg);
+    }
+
+    #phone-album-art {
+        width: min(100%, 6rem, 36cqh);
+    }
+
+    .phone-playlist img {
+        width: 2.7rem;
+    }
+
+
+    /* mobile widget popup */
+
+    #mobile-widget-popup {
+        padding: 1rem;
+    }
+
+    #mobile-widget-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+        max-width: 100%;
+        transform: translateY(1rem);
+        transition: transform 0.35s var(--ease-out);
+    }
+
+    #mobile-widget-popup.open #mobile-widget-panel {
+        transform: translateY(0);
+    }
+
+    #mobile-widget-close {
+        align-self: flex-end;
+    }
+
+    #mobile-widget-popup #phone,
+    #mobile-widget-popup #polaroid {
+        display: none;
+        transform: none;
+        margin: 0;
+    }
+
+
+    /* expanded phone */
+
+    #mobile-widget-popup[data-widget="phone"] #phone {
+        display: block;
+        width: min(
+            25rem,
+            80vw,
+            calc((100dvh - 7rem) * 713 / 1021)
+        );
+    }
+
+    #mobile-widget-popup #phone-album-art {
+        width: min(100%, 10rem, 36cqh);
+    }
+
+
+    /* expanded polaroid */
+
+    #mobile-widget-popup[data-widget="polaroid"] #polaroid {
+        display: block;
+        width: min(
+            27rem,
+            85vw,
+            calc((100dvh - 7rem) * 1616 / 1850)
+        );
+    }
+
+
+    /* popup close buttons */
+
+    #mobile-widget-close,
+    #clipboard-close {
+        width: max(3rem, 44px);
+        height: max(3rem, 44px);
+    }
+
+
+    /* clipboard */
+
+    #clipboard-inner {
+        inset: 26% 13% 10% 13%;
+        gap: 0.4rem;
+    }
+
+    #clipboard-header {
+        padding-bottom: 0.4rem;
+    }
+
+    #clipboard-title {
+        font-size: 0.9rem;
+    }
+
+    #clipboard-content {
+        margin-bottom: 0.4rem;
+        padding: 0.3rem;
+        touch-action: pan-y;
+    }
+
+    .clipboard-section {
+        padding: 0.6rem 0;
+    }
+
+
+    /* footer */
+
+    #footer {
+        font-size: max(0.9rem, 12px);
+        margin-bottom: max(1.2rem, env(safe-area-inset-bottom));
+        padding: 0.5rem 1rem;
+    }
+}
+
+
+/* journal on mobile and short screens */
+
+@media (max-width: 700px), (max-height: 560px) {
+
+    /* journal popup */
+
+    #journal-popup {
+        padding: 0.5rem;
+    }
+
+    #journal-container {
+        width: min(24rem, 100%);
+    }
+
+
+    /* journal header */
+
+    #journal-header {
+        grid-template-columns:
+            max(3rem, 44px) minmax(0, 1fr) max(3rem, 44px);
+    }
+
+    #journal-title {
+        font-size: max(0.8rem, 11px);
+    }
+
+
+    /* journal close buttons */
+
+    #journal-close,
+    #journal-image-close {
+        width: max(3rem, 44px);
+        height: max(3rem, 44px);
+    }
+
+    #journal-close {
+        margin-right: 0;
+    }
+
+
+    /* journal pages */
+
+    #journal {
+        aspect-ratio: 659 / 764;
+        background: url("../images/journal-left.png") center / 100% 100% no-repeat;
+    }
+
+    #journal.show-entry {
+        background-image: url("../images/journal-right.png");
+    }
+
+    .journal-page {
+        width: auto;
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    #journal-left {
+        inset: 11% 26% 11% 13%;
+    }
+
+    #journal-right {
+        inset: 11% 13% 11% 26%;
+    }
+
+    #journal:not(.show-entry) #journal-right,
+    #journal.show-entry #journal-left {
+        display: none;
+    }
+
+
+    /* journal entries */
+
+    .journal-entry {
+        min-height: 2rem;
+        font-size: 0.9rem;
+    }
+
+    .journal-post-text {
+        font-size: 0.9rem;
+    }
+
+
+    /* journal photos */
+
+    .journal-photo {
+        border-width: 2px;
+        border-radius: 0.4rem;
+    }
+
+    .journal-photo img {
+        border-radius: 0.25rem;
+    }
+
+
+    /* journal navigation */
+
+    #journal-navigation {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        width: min(14rem, 100%);
+        height: 3.8rem;
+        padding: 0.5rem 1rem;
+        margin: 0.5rem auto 0;
+        background: url("../images/rectangle-button.png") center / 100% 100% no-repeat;
+    }
+
+    .journal-tab {
+        flex: 1;
+        min-height: 44px;
+        padding: 0.25rem;
+        color: var(--text);
+        background: none;
+        border: none;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: transform var(--transition-fast);
+    }
+
+    .journal-tab.active {
+        color: #6b4836;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+
+    .journal-tab:hover:not(:disabled) {
+        transform: scale(var(--hover-scale));
+    }
+
+    .journal-tab:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+
+    /* journal image viewer */
+
+    #journal-image-viewer {
+        padding: 50px 0.75rem 1rem;
+    }
+
+    #journal-expanded-image {
+        border-radius: 0.4rem;
+    }
+
+    #journal-image-caption {
+        font-size: max(0.8rem, 12px);
+    }
+}

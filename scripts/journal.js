@@ -2,6 +2,9 @@
 // original authors and related references are credited throughout.
 
 
+import { fetchJSON, siteURL, siteRoot, getChicagoDay, formatShortDate, openModal, closeModal } from "./site.js";
+
+
 // journal popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
 
 const journalPopup = document.getElementById("journal-popup");
@@ -15,8 +18,6 @@ const journalArchiveTab = document.getElementById("journal-archive-tab");
 const journalEntryTab = document.getElementById("journal-entry-tab");
 
 const updateTag = journalButton?.querySelector(".update-tag");
-const phoneUpdateTag = document.querySelector("#phone-button .update-tag");
-const aquariumUpdateTag = document.querySelector("#aquarium-button .update-tag");
 
 const imageViewer = document.getElementById("journal-image-viewer");
 const expandedImage = document.getElementById("journal-expanded-image");
@@ -29,34 +30,13 @@ const isJournalReady = Boolean(journalPopup && journalButton && journalClose &&
     journalEntryTab && journalMessage && imageViewer &&
     expandedImage && imageDate && imageText && imageClose);
 
-const siteRoot = new URL("../", import.meta.url);
 let journalEntries = [];
-let playlistDates = [];
-let aquariumDates = [];
 
 let currentEntryIndex = 0;
 let currentImageIndex = 0;
 let journalRequest;
 let openRequestId = 0;
 let imageCloseTimer;
-
-
-// date formatting | {https://stackoverflow.com/questions/15141762/}
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Chicago",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-});
-
-function getChicagoDay(date) {
-    const parts = Object.fromEntries(
-        dateFormatter.formatToParts(date).map(({ type, value }) => [type, value])
-    );
-
-    return `${parts.year}-${parts.month}-${parts.day}`;
-}
 
 
 // new content notifications | {https://stackoverflow.com/questions/19839860/}
@@ -73,44 +53,6 @@ function updateNewTag() {
     }
 
     updateTag?.classList.toggle("show", journalEntries.some(entry => isNew(entry.date)));
-    phoneUpdateTag?.classList.toggle("show", playlistDates.some(isNew));
-    aquariumUpdateTag?.classList.toggle("show", aquariumDates.some(isNew));
-}
-
-async function loadUpdateDates(path) {
-    try {
-        const response = await fetch(
-            new URL(path, import.meta.url),
-            { cache: "no-cache" }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const entries = await response.json();
-
-        return Array.isArray(entries)
-            ? entries.map(entry => entry?.date).filter(Boolean)
-            : [];
-
-    } catch (error) {
-        console.error("update notification error:", error);
-        return [];
-    }
-}
-
-async function loadUpdateTags() {
-    if (phoneUpdateTag) {
-        playlistDates = await loadUpdateDates("../json/playlists.json");
-    }
-
-    // enable when aquarium logs are added
-    // if (aquariumUpdateTag) {
-    //     aquariumDates = await loadUpdateDates("../json/aquarium.json");
-    // }
-
-    updateNewTag();
 }
 
 
@@ -121,13 +63,6 @@ const journalMonthFormatter = new Intl.DateTimeFormat("en-US", {
     month: "long"
 });
 
-const journalDateFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "2-digit",
-    year: "2-digit"
-});
-
 function getJournalDate(date) {
     return typeof date === "string" && Number.isFinite(Date.parse(date))
         ? new Date(date)
@@ -135,33 +70,27 @@ function getJournalDate(date) {
 }
 
 function formatJournalDate(date, includeYear = true) {
+    // Journal dates are calendar days, so preserve their UTC interpretation.
     const parsed = getJournalDate(date);
-    if (!parsed) return "";
 
-    const parts = Object.fromEntries(
-        journalDateFormatter.formatToParts(parsed).map(({ type, value }) => [type, value])
-    );
-
-    return includeYear
-        ? `${parts.month.toLowerCase()}. ${parts.day} ${parts.year}`
-        : `${parts.month.toLowerCase()}. ${parts.day}`;
+    return parsed
+        ? formatShortDate(parsed, { timeZone: "UTC", includeYear }).replace(/(\d{2})\. (\d{2})$/, "$1 $2")
+        : "";
 }
 
 
 // journal thumbnails
 
 function getThumbnail(src) {
-    const url = new URL(src, siteRoot);
+    const url = siteURL(src);
+    const folder = new URL("images/journal/", siteRoot);
 
-    if (url.origin !== siteRoot.origin ||
-        !url.pathname.startsWith("/images/journal/")) {
+    if (url.origin !== folder.origin || !url.pathname.startsWith(folder.pathname)) {
         return url.href;
     }
 
-    return url.pathname.replace(
-        "/images/journal/",
-        "/images/journal/thumbnails/"
-    ) + ".webp";
+    // Both local and remote results are absolute URLs.
+    return new URL(`thumbnails/${url.pathname.slice(folder.pathname.length)}.webp`, folder).href;
 }
 
 
@@ -170,17 +99,7 @@ function getThumbnail(src) {
 function loadJournal() {
     if (journalRequest) return journalRequest;
 
-    journalRequest = fetch(
-        new URL("../json/journal.json", import.meta.url),
-        { cache: "no-cache" }
-    ).then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        return response.json();
-
-    }).then(posts => {
+    journalRequest = fetchJSON(siteURL("json/journal.json"), { cache: "no-cache" }).then(posts => {
         if (!Array.isArray(posts)) {
             throw new Error("invalid journal data");
         }
@@ -198,9 +117,9 @@ function loadJournal() {
 
                         try {
                             return {
-                                src: new URL(src, siteRoot).href,
+                                src: siteURL(src).href,
                                 thumbnail: typeof image?.thumbnail === "string" && image.thumbnail
-                                    ? new URL(image.thumbnail, siteRoot).href
+                                    ? siteURL(image.thumbnail).href
                                     : getThumbnail(src),
                                 caption: typeof image?.caption === "string"
                                     ? image.caption
@@ -279,7 +198,9 @@ function displayJournalArchive() {
         const button = document.createElement("button");
 
         button.className = "journal-entry";
+        button.type = "button";
         button.dataset.index = index;
+
         button.textContent = date
             ? `.${String(date.getUTCDate()).padStart(2, "0")}`
             : "undated entry";
@@ -304,11 +225,14 @@ function displayJournalPhotos(entry) {
         const image = document.createElement("img");
 
         button.className = "journal-photo";
+        button.type = "button";
         button.dataset.index = index;
 
-        button.style.setProperty("--rotation", `${Math.floor(Math.random() * 17) - 8}deg`);
-        button.style.setProperty("--offset-x", `${Math.floor(Math.random() * 7) - 3}px`);
-        button.style.setProperty("--offset-y", `${Math.floor(Math.random() * 9) - 4}px`);
+        const seed = (currentEntryIndex + 1) * 31 + (index + 1) * 37;
+
+        button.style.setProperty("--rotation", `${seed % 17 - 8}deg`);
+        button.style.setProperty("--offset-x", `${seed % 7 - 3}px`);
+        button.style.setProperty("--offset-y", `${seed % 9 - 4}px`);
 
         image.decoding = "async";
         image.loading = "lazy";
@@ -333,9 +257,11 @@ function displayJournalPhotos(entry) {
 
 function displayJournalEntry(index) {
     const entry = journalEntries[index];
+
     if (!entry) return;
 
     currentEntryIndex = index;
+
     journalRight.replaceChildren();
 
     const heading = document.createElement("h3");
@@ -365,6 +291,7 @@ function displayJournalEntry(index) {
     journalEntryTab.disabled = false;
 
     showJournalPage(true);
+
     journalRight.scrollTop = 0;
 }
 
@@ -385,8 +312,7 @@ async function openJournal() {
 
     const request = ++openRequestId;
 
-    journalPopup.classList.add("open");
-    document.body.classList.add("journal-open");
+    openModal(journalPopup, closeJournal, journalClose, journalButton);
 
     journalPopup.scrollTop = 0;
 
@@ -418,6 +344,7 @@ async function openJournal() {
     }
 
     journalMessage.hidden = true;
+
     displayJournalArchive();
     displayJournalEntry(0);
     showJournalPage(false);
@@ -427,10 +354,9 @@ function closeJournal() {
     if (!journalPopup.classList.contains("open")) return;
 
     openRequestId++;
-    closeJournalImage();
 
-    journalPopup.classList.remove("open");
-    document.body.classList.remove("journal-open");
+    closeJournalImage();
+    closeModal(journalPopup);
 }
 
 
@@ -448,7 +374,7 @@ function updateExpandedImage() {
     imageText.textContent = photo.caption || entry.text;
 }
 
-function openJournalImage(index) {
+function openJournalImage(index, opener) {
     if (!journalEntries[currentEntryIndex]?.images[index]) return;
 
     clearTimeout(imageCloseTimer);
@@ -457,13 +383,13 @@ function openJournalImage(index) {
 
     updateExpandedImage();
 
-    imageViewer.classList.add("open");
+    openModal(imageViewer, closeJournalImage, imageClose, opener);
 }
 
 function closeJournalImage() {
     if (!imageViewer.classList.contains("open")) return;
 
-    imageViewer.classList.remove("open");
+    closeModal(imageViewer);
 
     clearTimeout(imageCloseTimer);
 
@@ -476,6 +402,8 @@ function closeJournalImage() {
 
 
 // initialize journal
+
+if (!isJournalReady) console.warn("journal markup is incomplete; journal controls disabled");
 
 if (isJournalReady) {
     journalButton.addEventListener("click", openJournal);
@@ -492,13 +420,17 @@ if (isJournalReady) {
     journalLeft.addEventListener("click", event => {
         const button = event.target.closest(".journal-entry");
 
-        if (button) displayJournalEntry(Number(button.dataset.index));
+        if (!button) return;
+
+        displayJournalEntry(Number(button.dataset.index));
+
+        if (!button.getClientRects().length) journalArchiveTab.focus({ preventScroll: true });
     });
 
     journalRight.addEventListener("click", event => {
         const button = event.target.closest(".journal-photo");
 
-        if (button) openJournalImage(Number(button.dataset.index));
+        if (button) openJournalImage(Number(button.dataset.index), button);
     });
 
     imageClose.addEventListener("click", closeJournalImage);
@@ -515,16 +447,6 @@ if (isJournalReady) {
             closeJournal();
         }
     });
-
-    document.addEventListener("keydown", event => {
-        if (event.key !== "Escape") return;
-
-        if (imageViewer.classList.contains("open")) {
-            closeJournalImage();
-        } else {
-            closeJournal();
-        }
-    });
 }
 
 
@@ -537,7 +459,8 @@ if (isJournalReady || updateTag) {
 
 // initialize new content notifications
 
-if (updateTag || phoneUpdateTag || aquariumUpdateTag) {
-    loadUpdateTags();
+if (updateTag) {
+    updateNewTag();
+
     setInterval(updateNewTag, 60000);
 }

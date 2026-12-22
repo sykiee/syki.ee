@@ -1,142 +1,318 @@
-/* phone popup */
-
-#phone-popup {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem;
-    background: rgba(0, 0, 0, 0.65);
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-        opacity 0.35s ease,
-        visibility 0s linear 0.35s;
-}
-
-#phone-popup.open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-        opacity 0.35s ease,
-        visibility 0s;
-}
-
-#phone-layout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 100%;
-    margin: auto;
-    transform: translateY(1rem);
-    transition: transform 0.35s var(--ease-out);
-}
-
-#phone-popup.open #phone-layout {
-    transform: none;
-}
-
-#phone-container {
-    flex: 0 1 auto;
-    width: min(18.5rem, 100%, calc(max(0px, 100dvh - 6rem) * 713 / 1021));
-    min-width: 0;
-    color: var(--white);
-}
-
-
-/* phone header */
-
-#phone-header {
-    position: relative;
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
-    align-items: center;
-    justify-items: center;
-    min-height: 4rem;
-    margin-bottom: 0.5rem;
-}
-
-#phone-title {
-    grid-column: 2;
-    display: grid;
-    place-items: center;
-    width: min(13rem, 100%);
-    height: 4rem;
-    padding: 0.8rem;
-    margin: 0;
-    background: url("../images/rectangle-button.png") center / 100% 100% no-repeat;
-    color: var(--text);
-    font-size: 0.9rem;
-    text-align: center;
-}
-
-#phone-close {
-    grid-column: 3;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    background: url("../images/square-button.png") center / contain no-repeat;
-    border: none;
-    color: var(--text);
-    font-size: 1.4rem;
-    cursor: pointer;
-    transition: transform 0.4s var(--ease-out);
-}
-
-#phone-close:hover {
-    transform: scale(1.08);
-}
-
-
 /* phone */
 
 #phone {
-    position: relative;
-    width: 100%;
+    position: absolute;
+    left: calc(100% - 4.9rem);
+    top: 35%;
+    translate: 0 -50%;
+    z-index: 3;
+    flex-shrink: 0;
+    width: 12rem;
     aspect-ratio: 713 / 1021;
+    color: var(--text);
     background: url("../images/phone.png") center / 100% 100% no-repeat;
+    transform: rotate(-7deg);
+    transition: transform var(--transition-fast);
+}
+
+#phone:hover {
+    transform: rotate(-3deg) scale(1.04);
 }
 
 
-/* phone content */
+/* phone screen */
 
 #phone-content {
     position: absolute;
     inset: 15% 18% 21% 18%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
     min-width: 0;
     min-height: 0;
-    padding: 0.6rem;
-    color: var(--text);
-    font-size: 0.75rem;
-    text-transform: lowercase;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
     touch-action: pan-y;
+    scroll-snap-type: y proximity;
+    container-type: size;
+    scrollbar-width: none;
+    background: transparent;
+    color: var(--text);
+    text-align: center;
+    text-transform: lowercase;
+    font-size: 0.8rem;
+}
+
+#phone-content::-webkit-scrollbar {
+    display: none;
+}
+
+#phone-content [hidden] {
+    display: none !important;
+}
+
+#phone-now-playing,
+#phone-playlists {
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 0.25rem;
+    scroll-snap-align: start;
+}
+
+
+/* now playing */
+
+#phone-now-playing {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0.25rem;
+}
+
+#phone-status {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+#phone-player {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 0.15rem;
+    min-width: 0;
+    min-height: 0;
+}
+
+#phone-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray);
+}
+
+#phone-empty span {
+    font-size: 2rem;
+    line-height: 1;
+    color: #8e7964;
+}
+
+#phone-empty p {
+    margin: 0.4rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+#phone-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+    font-weight: normal;
+    text-decoration: none;
+}
+
+#phone-track:hover {
+    color: inherit;
+    transform: none;
+}
+
+#phone-album-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+#phone-album-link:hover {
+    transform: none;
+}
+
+#phone-album-art {
+    display: block;
+    flex-shrink: 0;
+    width: min(100%, 4.8rem, 28cqh);
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    margin: 0 auto 0.15rem;
+    transition: transform var(--transition-fast);
+}
+
+#phone-album-link[href]:hover #phone-album-art {
+    transform: scale(1.05);
+}
+
+/* song text marquee */
+
+#phone-song,
+#phone-artist {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.2;
+}
+
+#phone-song {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+#phone-artist {
+    color: #101010;
+    font-size: 0.75rem;
+}
+
+.phone-marquee-text {
+    display: inline-block;
+    width: max-content;
+    white-space: nowrap;
+}
+
+#phone-song.marquee,
+#phone-artist.marquee {
+    text-align: left;
+}
+
+.marquee>.phone-marquee-text {
+    animation: phone-marquee var(--marquee-duration, 6s) ease-in-out infinite alternate;
+}
+
+@keyframes phone-marquee {
+
+    0%,
+    15% {
+        transform: translateX(0);
+    }
+
+    85%,
+    100% {
+        transform: translateX(var(--marquee-distance));
+    }
+}
+
+#phone-track:has(#phone-album-link[href]:hover) #phone-song {
+    text-decoration: underline;
+}
+
+
+/* playback */
+
+#phone-playback {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+#phone-progress {
+    display: block;
+    width: 100%;
+    height: 0.3rem;
+    overflow: hidden;
+    appearance: none;
+    border: none;
+    border-radius: 1rem;
+    background: #c8bca9;
+    color: #806b56;
+}
+
+#phone-progress::-webkit-progress-bar {
+    background: #c8bca9;
+    border-radius: 1rem;
+}
+
+#phone-progress::-webkit-progress-value {
+    background: #806b56;
+    border-radius: 1rem;
+}
+
+#phone-progress::-moz-progress-bar {
+    background: #806b56;
+    border-radius: 1rem;
+}
+
+#phone-time {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.15rem;
+    color: var(--gray);
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* decorative playback controls; the center link opens Spotify */
+
+#phone-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 0.8rem;
+    margin: 0.2rem 0;
+    color: var(--text);
+    font-size: 0.7rem;
+    line-height: 1;
+    user-select: none;
+}
+
+#phone-controls .phone-play {
+    font-size: 1.1rem;
+}
+
+#phone-controls [aria-disabled="true"] {
+    cursor: default;
+    pointer-events: none;
+}
+
+
+/* phone navigation */
+
+#phone-show-playlists,
+#phone-show-player,
+#phone-playlist-retry {
+    flex-shrink: 0;
+    align-self: center;
+    padding: 0.2rem;
+    color: var(--text);
+    border: none;
+    background: none;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+#phone-show-playlists:hover,
+#phone-show-player:hover,
+#phone-playlist-retry:hover {
+    text-decoration: underline;
 }
 
 
 /* phone playlists */
 
+#phone-playlists {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#phone-playlist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    text-align: left;
+}
+
 .phone-playlist {
     display: flex;
     align-items: flex-start;
-    flex-shrink: 0;
-    gap: 0.5rem;
-    color: var(--text);
+    gap: 0.4rem;
+    color: inherit;
     text-decoration: none;
 }
 
@@ -148,17 +324,16 @@
 .phone-playlist img {
     display: block;
     flex-shrink: 0;
-    width: 2.5rem;
+    width: 2.1rem;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 0.3rem;
-    transition: transform var(--transition-fast);
+    border-radius: 0.25rem;
 }
 
 .phone-playlist-info {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.15rem;
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -170,48 +345,11 @@
 
 .phone-playlist-description {
     font-size: 0.65rem;
+    color: #101010;
     font-weight: normal;
-    line-height: 1.4;
-    opacity: 0.7;
-}
-
-.phone-playlist:hover img {
-    transform: scale(1.08);
+    line-height: 1.3;
 }
 
 .phone-playlist:hover .phone-playlist-name {
     text-decoration: underline;
-}
-
-
-/* mobile */
-
-@media (max-width: 700px) {
-
-    #phone-container {
-        width: min(23rem, 100%, calc(max(0px, 100dvh - 6rem) * 713 / 1021));
-    }
-
-    #phone-close {
-        min-width: 44px;
-        min-height: 44px;
-    }
-
-    #phone-content {
-        gap: 1rem;
-        padding: 0.5rem;
-        font-size: 1rem;
-    }
-
-    .phone-playlist img {
-        width: 3.5rem;
-    }
-
-    .phone-playlist-name {
-        font-size: 1rem;
-    }
-
-    .phone-playlist-description {
-        font-size: 0.85rem;
-    }
 }

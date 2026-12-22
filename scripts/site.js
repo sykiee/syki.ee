@@ -2,18 +2,205 @@
 // original sources and related references are credited throughout.
 
 
-// custom tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
+// shared website helpers
 
-if (typeof jQuery !== "undefined" && jQuery.fn.style_my_tooltips) {
-    jQuery(document).ready(function () {
-        jQuery("[title]").style_my_tooltips({
-            tip_follows_cursor: true,
-            tip_delay_time: 100,
-            tip_fade_speed: 200,
-            attribute: "title"
-        });
-    });
+export const CHICAGO_TZ = "America/Chicago";
+export const siteRoot = new URL("../", import.meta.url);
+
+export function siteURL(path) {
+    return new URL(path.replace(/^\/(?!\/)/, ""), siteRoot);
 }
+
+export async function fetchJSON(url, options = {}) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${url}`);
+    }
+
+    return response.json();
+}
+
+export function formatShortDate(date, { timeZone = CHICAGO_TZ, includeYear = true } = {}) {
+    const parsed = new Date(date);
+
+    if (date == null || !Number.isFinite(parsed.getTime())) return "";
+
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            month: "short",
+            day: "2-digit",
+            year: "2-digit"
+        }).formatToParts(parsed).map(({ type, value }) => [type, value])
+    );
+
+    return includeYear
+        ? `${parts.month.toLowerCase()}. ${parts.day}. ${parts.year}`
+        : `${parts.month.toLowerCase()}. ${parts.day}`;
+}
+
+const chicagoDayFormatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: CHICAGO_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+});
+
+export function getChicagoDay(date) {
+    const parts = Object.fromEntries(
+        chicagoDayFormatter.formatToParts(date).map(({ type, value }) => [type, value])
+    );
+
+    return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+let metadataRequest;
+
+export function loadMetadata() {
+    return metadataRequest ||= fetchJSON(siteURL("json/meta.json"), { cache: "no-cache" })
+        .catch(error => {
+            console.warn("site metadata unavailable:", error);
+            return {};
+        });
+}
+
+
+// shared popup focus, scroll lock and escape handling
+
+const modalStack = [];
+const inertStates = new Map();
+const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function topModal() {
+    return modalStack.at(-1);
+}
+
+function restoreInert() {
+    for (const [element, previous] of inertStates) {
+        element.inert = previous;
+    }
+
+    inertStates.clear();
+}
+
+function syncModalState() {
+    const active = topModal();
+
+    document.body.classList.toggle("modal-open", Boolean(active));
+
+    if (!active) return;
+
+    for (let element = active.element; element && element !== document.body; element = element.parentElement) {
+        for (const sibling of element.parentElement.children) {
+            if (sibling === element) continue;
+
+            inertStates.set(sibling, sibling.inert);
+            sibling.inert = true;
+        }
+    }
+}
+
+function focusableElements(element) {
+    return [...element.querySelectorAll(selector)].filter(node =>
+        !node.closest("[inert], [hidden]") &&
+        node.getClientRects().length &&
+        getComputedStyle(node).visibility === "visible"
+    );
+}
+
+function focusModal(modal) {
+    if (!modal) return;
+
+    const target = modal.focusTarget || focusableElements(modal.element)[0] || modal.element;
+
+    target.focus({ preventScroll: true });
+
+    if (!modal.element.contains(document.activeElement)) {
+        requestAnimationFrame(() => {
+            if (topModal() === modal && !modal.element.contains(document.activeElement)) {
+                target.focus({ preventScroll: true });
+            }
+        });
+    }
+}
+
+export function openModal(element, close, focusTarget, opener = document.activeElement) {
+    if (!element || modalStack.some(modal => modal.element === element)) return;
+
+    const active = topModal();
+
+    if (active && !active.element.contains(element)) return;
+
+    restoreInert();
+
+    const modal = { element, close, focusTarget, previousFocus: opener };
+
+    if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
+
+    element.inert = false;
+    element.classList.add("open");
+
+    modalStack.push(modal);
+
+    syncModalState();
+    focusModal(modal);
+}
+
+export function closeModal(element) {
+    const modal = topModal();
+
+    if (!modal || modal.element !== element) return;
+
+    restoreInert();
+    modalStack.pop();
+
+    element.classList.remove("open");
+    element.inert = true;
+
+    syncModalState();
+
+    if (modal.previousFocus?.isConnected && !modal.previousFocus.closest("[inert]")) {
+        modal.previousFocus.focus({ preventScroll: true });
+    } else if (topModal()) {
+        focusModal(topModal());
+    }
+}
+
+document.addEventListener("keydown", event => {
+    const modal = topModal();
+
+    if (!modal) return;
+
+    if (event.key === "Escape") {
+        event.preventDefault();
+        modal.close();
+        return;
+    }
+
+    if (event.key !== "Tab") return;
+
+    const items = focusableElements(modal.element);
+    const first = items[0];
+    const last = items.at(-1);
+
+    if (!first) {
+        event.preventDefault();
+        focusModal(modal);
+    } else if (event.shiftKey && (document.activeElement === first || !items.includes(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !items.includes(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+    }
+});
+
+document.addEventListener("focusin", event => {
+    const modal = topModal();
+
+    if (modal && !modal.element.contains(event.target)) focusModal(modal);
+});
 
 
 // loading screen
@@ -31,17 +218,37 @@ function hideLoader() {
         return;
     }
 
-    setTimeout(() => {
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let revealed = false;
+
+    function reveal() {
+        if (revealed) return;
+
+        revealed = true;
+
         loader.classList.add("hidden");
+        document.body.classList.add("loaded");
 
-        setTimeout(() => {
-            document.body.classList.add("loaded");
+        const finish = () => document.body.classList.add("animations-finished");
+        const footer = document.getElementById("footer");
 
-            setTimeout(() => {
-                document.body.classList.add("animations-finished");
-            }, 1800);
+        if (reduceMotion || !footer) {
+            finish();
+        } else {
+            footer.addEventListener("transitionend", finish, { once: true });
+            setTimeout(finish, 1800);
+        }
+    }
 
-        }, 800);
+    if (reduceMotion) {
+        reveal();
+        return;
+    }
+
+    setTimeout(() => {
+        loader.addEventListener("animationend", reveal, { once: true });
+        loader.classList.add("hidden");
+        setTimeout(reveal, 1300);
     }, 900);
 }
 
@@ -62,13 +269,17 @@ const backgrounds = Array.from({ length: 5 }, (_, index) =>
 let backgroundIndex = 0;
 
 try {
-    const lastIndex = Number.parseInt(localStorage.getItem("last_index"), 10);
+    const lastIndex = Number.parseInt(
+        localStorage.getItem("syki.background-index") ??
+        localStorage.getItem("last_index"),
+        10
+    );
 
     if (Number.isFinite(lastIndex)) {
         backgroundIndex = ((lastIndex + 1) % backgrounds.length + backgrounds.length) % backgrounds.length;
     }
 
-    localStorage.setItem("last_index", String(backgroundIndex));
+    localStorage.setItem("syki.background-index", String(backgroundIndex));
 
 } catch {
     backgroundIndex = Math.floor(Math.random() * backgrounds.length);
@@ -129,16 +340,7 @@ function updateStatusMarquee() {
 
 async function loadStatus() {
     try {
-        const response = await fetch(
-            new URL("../json/status.json", import.meta.url),
-            { cache: "no-cache" }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
+        const data = await fetchJSON(siteURL("json/status.json"), { cache: "no-cache" });
         const text = document.createElement("span");
 
         text.className = "status-marquee-text";
@@ -166,28 +368,13 @@ async function loadStatus() {
 // status date update | {https://stackoverflow.com/questions/67745637/}
 
 async function loadStatusDate() {
-    try {
-        const response = await fetch(
-            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/status.json&per_page=1"
-        );
+    const metadata = await loadMetadata();
+    const date = metadata.status ? new Date(metadata.status) : null;
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        const date = new Date(data[0]?.commit.committer.date);
-
-        if (!Number.isFinite(date.getTime())) {
-            throw new Error("invalid status date");
-        }
-
+    if (date && Number.isFinite(date.getTime())) {
         statusDate = date;
-
         updateStatusTime();
-
-    } catch (error) {
-        console.error("status date error:", error);
+    } else {
         statusTime.textContent = "unknown";
     }
 }
@@ -214,178 +401,6 @@ if (statusCloud && statusTime) {
 
     setInterval(updateStatusTime, 60000);
 }
-
-
-// phone
-
-const phonePopup = document.getElementById("phone-popup");
-const phoneButton = document.getElementById("phone-button");
-const phoneClose = document.getElementById("phone-close");
-const phoneContent = document.getElementById("phone-content");
-
-let playlistsLoaded = false;
-let playlistsLoading = false;
-
-
-// phone controls
-
-function openPhone() {
-    if (!phonePopup || phonePopup.classList.contains("open")) return;
-
-    phonePopup.classList.add("open");
-    document.body.classList.add("phone-open");
-
-    loadPlaylists();
-}
-
-function closePhone() {
-    if (!phonePopup?.classList.contains("open")) return;
-
-    phonePopup.classList.remove("open");
-    document.body.classList.remove("phone-open");
-}
-
-
-// spotify playlists | {https://developer.spotify.com/documentation/embeds/reference/oembed}
-
-async function createPlaylist(playlist) {
-    const link = document.createElement("a");
-
-    link.className = "phone-playlist";
-    link.href = playlist.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    const info = document.createElement("div");
-    info.className = "phone-playlist-info";
-
-    const name = document.createElement("span");
-    name.className = "phone-playlist-name";
-
-    try {
-        const response = await fetch(
-            `https://open.spotify.com/oembed?url=${encodeURIComponent(playlist.url)}`,
-            {
-                signal: AbortSignal.timeout(10000)
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (data.thumbnail_url) {
-            const image = document.createElement("img");
-
-            image.src = data.thumbnail_url;
-            image.loading = "lazy";
-            image.decoding = "async";
-
-            link.appendChild(image);
-        }
-
-        name.textContent = data.title || "spotify playlist";
-
-    } catch (error) {
-        console.error("playlist error:", error);
-
-        name.textContent = "open playlist ↗";
-    }
-
-    info.appendChild(name);
-
-    if (playlist.description) {
-        const description = document.createElement("span");
-
-        description.className = "phone-playlist-description";
-        description.textContent = playlist.description;
-
-        info.appendChild(description);
-    }
-
-    link.appendChild(info);
-
-    return link;
-}
-
-
-// load playlists | {https://stackoverflow.com/questions/31710768/}
-
-async function loadPlaylists() {
-    if (!phoneContent || playlistsLoaded || playlistsLoading) return;
-
-    playlistsLoading = true;
-    phoneContent.textContent = "loading playlists...";
-
-    try {
-        const response = await fetch(
-            new URL("../json/playlists.json", import.meta.url),
-            {
-                cache: "no-cache",
-                signal: AbortSignal.timeout(10000)
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const playlists = await response.json();
-
-        if (!Array.isArray(playlists)) {
-            throw new Error("invalid playlist data");
-        }
-
-        const validPlaylists = playlists.filter(
-            playlist => typeof playlist?.url === "string"
-                && playlist.url.trim()
-        );
-
-        const items = await Promise.all(
-            validPlaylists.map(createPlaylist)
-        );
-
-        phoneContent.replaceChildren(...items);
-
-        if (!items.length) {
-            phoneContent.textContent = "no playlists yet.";
-        }
-
-        playlistsLoaded = true;
-
-    } catch (error) {
-        console.error("playlists error:", error);
-
-        phoneContent.textContent =
-            "couldn't load playlists. reopen to try again.";
-
-    } finally {
-        playlistsLoading = false;
-    }
-}
-
-
-// initialize phone
-
-phoneButton?.addEventListener("click", openPhone);
-phoneClose?.addEventListener("click", closePhone);
-
-phonePopup?.addEventListener("click", event => {
-    if (
-        event.target === phonePopup ||
-        event.target.id === "phone-layout"
-    ) {
-        closePhone();
-    }
-});
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closePhone();
-    }
-});
 
 
 // notepad tabs
@@ -417,16 +432,7 @@ async function loadCurrently() {
     if (!notepadCurrently) return;
 
     try {
-        const response = await fetch(
-            new URL("../json/currently.json", import.meta.url),
-            { cache: "no-cache" }
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
+        const data = await fetchJSON(siteURL("json/currently.json"), { cache: "no-cache" });
 
         const fields = [
             ["playing", "playing"],
@@ -466,69 +472,46 @@ async function loadCurrently() {
 loadCurrently();
 
 
-// currently last updated
+// load polaroid
 
-const currentlyDate = document.getElementById("notepad-currently-date");
+async function loadPolaroid() {
+    const photo = document.getElementById("polaroid-photo");
 
-async function updateCurrentlyDate() {
-    if (!currentlyDate) return;
+    if (!photo) return;
 
     try {
-        const response = await fetch(
-            "https://api.github.com/repos/sykiee/sykiee.github.io/commits?path=json/currently.json&per_page=1"
+        const data = await fetchJSON(
+            siteURL("json/polaroid.json"),
+            { cache: "no-cache" }
         );
 
-        if (!response.ok) throw new Error("couldn't fetch date");
+        if (typeof data.image === "string" && data.image.trim()) {
+            photo.src = siteURL(data.image).href;
+        }
 
-        const commits = await response.json();
-        const date = new Date(commits[0].commit.committer.date);
-
-        const formatted = date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "2-digit",
-            year: "2-digit",
-            timeZone: "America/Chicago"
-        }).replace(/,?\s+/g, ". ").toLowerCase();
-
-        currentlyDate.textContent = `last updated: ${formatted}`;
-
-    } catch {
-        currentlyDate.textContent = "last updated: unknown";
+    } catch (error) {
+        console.error("polaroid error:", error);
     }
 }
 
-updateCurrentlyDate();
+loadPolaroid();
 
 
-// footer date update | {https://stackoverflow.com/questions/67745637/}
+// currently and footer dates
 
+const currentlyDate = document.getElementById("notepad-currently-date");
 const lastUpdated = document.getElementById("last-updated");
 
-if (lastUpdated) {
-    fetch("https://api.github.com/repos/sykiee/sykiee.github.io/commits?per_page=1")
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+if (currentlyDate || lastUpdated) {
+    loadMetadata().then(metadata => {
+        if (currentlyDate) {
+            currentlyDate.textContent = `last updated: ${formatShortDate(metadata.currently) || "unknown"}`;
+        }
 
-            return response.json();
-        })
-        .then(data => {
-            const date = new Date(data[0].commit.committer.date)
-                .toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    year: "2-digit",
-                    timeZone: "America/Chicago"
-                })
-                .replace(/,?\s+/g, ". ")
-                .toLowerCase();
-
-            lastUpdated.textContent = date;
-        })
-        .catch(() => {
-            lastUpdated.textContent = "unknown";
-        });
+        if (lastUpdated) {
+            lastUpdated.textContent = formatShortDate(metadata.site) || "unknown";
+        }
+    });
 }
 
 
@@ -560,9 +543,17 @@ function playSound(sound) {
 }
 
 document.addEventListener("click", event => {
+    const control = event.target.closest?.(
+        "button:not(:disabled), a[href]"
+    );
+
+    if (!control) return;
+
     if (event.target.closest("#aquarium-button")) {
         playSound(aquariumSound);
-    } else if (event.target.closest("#journal-icon, .journal-entry, #journal-archive-tab, #journal-entry-tab")) {
+    } else if (event.target.closest(
+        "#journal-icon, .journal-entry, #journal-archive-tab, #journal-entry-tab"
+    )) {
         playSound(journalSound);
     } else {
         playSound(tapSound);
@@ -570,37 +561,203 @@ document.addEventListener("click", event => {
 });
 
 
-// clipboard popup
+// tooltips | {https://manos.malihu.gr/style-my-tooltips-jquery-plugin/}
+
+const tooltip = document.createElement("div");
+
+tooltip.id = "site-tooltip";
+tooltip.hidden = true;
+
+document.body.appendChild(tooltip);
+
+let target;
+let timer;
+let mode;
+
+function hideTooltip() {
+    clearTimeout(timer);
+
+    tooltip.hidden = true;
+    target = null;
+    mode = null;
+}
+
+function positionTooltip(x, y) {
+    const margin = 8;
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+
+    tooltip.style.left = `${Math.max(margin, Math.min(x + 10, innerWidth - width - margin))}px`;
+    tooltip.style.top = `${Math.max(margin, y + 12 + height > innerHeight ? y - height - 12 : y + 12)}px`;
+}
+
+function showTooltip(element, x, y, inputMode) {
+    if (target === element && mode === inputMode) return;
+
+    hideTooltip();
+
+    if (!element.dataset.tooltip && element.title) {
+        element.dataset.tooltip = element.title;
+        element.removeAttribute("title");
+    }
+
+    const message = element.dataset.tooltip;
+
+    if (!message) return;
+
+    target = element;
+    mode = inputMode;
+
+    timer = setTimeout(() => {
+        if (!element.isConnected || target !== element) return;
+
+        tooltip.textContent = message;
+        tooltip.hidden = false;
+
+        positionTooltip(x, y);
+    }, 100);
+}
+
+document.addEventListener("pointerover", event => {
+    if (event.pointerType === "touch") return;
+
+    const element = event.target.closest?.("[data-tooltip], [title]");
+
+    if (element) showTooltip(element, event.clientX, event.clientY, "pointer");
+});
+
+document.addEventListener("pointermove", event => {
+    if (mode === "pointer" && !tooltip.hidden) positionTooltip(event.clientX, event.clientY);
+});
+
+document.addEventListener("pointerout", event => {
+    if (
+        mode === "pointer" &&
+        target &&
+        !(event.relatedTarget instanceof Node && target.contains(event.relatedTarget))
+    ) hideTooltip();
+});
+
+document.addEventListener("focusin", event => {
+    const element = event.target.closest?.("[data-tooltip], [title]");
+
+    if (!element || !element.matches(":focus-visible")) return;
+
+    const rect = element.getBoundingClientRect();
+
+    showTooltip(element, rect.left, rect.bottom, "focus");
+});
+
+document.addEventListener("focusout", event => {
+    if (
+        mode === "focus" &&
+        target &&
+        !(event.relatedTarget instanceof Node && target.contains(event.relatedTarget))
+    ) hideTooltip();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") hideTooltip();
+});
+
+document.addEventListener("pointerdown", hideTooltip);
+window.addEventListener("scroll", hideTooltip, true);
+window.addEventListener("resize", hideTooltip);
+
+
+// clipboard popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
 
 const clipboardPopup = document.getElementById("clipboard-popup");
 const clipboardClose = document.getElementById("clipboard-close");
 const clipboardButton = document.getElementById("clipboard-button");
 
 function openClipboard() {
-    if (!clipboardPopup || clipboardPopup.classList.contains("open")) return;
-
-    clipboardPopup.classList.add("open");
-    document.body.classList.add("clipboard-open");
+    openModal(clipboardPopup, closeClipboard, clipboardClose, clipboardButton);
 }
 
 function closeClipboard() {
-    if (!clipboardPopup?.classList.contains("open")) return;
-
-    clipboardPopup.classList.remove("open");
-    document.body.classList.remove("clipboard-open");
+    closeModal(clipboardPopup);
 }
 
 clipboardButton?.addEventListener("click", openClipboard);
 clipboardClose?.addEventListener("click", closeClipboard);
 
 clipboardPopup?.addEventListener("click", event => {
-    if (event.target === clipboardPopup) {
-        closeClipboard();
-    }
+    if (event.target === clipboardPopup) closeClipboard();
 });
 
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closeClipboard();
+
+// mobile widget popup
+
+const mobileLayout = matchMedia("(max-width: 700px)");
+const mobileWidgetPopup = document.getElementById("mobile-widget-popup");
+const mobileWidgetPanel = document.getElementById("mobile-widget-panel");
+const mobileWidgetClose = document.getElementById("mobile-widget-close");
+
+const mobileWidgets = [
+    {
+        widget: document.getElementById("phone"),
+        button: document.getElementById("mobile-phone-button")
+    },
+    {
+        widget: document.getElementById("polaroid"),
+        button: document.getElementById("mobile-polaroid-button")
     }
-});
+];
+
+function closeMobileWidget() {
+    closeModal(mobileWidgetPopup);
+}
+
+if (
+    mobileWidgetPopup &&
+    mobileWidgetPanel &&
+    mobileWidgetClose &&
+    mobileWidgets.every(item => item.widget && item.button)
+) {
+    mobileWidgets.forEach(item => {
+        item.home = document.createComment(`${item.widget.id} home`);
+        item.widget.before(item.home);
+
+        item.button.addEventListener("click", () => {
+            if (!mobileLayout.matches) return;
+
+            mobileWidgetPopup.dataset.widget = item.widget.id;
+
+            openModal(
+                mobileWidgetPopup,
+                closeMobileWidget,
+                mobileWidgetClose,
+                item.button
+            );
+        });
+    });
+
+    function updateMobileWidgets() {
+        if (!mobileLayout.matches) {
+            closeMobileWidget();
+        }
+
+        mobileWidgets.forEach(item => {
+            item.button.hidden = !mobileLayout.matches;
+
+            if (mobileLayout.matches) {
+                mobileWidgetPanel.append(item.widget);
+            } else {
+                item.home.after(item.widget);
+            }
+        });
+    }
+
+    mobileWidgetClose.addEventListener("click", closeMobileWidget);
+
+    mobileWidgetPopup.addEventListener("click", event => {
+        if (event.target === mobileWidgetPopup) {
+            closeMobileWidget();
+        }
+    });
+
+    mobileLayout.addEventListener("change", updateMobileWidgets);
+
+    updateMobileWidgets();
+}

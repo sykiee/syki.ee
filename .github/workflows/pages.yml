@@ -1,0 +1,154 @@
+name: build and deploy website
+
+on:
+    push:
+        branches:
+            - main
+        paths-ignore:
+            - "README.md"
+            - "LICENSE"
+            - ".pages.yml"
+            - ".github/workflows/nekoweb.yml"
+
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    pages: write
+    id-token: write
+
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
+jobs:
+    build:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+
+        defaults:
+            run:
+                shell: bash
+
+        steps:
+            - name: checkout repository
+              uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+
+            - name: setup python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+
+            - name: check image version
+              id: images
+              run: |
+                  version=$(git rev-parse HEAD:images)
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+            - name: check image cleaning cache
+              id: image-cache
+              uses: actions/cache/restore@v4
+              with:
+                  path: ${{ runner.temp }}/clean-images
+                  key: clean-images-v1-${{ steps.images.outputs.version }}
+
+            - name: install exiftool
+              if: steps.image-cache.outputs.cache-hit != 'true'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y libimage-exiftool-perl
+
+            - name: remove image metadata
+              if: steps.image-cache.outputs.cache-hit != 'true'
+              run: |
+                  exiftool -r \
+                      -ext jpg \
+                      -ext jpeg \
+                      -ext png \
+                      -ext webp \
+                      -all= \
+                      -tagsfromfile @ \
+                      -icc_profile \
+                      -orientation \
+                      -overwrite_original \
+                      images/
+
+            - name: commit cleaned images
+              id: cleaned
+              if: steps.image-cache.outputs.cache-hit != 'true'
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                  git add -u -- images/
+
+                  if ! git diff --cached --quiet; then
+                      git commit -m "remove image metadata"
+                      git push origin HEAD:main
+                  fi
+
+                  version=$(git rev-parse HEAD:images)
+
+                  mkdir -p "$RUNNER_TEMP/clean-images"
+                  printf '%s\n' "$version" > "$RUNNER_TEMP/clean-images/version"
+
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+            - name: save image cleaning cache
+              if: steps.image-cache.outputs.cache-hit != 'true'
+              uses: actions/cache/save@v4
+              with:
+                  path: ${{ runner.temp }}/clean-images
+                  key: clean-images-v1-${{ steps.cleaned.outputs.version }}
+
+            - name: check journal image version
+              id: journal
+              run: |
+                  version=$(git ls-files --stage -- images/journal ':(exclude)images/journal/thumbnails' | sha256sum | cut -d ' ' -f 1)
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+            - name: restore journal thumbnail cache
+              id: thumbnails
+              uses: actions/cache@v4
+              with:
+                  path: images/journal/thumbnails
+                  key: journal-thumbnails-v3-${{ hashFiles('scripts/generate-thumbnails.py') }}-${{ steps.journal.outputs.version }}
+                  restore-keys: |
+                      journal-thumbnails-v3-${{ hashFiles('scripts/generate-thumbnails.py') }}-
+
+            - name: install pillow
+              if: steps.thumbnails.outputs.cache-hit != 'true'
+              run: python -m pip install Pillow
+
+            - name: generate journal thumbnails
+              if: steps.thumbnails.outputs.cache-hit != 'true'
+              run: python scripts/generate-thumbnails.py
+
+            - name: generate website metadata
+              run: python scripts/generate-meta.py
+
+            - name: configure github pages
+              uses: actions/configure-pages@v5
+
+            - name: upload website
+              uses: actions/upload-pages-artifact@v4
+              with:
+                  name: github-pages
+                  path: "."
+
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: deploy website
+              id: deployment
+              uses: actions/deploy-pages@v4
+              with:
+                  artifact_name: github-pages

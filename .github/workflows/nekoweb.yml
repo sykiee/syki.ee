@@ -2,10 +2,7 @@
 name: Update Nekoweb
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+    workflow_dispatch:
 
 jobs:
   update:
