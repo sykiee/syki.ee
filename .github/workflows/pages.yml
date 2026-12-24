@@ -34,6 +34,7 @@ jobs:
             - name: checkout repository
               uses: actions/checkout@v6
               with:
+                  ref: main
                   fetch-depth: 0
 
             - name: setup python
@@ -60,34 +61,52 @@ jobs:
                   sudo apt-get update
                   sudo apt-get install -y libimage-exiftool-perl
 
-            - name: remove image metadata
-              if: steps.image-cache.outputs.cache-hit != 'true'
-              run: |
-                  exiftool -r \
-                      -ext jpg \
-                      -ext jpeg \
-                      -ext png \
-                      -ext webp \
-                      -all= \
-                      -tagsfromfile @ \
-                      -icc_profile \
-                      -orientation \
-                      -overwrite_original \
-                      images/
-
-            - name: commit cleaned images
+            - name: clean and commit image metadata
               id: cleaned
               if: steps.image-cache.outputs.cache-hit != 'true'
               run: |
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-                  git add -u -- images/
+                  for attempt in 1 2 3; do
+                      echo "Image cleaning attempt $attempt"
 
-                  if ! git diff --cached --quiet; then
+                      git fetch origin main
+                      git reset --hard FETCH_HEAD
+
+                      exiftool -r \
+                          -ext jpg \
+                          -ext jpeg \
+                          -ext png \
+                          -ext webp \
+                          -all= \
+                          -tagsfromfile @ \
+                          -icc_profile \
+                          -orientation \
+                          -overwrite_original \
+                          images/
+
+                      git add -u -- images/
+
+                      if git diff --cached --quiet; then
+                          echo "No image metadata changes needed."
+                          break
+                      fi
+
                       git commit -m "remove image metadata"
-                      git push origin HEAD:main
-                  fi
+
+                      if git push origin HEAD:main; then
+                          break
+                      fi
+
+                      if [ "$attempt" -eq 3 ]; then
+                          echo "Unable to push cleaned images after three attempts."
+                          exit 1
+                      fi
+
+                      echo "Repository changed during cleaning. Retrying..."
+                      sleep 2
+                  done
 
                   version=$(git rev-parse HEAD:images)
 
