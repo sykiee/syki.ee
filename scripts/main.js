@@ -1,5 +1,3 @@
-// load website features independently
-
 const modules = [
     "./site.js",
     "./journal.js",

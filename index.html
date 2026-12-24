@@ -77,9 +77,9 @@
             <div id="phone-status">checking music...</div>
             <div id="phone-player">
               <div id="phone-track" hidden>
-                <a id="phone-album-link" target="_blank" data-tooltip="open in spotify">
+                <button type="button" id="phone-album-link" data-tooltip="show album">
                   <img id="phone-album-art" hidden>
-                </a>
+                </button>
                 <span id="phone-song"></span>
                 <span id="phone-artist"></span>
               </div>
@@ -95,9 +95,9 @@
                 <p>waiting for a song...</p>
               </div>
               <div id="phone-controls">
-                <span>◀◀</span>
+                <a id="phone-prev-symbol" target="_blank" data-tooltip="open in spotify">◀◀</a>
                 <a id="phone-play-symbol" class="phone-play" target="_blank" data-tooltip="open in spotify">▶</a>
-                <span>▶▶</span>
+                <a id="phone-next-symbol" target="_blank" data-tooltip="open in spotify">▶▶</a>
               </div>
             </div>
             <button type="button" id="phone-show-playlists">playlists ↓</button>
@@ -255,6 +255,10 @@
       <div id="polaroid">
         <img id="polaroid-photo" src="images/polaroid/20251103_041548.jpg">
       </div>
+
+      <!-- === userbox === -->
+
+      <img id="userbox" src="images/borntodieeva.png">
     </div>
 
     <!-- === journal / miniblog widget === -->
@@ -421,10 +425,6 @@
         </div>
       </div>
     </div>
-
-    <!-- === userbox === -->
-
-    <img id="userbox" src="images/borntodieeva.png">
 
     <!-- === site footer === -->
 

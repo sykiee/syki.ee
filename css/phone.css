@@ -1,25 +1,3 @@
-/* phone */
-
-#phone {
-    position: absolute;
-    left: calc(100% - 9rem);
-    top: calc(var(--layout-top) + 15.63rem);
-    translate: 0 -50%;
-    z-index: 3;
-    flex-shrink: 0;
-    width: 14rem;
-    aspect-ratio: 713 / 1021;
-    color: var(--text);
-    background: url("../images/phone.png") center / 100% 100% no-repeat;
-    transform: rotate(-6deg);
-    transition: transform var(--transition-fast);
-}
-
-#phone:hover {
-    transform: rotate(-3deg) scale(1.04);
-}
-
-
 /* phone screen */
 
 #phone-content {
@@ -126,6 +104,10 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
 }
 
 #phone-album-link:hover {
@@ -387,11 +369,13 @@
     transform: none;
 }
 
+
 /* compact desktop player */
 
 @media (min-width: 701px) {
+
     #phone {
-        width: 7rem;
+        width: 6.5rem;
         cursor: pointer;
         transform-origin: left center;
         transition:
@@ -411,10 +395,27 @@
         cursor: default;
     }
 
+    #phone.expanded #phone-source {
+        margin-top: 0.6rem;
+    }
+
+
+    /* compact screen */
+
     #phone:not(.expanded) #phone-content {
         overflow: hidden;
         scroll-snap-type: none;
         pointer-events: none;
+    }
+
+    #phone:not(.expanded) #phone-now-playing {
+        padding: 0.15rem;
+        gap: 0;
+    }
+
+    #phone:not(.expanded) #phone-player {
+        justify-content: safe center;
+        gap: 0.25rem;
     }
 
     #phone:not(.expanded) :is(#phone-status,
@@ -427,16 +428,36 @@
         display: none;
     }
 
-    #phone:not(.expanded) #phone-album-art {
-        width: min(100%, 4rem, 60cqh);
+
+    /* compact album artwork */
+
+    #phone:not(.expanded) #phone-track {
+        gap: 0;
     }
+
+    #phone:not(.expanded) #phone-album-art {
+        width: min(100%, 2.8rem, 42cqh);
+        margin: 0 auto;
+    }
+
+    #phone:not(.expanded) #phone-empty span {
+        font-size: 1.4rem;
+    }
+
+
+    /* compact playback controls */
 
     #phone:not(.expanded) #phone-controls {
         gap: 0.3rem;
+        margin: 0;
         font-size: 0.55rem;
     }
 
     #phone:not(.expanded) #phone-controls .phone-play {
         font-size: 0.85rem;
+    }
+
+    #phone:not(.expanded) #phone-source {
+        transform: translateY(0.2rem);
     }
 }

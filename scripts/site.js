@@ -552,14 +552,10 @@ async function loadPolaroid() {
 
         if (!images.length) return;
 
-        // single photograph
-
         if (images.length === 1) {
             photo.src = siteURL(images[0]).href;
             return;
         }
-
-        // multiple photographs
 
         let current = 0;
 

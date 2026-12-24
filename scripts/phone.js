@@ -25,6 +25,8 @@ const spotifyWorkerURL = "https://syki-spotify.majorly08.workers.dev";
 
 let currentPhoneSong = null;
 let phoneRequestPending = false;
+let showPhoneAlbum = false;
+let displayedPhoneTrack = null;
 
 
 // phone time formatting
@@ -79,6 +81,57 @@ function setPhoneMarquee(element, value) {
 }
 
 
+// phone album display
+
+function getPhoneAlbumName(song) {
+    const candidates = [
+        song.album_name,
+        typeof song.album === "string" ? song.album : song.album?.name
+    ];
+
+    return candidates.find(value =>
+        typeof value === "string" && value.trim()
+    ) || "album unavailable";
+}
+
+function updatePhoneTrackText(song) {
+    setPhoneMarquee(
+        phoneSong,
+        showPhoneAlbum ? getPhoneAlbumName(song) : song.song
+    );
+
+    setPhoneMarquee(phoneArtist, song.artist);
+
+    if (phoneAlbumLink) {
+        phoneAlbumLink.dataset.tooltip = showPhoneAlbum
+            ? "show song"
+            : "show album";
+
+        phoneAlbumLink.setAttribute(
+            "aria-pressed",
+            String(showPhoneAlbum)
+        );
+    }
+
+    requestAnimationFrame(updatePhoneMarquee);
+}
+
+phoneAlbumLink?.addEventListener("click", event => {
+    event.preventDefault();
+
+    if (!currentPhoneSong?.track) return;
+
+    if (
+        matchMedia("(min-width: 701px)").matches &&
+        !phone.classList.contains("expanded")
+    ) return;
+
+    showPhoneAlbum = !showPhoneAlbum;
+
+    updatePhoneTrackText(currentPhoneSong.track);
+});
+
+
 // phone song display
 
 function displayPhoneSong(song, playing = false, message = "") {
@@ -92,24 +145,21 @@ function displayPhoneSong(song, playing = false, message = "") {
         phonePlaySymbol.textContent = playing ? "❚❚" : "▶";
     }
 
-    const url = typeof song?.track_id === "string" && /^[a-zA-Z0-9]+$/.test(song.track_id)
+    const url = typeof song?.track_id === "string" &&
+        /^[a-zA-Z0-9]+$/.test(song.track_id)
         ? `https://open.spotify.com/track/${song.track_id}`
         : null;
 
-    [phoneAlbumLink, phonePlaySymbol].forEach(link => {
-        if (!link) return;
-
-        if (url) {
-            link.href = url;
-            link.removeAttribute("aria-disabled");
-        } else {
-            link.removeAttribute("href");
-            link.setAttribute("aria-disabled", "true");
-        }
+    document.querySelectorAll("#phone-controls a").forEach(link => {
+        link.href = url || "https://open.spotify.com/";
+        link.removeAttribute("aria-disabled");
     });
 
     const source = document.getElementById("phone-source");
-    if (source) source.href = url || "https://open.spotify.com/";
+
+    if (source) {
+        source.href = url || "https://open.spotify.com/";
+    }
 
     phoneTrack.hidden = !song;
     phonePlayback.hidden = true;
@@ -119,8 +169,17 @@ function displayPhoneSong(song, playing = false, message = "") {
     }
 
     if (!song) {
+        displayedPhoneTrack = null;
+        showPhoneAlbum = false;
+
+        if (phoneAlbumLink) {
+            phoneAlbumLink.dataset.tooltip = "show album";
+            phoneAlbumLink.setAttribute("aria-pressed", "false");
+        }
+
         if (phoneEmpty) {
-            phoneEmpty.querySelector("p").textContent = "waiting for a song...";
+            phoneEmpty.querySelector("p").textContent =
+                "waiting for a song...";
         }
 
         phoneAlbumArt.removeAttribute("src");
@@ -129,12 +188,20 @@ function displayPhoneSong(song, playing = false, message = "") {
         return;
     }
 
-    setPhoneMarquee(phoneSong, song.song);
-    setPhoneMarquee(phoneArtist, song.artist);
+    const trackKey = song.track_id ||
+        JSON.stringify([song.song, song.artist]);
 
-    requestAnimationFrame(updatePhoneMarquee);
+    if (trackKey !== displayedPhoneTrack) {
+        displayedPhoneTrack = trackKey;
+        showPhoneAlbum = false;
+    }
 
-    if (typeof song.album_art_url === "string" && song.album_art_url.startsWith("https://")) {
+    updatePhoneTrackText(song);
+
+    if (
+        typeof song.album_art_url === "string" &&
+        song.album_art_url.startsWith("https://")
+    ) {
         if (phoneAlbumArt.getAttribute("src") !== song.album_art_url) {
             phoneAlbumArt.hidden = false;
             phoneAlbumArt.src = song.album_art_url;
@@ -154,7 +221,11 @@ function updatePhoneProgress() {
     const { track, state, progress_ms, sampled_at } = currentPhoneSong;
     const duration = track.duration_ms;
 
-    if (!["playing", "paused"].includes(state) || !Number.isFinite(duration) || duration <= 0) {
+    if (
+        !["playing", "paused"].includes(state) ||
+        !Number.isFinite(duration) ||
+        duration <= 0
+    ) {
         phonePlayback.hidden = true;
         return;
     }
@@ -162,7 +233,11 @@ function updatePhoneProgress() {
     const extra = state === "playing" && Number.isFinite(sampled_at)
         ? Math.max(0, Date.now() - sampled_at)
         : 0;
-    const elapsed = Math.max(0, Math.min(duration, (Number(progress_ms) || 0) + extra));
+
+    const elapsed = Math.max(
+        0,
+        Math.min(duration, (Number(progress_ms) || 0) + extra)
+    );
 
     phonePlayback.hidden = false;
     phoneProgress.value = (elapsed / duration) * 100;
@@ -185,19 +260,32 @@ async function loadPhoneSong() {
             return;
         }
 
-        const response = await fetch(spotifyWorkerURL.replace(/\/$/, "") + "/now-playing", {
-            cache: "no-store",
-            signal: AbortSignal.timeout(20000)
-        });
+        const response = await fetch(
+            spotifyWorkerURL.replace(/\/$/, "") + "/now-playing",
+            {
+                cache: "no-store",
+                signal: AbortSignal.timeout(20000)
+            }
+        );
+
         const result = await response.json();
 
         if (!response.ok) {
             currentPhoneSong = null;
+
             displayPhoneSong(
-                null, false,
-                result.state === "disabled" ? "music display is off" : "music unavailable"
+                null,
+                false,
+                result.state === "disabled"
+                    ? "music display is off"
+                    : "music unavailable"
             );
-            if (phoneEmpty) phoneEmpty.querySelector("p").textContent = "spotify is not available right now.";
+
+            if (phoneEmpty) {
+                phoneEmpty.querySelector("p").textContent =
+                    "spotify is not available right now.";
+            }
+
             return;
         }
 
@@ -207,9 +295,14 @@ async function loadPhoneSong() {
             typeof result.track?.artist === "string"
         ) {
             currentPhoneSong = result;
+
             const playing = result.state === "playing";
-            const message = playing ? "♫ now playing"
-                : result.state === "paused" ? "♫ paused" : "♫ last played";
+
+            const message = playing
+                ? "♫ now playing"
+                : result.state === "paused"
+                    ? "♫ paused"
+                    : "♫ last played";
 
             displayPhoneSong(result.track, playing, message);
             updatePhoneProgress();
@@ -222,7 +315,8 @@ async function loadPhoneSong() {
         displayPhoneSong(null, false, "music unavailable");
 
         if (phoneEmpty) {
-            phoneEmpty.querySelector("p").textContent = "couldn't connect to spotify.";
+            phoneEmpty.querySelector("p").textContent =
+                "couldn't connect to spotify.";
         }
     } finally {
         phoneRequestPending = false;
@@ -234,9 +328,11 @@ async function loadPhoneSong() {
 
 function addSpotifyAttribution() {
     const controls = document.getElementById("phone-controls");
+
     if (!controls || document.getElementById("phone-source")) return;
 
     const link = document.createElement("a");
+
     link.id = "phone-source";
     link.className = "phone-spotify-source";
     link.href = "https://open.spotify.com/";
@@ -245,27 +341,45 @@ function addSpotifyAttribution() {
     link.textContent = "Spotify";
 
     const image = document.createElement("img");
+
     image.alt = "Spotify";
-    image.addEventListener("load", () => link.replaceChildren(image), { once: true });
+
+    image.addEventListener("load", () => {
+        link.replaceChildren(image);
+    }, { once: true });
+
     image.src = siteURL("images/spotify-icon2.png");
 
     controls.insertAdjacentElement("afterend", link);
 
     const playlists = document.getElementById("phone-playlists");
+
     if (playlists) {
         const playlistSource = document.createElement("a");
+
         playlistSource.className = "phone-spotify-source";
         playlistSource.href = "https://open.spotify.com/";
         playlistSource.target = "_blank";
         playlistSource.rel = "noopener noreferrer";
         playlistSource.textContent = "Spotify";
+
         const playlistIcon = document.createElement("img");
+
         playlistIcon.alt = "Spotify";
-        playlistIcon.addEventListener("load", () => playlistSource.replaceChildren(playlistIcon), { once: true });
+
+        playlistIcon.addEventListener("load", () => {
+            playlistSource.replaceChildren(playlistIcon);
+        }, { once: true });
+
         playlistIcon.src = siteURL("images/spotify-icon2.png");
-        playlists.insertBefore(playlistSource, playlists.firstChild);
+
+        playlists.insertBefore(
+            playlistSource,
+            playlists.firstChild
+        );
     }
 }
+
 
 // initialize phone music
 
@@ -285,7 +399,9 @@ if (
         phoneAlbumArt.hidden = true;
     });
 
-    try { localStorage.removeItem("last-song-384860738482733057"); } catch { }
+    try {
+        localStorage.removeItem("last-song-384860738482733057");
+    } catch { }
 
     addSpotifyAttribution();
 
@@ -306,7 +422,9 @@ if (
     if (typeof ResizeObserver !== "undefined") {
         const observer = new ResizeObserver(updatePhoneMarquee);
 
-        [phoneTrack, phoneSong, phoneArtist].forEach(element => observer.observe(element));
+        [phoneTrack, phoneSong, phoneArtist].forEach(element => {
+            observer.observe(element);
+        });
     }
 
     document.fonts?.ready.then(updatePhoneMarquee);
@@ -339,6 +457,7 @@ function createPlaylist(playlist) {
     link.rel = "noopener noreferrer";
 
     info.className = "phone-playlist-info";
+
     name.className = "phone-playlist-name";
     name.textContent = playlist.title || "spotify playlist ↗";
 
@@ -397,12 +516,17 @@ async function loadPlaylists() {
     phonePlaylistList.textContent = "loading playlists...";
 
     try {
-        const playlists = await fetchJSON(siteURL("json/playlists.json"), {
-            cache: "no-cache",
-            signal: AbortSignal.timeout(10000)
-        });
+        const playlists = await fetchJSON(
+            siteURL("json/playlists.json"),
+            {
+                cache: "no-cache",
+                signal: AbortSignal.timeout(10000)
+            }
+        );
 
-        if (!Array.isArray(playlists)) throw new Error("invalid playlist data");
+        if (!Array.isArray(playlists)) {
+            throw new Error("invalid playlist data");
+        }
 
         const items = playlists
             .filter(playlist =>
@@ -446,7 +570,9 @@ if (phoneContent && phoneNowPlaying && phonePlaylists && phonePlaylistList) {
     phoneShowPlaylists?.addEventListener("click", () => {
         phoneContent.scrollTo({
             top: phoneNowPlaying.offsetHeight,
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth"
         });
 
         loadPlaylists();
@@ -455,12 +581,17 @@ if (phoneContent && phoneNowPlaying && phonePlaylists && phonePlaylistList) {
     phoneShowPlayer?.addEventListener("click", () => {
         phoneContent.scrollTo({
             top: 0,
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth"
         });
     });
 
     function maybeLoadPlaylists() {
-        const visible = phoneContent.scrollTop + phoneContent.clientHeight - phoneNowPlaying.offsetHeight;
+        const visible =
+            phoneContent.scrollTop +
+            phoneContent.clientHeight -
+            phoneNowPlaying.offsetHeight;
 
         if (visible > 12 && phoneContent.scrollTop > 0) {
             loadPlaylists();
@@ -468,7 +599,11 @@ if (phoneContent && phoneNowPlaying && phonePlaylists && phonePlaylistList) {
         }
     }
 
-    phoneContent.addEventListener("scroll", maybeLoadPlaylists, { passive: true });
+    phoneContent.addEventListener(
+        "scroll",
+        maybeLoadPlaylists,
+        { passive: true }
+    );
 }
 
 

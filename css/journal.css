@@ -24,7 +24,7 @@
 
 #journal-container {
     flex: 0 1 auto;
-    width: min(50rem, 100%, calc(max(0px, 100dvh - 7rem) * 1.6097));
+    width: min(60rem, 100%, calc(max(0px, 100dvh - 7rem) * 1.6097));
     min-width: 0;
     color: var(--white);
 }

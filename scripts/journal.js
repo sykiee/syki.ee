@@ -70,7 +70,6 @@ function getJournalDate(date) {
 }
 
 function formatJournalDate(date, includeYear = true) {
-    // Journal dates are calendar days, so preserve their UTC interpretation.
     const parsed = getJournalDate(date);
 
     return parsed
@@ -89,7 +88,6 @@ function getThumbnail(src) {
         return url.href;
     }
 
-    // Both local and remote results are absolute URLs.
     return new URL(`thumbnails/${url.pathname.slice(folder.pathname.length)}.webp`, folder).href;
 }
 
