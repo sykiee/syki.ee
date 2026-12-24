@@ -36,7 +36,7 @@
 html {
     min-height: 100%;
     font-family: var(--font);
-    font-size: clamp(15px, min(1.2vw, 1.9vh), 20px);
+    font-size: clamp(13px, min(1.05vw, 1.65vh), 17px);
     background: #4d4d4d;
     overflow-x: hidden;
     overflow-y: auto;
@@ -182,18 +182,105 @@ html.js #loading-screen.hidden {
 
 /* entrance animations */
 
-html.js :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer) {
+html.js body:not(.loaded) #main-page> :is(.logo,
+    #status-cloud,
+    #about-note,
+    .pagedoll,
+    #aquarium-button,
+    #phone,
+    #nav-bar,
+    #notepad,
+    #journal-icon,
+    #polaroid,
+    .mobile-widget-button),
+html.js body:not(.loaded) #userbox,
+html.js body:not(.loaded) #footer,
+html.js body:not(.loaded) #main-page::before {
     opacity: 0;
-    translate: 0 20px;
-    transition:
-        opacity 0.4s ease var(--fade-delay, 0s),
-        translate 0.5s var(--ease-out) var(--slide-delay, 0s),
-        transform var(--transition-fast);
 }
 
-html.js body.loaded :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer) {
-    opacity: 1;
-    translate: 0 0;
+html.js body.loaded:not(.animations-finished) #main-page> :is(.logo,
+    #status-cloud,
+    #about-note,
+    .pagedoll,
+    #aquarium-button,
+    #phone,
+    #nav-bar,
+    #notepad,
+    #journal-icon,
+    #polaroid,
+    .mobile-widget-button),
+html.js body.loaded:not(.animations-finished) #userbox,
+html.js body.loaded:not(.animations-finished) #footer,
+html.js body.loaded:not(.animations-finished) #main-page::before {
+    animation: entranceFade 0.4s ease var(--entrance-delay, 0s) both;
+}
+
+@keyframes entranceFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* entrance order */
+
+#main-page::before {
+    --entrance-delay: 0s;
+}
+
+.logo {
+    --entrance-delay: 0.1s;
+}
+
+#status-cloud {
+    --entrance-delay: 0.2s;
+}
+
+#about-note {
+    --entrance-delay: 0.3s;
+}
+
+.pagedoll {
+    --entrance-delay: 0.4s;
+}
+
+#aquarium-button {
+    --entrance-delay: 0.5s;
+}
+
+#phone,
+#mobile-phone-button {
+    --entrance-delay: 0.6s;
+}
+
+#nav-bar {
+    --entrance-delay: 0.7s;
+}
+
+#journal-icon {
+    --entrance-delay: 0.8s;
+}
+
+#notepad {
+    --entrance-delay: 0.9s;
+}
+
+#polaroid,
+#mobile-polaroid-button {
+    --entrance-delay: 1s;
+}
+
+#userbox {
+    --entrance-delay: 1.1s;
+}
+
+#footer {
+    --entrance-delay: 1.25s;
 }
 
 
@@ -214,13 +301,25 @@ html.js body.loaded :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer
 
 #main-page {
     position: relative;
-    display: flex;
     flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: min(100%, 35rem);
-    gap: 1.4rem;
+    isolation: isolate;
+    width: min(100%, 40rem);
+    --layout-height: 49.32rem;
+    --layout-top: max(1rem, calc((100% - var(--layout-height)) / 2));
+    min-height: calc(var(--layout-height) + 2rem);
+}
+
+#main-page::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 48%;
+    left: 50%;
+    width: min(44rem, 105%);
+    aspect-ratio: 44 / 32;
+    background: url("../images/corkboard.png") center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%) rotate(-1deg);
+    pointer-events: none;
 }
 
 
@@ -230,6 +329,9 @@ html.js body.loaded :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer
     width: 18.5rem;
     max-width: 100%;
     z-index: 2;
+    position: absolute;
+    top: var(--layout-top);
+    left: calc(50% - 9.25rem);
 }
 
 .logo:hover {
@@ -237,60 +339,23 @@ html.js body.loaded :where(.logo, #header, #nav-bar, #notepad, #userbox, #footer
 }
 
 
-/* header */
-
-#header {
-    --fade-delay: 0.2s;
-    --slide-delay: 0.2s;
-
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-top: 2.9rem;
-}
-
-#header-inner {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.4rem;
-}
-
-#header-content {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-}
-
-#about-containers {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    min-width: 0;
-}
-
-
 /* status cloud */
 
 #status-cloud {
-    position: relative;
+    position: absolute;
+    left: 6.8rem;
+    top: calc(var(--layout-top) + 5.9rem);
     isolation: isolate;
-    bottom: 1.9rem;
-    left: 8.2rem;
     z-index: 2;
-    width: 19.5rem;
-    max-width: 100%;
-    min-height: 5.2rem;
+    width: 15.5rem;
+    min-height: 3.8rem;
     padding: 1rem 0.9rem 0.2rem;
     color: var(--text);
     background: transparent;
     font-size: 0.85rem;
     transition: transform var(--transition-fast);
+    --fade-delay: 0.2s;
+    --slide-delay: 0.2s;
 }
 
 #status-cloud::before {
@@ -387,12 +452,12 @@ body.animations-finished #status-cloud {
 /* about note */
 
 #about-note {
-    position: relative;
+    position: absolute;
+    left: 0.3rem;
+    top: calc(var(--layout-top) + 11.7rem);
     isolation: isolate;
-    bottom: 1.1rem;
-    left: 2.6rem;
     z-index: 1;
-    width: 19.5rem;
+    width: 17rem;
     max-width: calc(100vw - 2rem);
     height: auto;
     aspect-ratio: 2036 / 1656;
@@ -400,6 +465,8 @@ body.animations-finished #status-cloud {
     background: url("../images/about-note.png") center / 100% 100% no-repeat;
     transform: rotate(-3deg);
     transition: transform 0.35s var(--ease-out);
+    --fade-delay: 0.2s;
+    --slide-delay: 0.2s;
 }
 
 
@@ -437,27 +504,6 @@ body.animations-finished #status-cloud {
             0 100%);
 }
 
-#about-badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    max-width: 180px;
-    margin: 0 auto 0.6rem;
-}
-
-#about-badges img {
-    display: block;
-    width: 85px;
-    height: auto;
-    image-rendering: pixelated;
-    transition: transform var(--transition-fast);
-}
-
-#about-badges img:hover {
-    transform: scale(var(--hover-scale));
-}
 
 #about-note p {
     margin: 0;
@@ -470,10 +516,10 @@ body.animations-finished #status-cloud {
 
 #aquarium-button {
     position: absolute;
-    top: -1.5rem;
-    left: -2.7rem;
-    z-index: 5;
-    width: 5.5rem;
+    top: 28rem;
+    right: 8.9rem;
+    z-index: 4;
+    width: 7.8rem;
     height: auto;
     padding: 0;
     border: none;
@@ -497,32 +543,41 @@ body.animations-finished #status-cloud {
 /* pagedoll */
 
 .pagedoll {
-    position: relative;
-    left: -1rem;
+    position: absolute;
+    left: 14.5rem;
+    top: calc(var(--layout-top) + 10.93rem);
+    width: 19rem;
     display: block;
-    width: 21.5rem;
-    margin-top: 2.9rem;
     transition: transform var(--transition-fast);
+    z-index: 2;
+    --fade-delay: 0.2s;
+    --slide-delay: 0.2s;
 }
 
 
 /* navbar / social icons */
 
 #nav-bar {
-    --fade-delay: 0.4s;
-    --slide-delay: 0.4s;
+    position: absolute;
+    left: 4.9rem;
+    top: calc(var(--layout-top) + 24.5rem);
+    z-index: 3;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.8rem;
+    gap: 0.4rem;
+    width: 15.5rem;
+    aspect-ratio: 706 / 337;
+    padding: 0 2.95rem 0 1.27rem;
+    background: url("../images/papertag.png") center / 100% 100% no-repeat;
+    transform: rotate(2.9deg);
 }
 
 .social-icon {
     display: block;
     flex-shrink: 0;
-    width: 2.2rem;
-    height: 2.2rem;
+    width: 1.8rem;
+    height: 1.8rem;
     transition:
         transform var(--transition-fast),
         opacity var(--transition-fast);
@@ -548,12 +603,13 @@ body.animations-finished #status-cloud {
 #notepad {
     --fade-delay: 0.6s;
     --slide-delay: 0.6s;
-    position: relative;
+    position: absolute;
+    left: 23.5rem;
+    top: calc(var(--layout-top) + 28.4rem);
     isolation: isolate;
-    flex-shrink: 0;
-    width: min(21rem, calc(100% - 4rem));
-    margin-right: 3.8rem;
+    width: 21rem;
     aspect-ratio: 595 / 416;
+    transform: rotate(5deg);
     background: url("../images/notepad.png") center / 100% 100% no-repeat;
     color: var(--text);
 }
@@ -686,6 +742,36 @@ body.animations-finished #status-cloud {
 }
 
 
+/* discord presence */
+
+#currently-discord-status::before {
+    content: "";
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: #a6a099;
+}
+
+#currently-discord-status[data-status="online"]::before {
+    background: #78966b;
+}
+
+#currently-discord-status[data-status="offline"]::before {
+    background: #a6a099;
+}
+
+#currently-discord-status[data-status="idle"]::before {
+    background: #c9a35e;
+}
+
+#currently-discord-status[data-status="dnd"]::before {
+    background: #bd7272;
+}
+
+
 /* notepad site buttons */
 
 .notepad-button-grid {
@@ -739,10 +825,10 @@ body.animations-finished #status-cloud {
 
 #journal-icon {
     position: absolute;
-    top: -4rem;
-    right: -7.8rem;
+    top: calc(var(--layout-top) + 26.8rem);
+    left: 25.4rem;
     z-index: 6;
-    width: 5.8rem;
+    width: 5rem;
     height: auto;
     padding: 0;
     border: none;
@@ -750,6 +836,8 @@ body.animations-finished #status-cloud {
     cursor: pointer;
     transform: rotate(12deg);
     transition: transform 0.4s var(--ease-out);
+    --fade-delay: 0.6s;
+    --slide-delay: 0.6s;
 }
 
 #journal-icon img {
@@ -763,18 +851,42 @@ body.animations-finished #status-cloud {
 }
 
 
+/* tucked journal icon */
+
+@media (min-width: 701px) {
+
+    #main-page::before {
+        pointer-events: auto;
+    }
+
+    #journal-icon {
+        top: calc(var(--layout-top) + 18.8rem);
+        left: calc(84% + 3.8rem);
+        z-index: -2;
+        width: 9rem;
+    }
+
+    #journal-icon:hover,
+    #journal-icon:focus-visible {
+        transform: translateX(2rem) rotate(5deg);
+    }
+}
+
+
 /* polaroid */
 
 #polaroid {
     position: absolute;
-    right: calc(100% + 1rem);
-    bottom: 5.6rem;
+    top: calc(var(--layout-top) + 36.4rem);
+    left: -0.5rem;
     z-index: 3;
-    width: 12rem;
+    width: 8rem;
     aspect-ratio: 1616 / 1850;
     background: url("../images/pictureframe.png") center / 100% 100% no-repeat;
     transform: rotate(-4deg);
     transition: transform var(--transition-fast);
+    --fade-delay: 0.6s;
+    --slide-delay: 0.6s;
 }
 
 #polaroid img {
@@ -789,6 +901,82 @@ body.animations-finished #status-cloud {
 
 #polaroid:hover {
     transform: rotate(0deg) scale(1.04);
+}
+
+
+/* polaroid stack */
+
+#polaroid.polaroid-stack {
+    background: none;
+    cursor: pointer;
+}
+
+.polaroid-card {
+    position: absolute;
+    inset: 0;
+    background: url("../images/pictureframe.png") center / 100% 100% no-repeat;
+    pointer-events: none;
+    transition: transform 0.3s var(--ease-out);
+}
+
+.polaroid-card[data-position="0"] {
+    z-index: 3;
+    transform: rotate(0deg);
+}
+
+.polaroid-card[data-position="1"] {
+    z-index: 2;
+    transform: translate(9%, -4%) rotate(9deg);
+}
+
+.polaroid-card[data-position="2"] {
+    z-index: 1;
+    transform: translate(-7%, 3%) rotate(-7deg);
+}
+
+.polaroid-card[hidden] {
+    display: none;
+}
+
+@media (min-width: 701px) {
+
+    #polaroid {
+        left: calc(-6% + 1.3rem);
+        top: calc(44% + 14.2rem);
+    }
+
+    .polaroid-card[data-position="0"] {
+        transform: translate(50%, 10%) rotate(0deg);
+    }
+
+    .polaroid-card[data-position="1"] {
+        transform: translate(-10%, -70%) rotate(25deg);
+    }
+
+    .polaroid-card[data-position="2"] {
+        transform: translate(160%, 3%) rotate(9deg);
+    }
+}
+
+
+/* polaroid thumbtacks */
+
+.polaroid-card::after {
+    content: "";
+    position: absolute;
+    top: 2.5%;
+    left: 50%;
+    width: 0.85rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+            #fffdf5,
+            #e4dac7 60%,
+            #c2b39b);
+    box-shadow: 2px 3px 3px #0005;
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
 }
 
 
@@ -862,14 +1050,13 @@ body.animations-finished #status-cloud {
 /* userbox */
 
 #userbox {
-    --fade-delay: 0.8s;
-    --slide-delay: 0.8s;
-
     display: block;
+    flex-shrink: 0;
     width: 15rem;
-    max-width: 100%;
+    max-width: 90%;
     height: auto;
-    margin: 0 auto 1.5rem;
+    margin: 0.5rem auto 1rem;
+    transform: rotate(-1.3deg);
 }
 
 
@@ -881,7 +1068,7 @@ body.animations-finished #status-cloud {
 
     width: 100%;
     padding: 0.5rem;
-    margin-bottom: 1.2rem;
+    margin-bottom: .5rem;
     color: var(--white);
     text-align: center;
     font-size: 0.9rem;

@@ -24,10 +24,42 @@
     }
 
     #main-page {
+        --header-width: min(calc(100vw - 2rem), 33.5rem);
+        --header-left: calc((100vw - var(--header-width)) / 2);
+
+        --about-column: min(18rem, calc(var(--header-width) * 55 / 109));
+        --note-width: min(19.5rem, calc(var(--about-column) + 0.7rem));
+        --doll-width: min(17rem, calc(var(--header-width) * 54 / 109));
+        --header-height: calc(4.2rem + var(--note-width) * 1656 / 2036);
+
+        --board-width: min(30rem, calc(100vw - 5rem));
+        --board-height: calc(var(--board-width) * 32 / 44);
+        --board-left: max(0.4rem, calc(var(--header-left) - 0.6rem));
+        --board-top: calc(var(--layout-top) + 9.8rem);
+
+        --tag-width: min(15.5rem, calc(var(--board-width) - 7.8rem));
+
+        --phone-top: calc(var(--layout-top) + 10.4rem);
+        --phone-right: 0.8rem;
+
+        --polaroid-left: calc(var(--board-left) + 0.7rem);
+        --polaroid-top: calc(var(--board-top) + var(--board-height) - 2.7rem);
+
+        --pad-width: min(21rem, calc(100vw - 6rem));
+        --pad-height: calc(var(--pad-width) * 416 / 595);
+        --pad-top: max(
+            calc(16.78rem + var(--header-height)),
+            calc(15rem + var(--board-height))
+        );
+        --pad-left: calc((100% - var(--pad-width)) / 2 + 0.5rem);
+
+        --layout-height: calc(var(--pad-top) + var(--pad-height) + 1.34rem);
+        --layout-top: max(1rem, calc((100% - var(--layout-height) - 1rem) / 2));
+
         width: 100%;
+        max-width: none;
         min-width: 0;
-        gap: 1.25rem;
-        padding: 1rem 1rem 2rem;
+        min-height: calc(var(--layout-height) + 3rem);
     }
 
     .logo {
@@ -35,41 +67,28 @@
     }
 
 
-    /* header */
+    /* corkboard backdrop */
 
-    #header {
-        margin-top: 1.5rem;
-    }
-
-    #header-inner {
-        width: 100%;
-        min-width: 0;
-    }
-
-    #header-content {
-        width: 100%;
-        max-width: 33.5rem;
-        align-items: flex-end;
-        gap: 0.5rem;
-    }
-
-    #about-containers {
-        flex: 1 1 18rem;
-        max-width: 18rem;
-        gap: 2rem;
+    #main-page::before {
+        top: var(--board-top);
+        left: var(--board-left);
+        width: var(--board-width);
+        aspect-ratio: 44 / 32;
+        z-index: -1;
+        transform: rotate(-1deg);
+        pointer-events: auto;
     }
 
 
     /* status cloud */
 
     #status-cloud {
-        bottom: 0;
-        left: 7rem;
-        width: 16.4rem;
-        max-width: calc(100% - 1.5rem);
+        top: calc(var(--layout-top) + 6.9rem);
+        left: calc(var(--header-left) + 4.75rem);
+        width: calc(var(--about-column) - 1.5rem);
         min-height: 3.4rem;
         padding: 0.5rem 0.75rem;
-        scale: 1.23;
+        scale: 1;
     }
 
     #status-cloud::before {
@@ -84,10 +103,9 @@
     /* about note */
 
     #about-note {
-        bottom: 0;
-        left: 1.9rem;
-        width: calc(100% + 0.7rem);
-        max-width: 19.5rem;
+        top: calc(var(--layout-top) + 11.1rem);
+        left: calc(var(--header-left) + 0.25rem);
+        width: var(--note-width);
         transform: rotate(-2deg);
     }
 
@@ -95,17 +113,6 @@
         padding: 0.15rem 0.15rem 18%;
         font-size: max(0.95rem, 12px);
         touch-action: pan-y;
-    }
-
-    #about-badges {
-        flex-wrap: nowrap;
-        width: 100%;
-    }
-
-    #about-badges img {
-        width: calc((100% - 4px) / 2);
-        max-width: 85px;
-        min-width: 0;
     }
 
     #about-note p {
@@ -116,52 +123,87 @@
     /* pagedoll */
 
     .pagedoll {
-        position: relative;
-        top: -0.2rem;
-        left: -0.5rem;
-        flex: 0 0 76%;
-        width: 76%;
-        max-width: 17rem;
-        min-width: 0;
+        top: calc(
+            var(--layout-top) + 6.7rem
+            + var(--header-height)
+            - var(--doll-width) * 720 / 1000
+        );
+        left: calc(var(--header-left) + var(--about-column) - 0.5rem);
+        width: var(--doll-width);
         height: auto;
-        margin-top: 0;
-        scale: 1.18;
+        scale: 1.05;
     }
 
 
     /* navbar */
 
     #nav-bar {
+        top: max(
+            calc(var(--layout-top) + 7.05rem + var(--header-height)),
+            calc(var(--board-top) + var(--board-height) - 4.2rem)
+        );
+
+        left: calc(var(--board-left) + 7.1rem);
+        width: var(--tag-width);
         max-width: 100%;
-        flex-wrap: wrap;
-        gap: 0.7rem;
-        padding: 0.8rem 0.5rem;
+        aspect-ratio: 706 / 337;
+
+        flex-wrap: nowrap;
+        gap: calc(var(--tag-width) * 0.026);
+        padding:
+            0
+            calc(var(--tag-width) * 0.19)
+            0
+            calc(var(--tag-width) * 0.082);
+
+        transform: rotate(2.9deg);
     }
 
     .social-icon {
-        min-width: 32px;
-        min-height: 32px;
+        min-width: 0;
+        min-height: 0;
+        width: calc(var(--tag-width) * 0.116);
+        height: calc(var(--tag-width) * 0.116);
     }
 
 
-    /* aquarium and journal buttons */
+    /* aquarium button */
 
-    #aquarium-button,
-    #journal-icon {
+    #aquarium-button {
+        left: auto;
+        right: 1rem;
+        top: calc(var(--layout-top) + 5.6rem);
+        width: 4.3rem;
         min-width: 44px;
         min-height: 44px;
     }
 
-    #aquarium-button {
-        left: -1.5rem;
-        top: -1.2rem;
-        width: 4.3rem;
-    }
+
+    /* tucked journal icon */
 
     #journal-icon {
-        right: -5.7rem;
-        top: -2.7rem;
-        width: 4.8rem;
+        top: calc(
+            var(--board-top)
+            + var(--board-height)
+            - 7.4rem
+        );
+
+        left: calc(
+            var(--board-left)
+            + var(--board-width)
+            - 1.5rem
+        );
+
+        width: 5.8rem;
+        min-width: 44px;
+        min-height: 44px;
+        z-index: -2;
+        transform: rotate(10deg);
+    }
+
+    #journal-icon:hover,
+    #journal-icon:focus-visible {
+        transform: rotate(8deg);
     }
 
 
@@ -187,15 +229,15 @@
     }
 
     #mobile-phone-button {
-        right: 1.6rem;
-        bottom: 12rem;
+        top: var(--phone-top);
+        right: var(--phone-right);
         width: 4.2rem;
         transform: rotate(-8deg);
     }
 
     #mobile-polaroid-button {
-        top: -5.3rem;
-        left: -3.1rem;
+        top: var(--polaroid-top);
+        left: var(--polaroid-left);
         width: 4.8rem;
         transform: rotate(-12deg);
     }
@@ -205,10 +247,47 @@
     }
 
 
+    /* mobile polaroid thumbtack */
+
+    #mobile-polaroid-button::after {
+        content: "";
+        position: absolute;
+        top: 2.5%;
+        left: 50%;
+        z-index: 2;
+        width: 0.7rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+
+        background: radial-gradient(
+            circle at 35% 30%,
+            #fffdf5,
+            #e4dac7 60%,
+            #c2b39b
+        );
+
+        box-shadow: 2px 3px 3px #0005;
+        transform: translateX(-50%);
+        pointer-events: none;
+    }
+
+
     /* notepad */
+
+    #notepad {
+        top: calc(var(--layout-top) + var(--pad-top));
+        left: var(--pad-left);
+        width: var(--pad-width);
+    }
 
     #notepad-inner {
         font-size: max(0.85rem, 12px);
+    }
+
+    .notepad-tab {
+        max-width: 25vw;
+        padding-left: 1.2rem;
+        padding-right: 0.45rem;
     }
 
     .notepad-button-grid {
@@ -229,17 +308,22 @@
 
     /* phone and polaroid */
 
-    #phone,
-    #polaroid {
-        position: relative;
-        inset: auto;
-        translate: none;
-        z-index: auto;
+    html.js #main-page > :is(#phone, #polaroid) {
+        display: none;
     }
 
-    #phone {
-        width: min(16rem, 84%);
-        transform: rotate(-5deg);
+    #main-page > #phone {
+        top: var(--phone-top);
+        left: auto;
+        right: var(--phone-right);
+        width: 4.2rem;
+        translate: none;
+    }
+
+    #main-page > #polaroid {
+        top: var(--polaroid-top);
+        left: var(--polaroid-left);
+        width: 4.8rem;
     }
 
     #phone-album-art {
@@ -278,6 +362,10 @@
 
     #mobile-widget-popup #phone,
     #mobile-widget-popup #polaroid {
+        position: relative;
+        inset: auto;
+        translate: none;
+        z-index: auto;
         display: none;
         transform: none;
         margin: 0;
@@ -306,9 +394,21 @@
         display: block;
         width: min(
             27rem,
-            85vw,
-            calc((100dvh - 7rem) * 1616 / 1850)
+            78vw,
+            calc((100dvh - 8rem) * 1616 / 1850)
         );
+    }
+
+    #mobile-widget-popup .polaroid-card[data-position="0"] {
+        transform: rotate(0deg);
+    }
+
+    #mobile-widget-popup .polaroid-card[data-position="1"] {
+        transform: translate(-5%, -4%) rotate(-6deg);
+    }
+
+    #mobile-widget-popup .polaroid-card[data-position="2"] {
+        transform: translate(5%, 3%) rotate(6deg);
     }
 
 
@@ -347,6 +447,14 @@
     }
 
 
+    /* userbox */
+
+    #userbox {
+        width: min(15rem, 90vw);
+        margin: 0.5rem auto 0.75rem;
+    }
+
+
     /* footer */
 
     #footer {
@@ -359,7 +467,8 @@
 
 /* journal on mobile and short screens */
 
-@media (max-width: 700px), (max-height: 560px) {
+@media (max-width: 700px),
+(max-height: 560px) {
 
     /* journal popup */
 
@@ -376,7 +485,9 @@
 
     #journal-header {
         grid-template-columns:
-            max(3rem, 44px) minmax(0, 1fr) max(3rem, 44px);
+            max(3rem, 44px)
+            minmax(0, 1fr)
+            max(3rem, 44px);
     }
 
     #journal-title {
@@ -470,9 +581,10 @@
         flex: 1;
         min-height: 44px;
         padding: 0.25rem;
+        border: none;
         color: var(--text);
         background: none;
-        border: none;
+        font-weight: bold;
         font-size: 0.85rem;
         cursor: pointer;
         transition: transform var(--transition-fast);
@@ -505,6 +617,6 @@
     }
 
     #journal-image-caption {
-        font-size: max(0.8rem, 12px);
+        font-size: max(0.8rem, 11px);
     }
 }

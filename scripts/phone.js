@@ -5,7 +5,7 @@
 import { fetchJSON, siteURL } from "./site.js";
 
 
-// phone music | {https://github.com/Phineas/lanyard}
+// phone music | {https://developer.spotify.com/personal/documentation/web-api/}
 
 const phone = document.getElementById("phone");
 const phoneStatus = document.getElementById("phone-status");
@@ -21,43 +21,10 @@ const phoneProgress = document.getElementById("phone-progress");
 const phoneElapsed = document.getElementById("phone-elapsed");
 const phoneDuration = document.getElementById("phone-duration");
 
-const phoneDiscordId = "384860738482733057";
-const phoneStorageKey = `last-song-${phoneDiscordId}`;
+const spotifyWorkerURL = "https://syki-spotify.majorly08.workers.dev";
 
-let lastPhoneSong = null;
 let currentPhoneSong = null;
 let phoneRequestPending = false;
-
-
-// phone song cache
-
-function readLastPhoneSong() {
-    try {
-        const song = JSON.parse(localStorage.getItem(phoneStorageKey));
-
-        return song && typeof song.song === "string"
-            && typeof song.artist === "string"
-            ? song
-            : null;
-
-    } catch {
-        return null;
-    }
-}
-
-function saveLastPhoneSong(song) {
-    lastPhoneSong = {
-        track_id: song.track_id,
-        song: song.song,
-        artist: song.artist,
-        album_art_url: song.album_art_url
-    };
-
-    try {
-        localStorage.setItem(phoneStorageKey, JSON.stringify(lastPhoneSong));
-    } catch {
-    }
-}
 
 
 // phone time formatting
@@ -141,6 +108,9 @@ function displayPhoneSong(song, playing = false, message = "") {
         }
     });
 
+    const source = document.getElementById("phone-source");
+    if (source) source.href = url || "https://open.spotify.com/";
+
     phoneTrack.hidden = !song;
     phonePlayback.hidden = true;
 
@@ -179,29 +149,23 @@ function displayPhoneSong(song, playing = false, message = "") {
 // phone playback progress
 
 function updatePhoneProgress() {
-    if (!currentPhoneSong) return;
+    if (!currentPhoneSong?.track) return;
 
-    const start = currentPhoneSong.timestamps?.start;
-    const end = currentPhoneSong.timestamps?.end;
+    const { track, state, progress_ms, sampled_at } = currentPhoneSong;
+    const duration = track.duration_ms;
 
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    if (!["playing", "paused"].includes(state) || !Number.isFinite(duration) || duration <= 0) {
         phonePlayback.hidden = true;
         return;
     }
 
-    const now = Date.now();
-
-    if (now >= end) {
-        currentPhoneSong = null;
-        displayPhoneSong(lastPhoneSong);
-        return;
-    }
-
-    const duration = end - start;
-    const elapsed = Math.max(0, now - start);
+    const extra = state === "playing" && Number.isFinite(sampled_at)
+        ? Math.max(0, Date.now() - sampled_at)
+        : 0;
+    const elapsed = Math.max(0, Math.min(duration, (Number(progress_ms) || 0) + extra));
 
     phonePlayback.hidden = false;
-    phoneProgress.value = Math.min(100, (elapsed / duration) * 100);
+    phoneProgress.value = (elapsed / duration) * 100;
     phoneElapsed.textContent = formatPhoneTime(elapsed);
     phoneDuration.textContent = formatPhoneTime(duration);
 }
@@ -215,61 +179,93 @@ async function loadPhoneSong() {
     phoneRequestPending = true;
 
     try {
-        const response = await fetch(
-            `https://api.lanyard.rest/v1/users/${phoneDiscordId}`,
-            {
-                cache: "no-store",
-                signal: AbortSignal.timeout(10000)
-            }
-        );
+        if (spotifyWorkerURL.includes("YOUR-WORKER")) {
+            currentPhoneSong = null;
+            displayPhoneSong(null, false, "spotify not connected yet");
+            return;
+        }
 
+        const response = await fetch(spotifyWorkerURL.replace(/\/$/, "") + "/now-playing", {
+            cache: "no-store",
+            signal: AbortSignal.timeout(20000)
+        });
         const result = await response.json();
 
-        if (!response.ok || !result.success || !result.data) {
-            const detail = result.error?.message || result.error?.code || "invalid lanyard data";
-
-            throw new Error(`Lanyard HTTP ${response.status}: ${detail}`);
+        if (!response.ok) {
+            currentPhoneSong = null;
+            displayPhoneSong(
+                null, false,
+                result.state === "disabled" ? "music display is off" : "music unavailable"
+            );
+            if (phoneEmpty) phoneEmpty.querySelector("p").textContent = "spotify is not available right now.";
+            return;
         }
-
-        const spotify = result.data.spotify;
 
         if (
-            result.data.listening_to_spotify &&
-            typeof spotify?.song === "string" &&
-            typeof spotify?.artist === "string"
+            ["playing", "paused", "last-played"].includes(result.state) &&
+            typeof result.track?.song === "string" &&
+            typeof result.track?.artist === "string"
         ) {
-            currentPhoneSong = spotify;
+            currentPhoneSong = result;
+            const playing = result.state === "playing";
+            const message = playing ? "♫ now playing"
+                : result.state === "paused" ? "♫ paused" : "♫ last played";
 
-            saveLastPhoneSong(spotify);
-            displayPhoneSong(spotify, true);
+            displayPhoneSong(result.track, playing, message);
             updatePhoneProgress();
-
         } else {
             currentPhoneSong = null;
-
-            displayPhoneSong(lastPhoneSong);
+            displayPhoneSong(null, false, "nothing playing");
         }
-
-    } catch (error) {
-        console.error("phone music error:", error);
-
+    } catch {
         currentPhoneSong = null;
+        displayPhoneSong(null, false, "music unavailable");
 
-        displayPhoneSong(
-            lastPhoneSong,
-            false,
-            lastPhoneSong ? "♫ last detected" : "music unavailable"
-        );
-
-        if (phoneEmpty && !lastPhoneSong) {
-            phoneEmpty.querySelector("p").textContent = "couldn't connect to music.";
+        if (phoneEmpty) {
+            phoneEmpty.querySelector("p").textContent = "couldn't connect to spotify.";
         }
-
     } finally {
         phoneRequestPending = false;
     }
 }
 
+
+// spotify attribution
+
+function addSpotifyAttribution() {
+    const controls = document.getElementById("phone-controls");
+    if (!controls || document.getElementById("phone-source")) return;
+
+    const link = document.createElement("a");
+    link.id = "phone-source";
+    link.className = "phone-spotify-source";
+    link.href = "https://open.spotify.com/";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Spotify";
+
+    const image = document.createElement("img");
+    image.alt = "Spotify";
+    image.addEventListener("load", () => link.replaceChildren(image), { once: true });
+    image.src = siteURL("images/spotify-icon2.png");
+
+    controls.insertAdjacentElement("afterend", link);
+
+    const playlists = document.getElementById("phone-playlists");
+    if (playlists) {
+        const playlistSource = document.createElement("a");
+        playlistSource.className = "phone-spotify-source";
+        playlistSource.href = "https://open.spotify.com/";
+        playlistSource.target = "_blank";
+        playlistSource.rel = "noopener noreferrer";
+        playlistSource.textContent = "Spotify";
+        const playlistIcon = document.createElement("img");
+        playlistIcon.alt = "Spotify";
+        playlistIcon.addEventListener("load", () => playlistSource.replaceChildren(playlistIcon), { once: true });
+        playlistIcon.src = siteURL("images/spotify-icon2.png");
+        playlists.insertBefore(playlistSource, playlists.firstChild);
+    }
+}
 
 // initialize phone music
 
@@ -289,15 +285,13 @@ if (
         phoneAlbumArt.hidden = true;
     });
 
-    lastPhoneSong = readLastPhoneSong();
+    try { localStorage.removeItem("last-song-384860738482733057"); } catch { }
 
-    if (lastPhoneSong) {
-        displayPhoneSong(lastPhoneSong);
-    }
+    addSpotifyAttribution();
 
     loadPhoneSong();
 
-    setInterval(loadPhoneSong, 15000);
+    setInterval(loadPhoneSong, 30000);
     setInterval(updatePhoneProgress, 1000);
 
     document.addEventListener("visibilitychange", () => {
@@ -476,3 +470,44 @@ if (phoneContent && phoneNowPlaying && phonePlaylists && phonePlaylistList) {
 
     phoneContent.addEventListener("scroll", maybeLoadPlaylists, { passive: true });
 }
+
+
+// expand and collapse desktop phone
+
+const desktopPhone = matchMedia("(min-width: 701px)");
+
+function closeCompactPhone() {
+    if (!phone?.classList.contains("expanded")) return;
+
+    phone.classList.remove("expanded");
+
+    if (phoneContent) {
+        phoneContent.scrollTop = 0;
+    }
+}
+
+phone?.addEventListener("click", event => {
+    if (!desktopPhone.matches || phone.classList.contains("expanded")) return;
+
+    event.preventDefault();
+
+    phone.classList.add("expanded");
+
+    requestAnimationFrame(updatePhoneMarquee);
+});
+
+document.addEventListener("click", event => {
+    if (!desktopPhone.matches || !phone) return;
+
+    if (!phone.contains(event.target)) {
+        closeCompactPhone();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && desktopPhone.matches) {
+        closeCompactPhone();
+    }
+});
+
+desktopPhone.addEventListener("change", closeCompactPhone);

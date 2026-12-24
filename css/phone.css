@@ -2,16 +2,16 @@
 
 #phone {
     position: absolute;
-    left: calc(100% - 4.9rem);
-    top: 35%;
+    left: calc(100% - 9rem);
+    top: calc(var(--layout-top) + 15.63rem);
     translate: 0 -50%;
     z-index: 3;
     flex-shrink: 0;
-    width: 12rem;
+    width: 14rem;
     aspect-ratio: 713 / 1021;
     color: var(--text);
     background: url("../images/phone.png") center / 100% 100% no-repeat;
-    transform: rotate(-7deg);
+    transform: rotate(-6deg);
     transition: transform var(--transition-fast);
 }
 
@@ -352,4 +352,91 @@
 
 .phone-playlist:hover .phone-playlist-name {
     text-decoration: underline;
+}
+
+
+/* spotify attribution */
+
+.phone-spotify-source {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    background: transparent;
+}
+
+.phone-spotify-source img {
+    display: block;
+    height: 19px;
+    width: auto;
+    object-fit: contain;
+    background: transparent;
+    box-shadow: none;
+}
+
+
+/* spotify metadata */
+
+#phone-song,
+#phone-artist,
+.phone-playlist-name {
+    text-transform: none;
+}
+
+#phone-album-link[href]:hover #phone-album-art {
+    transform: none;
+}
+
+/* compact desktop player */
+
+@media (min-width: 701px) {
+    #phone {
+        width: 7rem;
+        cursor: pointer;
+        transform-origin: left center;
+        transition:
+            width 0.35s var(--ease-out),
+            transform 0.35s var(--ease-out),
+            opacity 0.4s ease 0.2s;
+    }
+
+    #phone:not(.expanded):hover {
+        transform: rotate(4deg) scale(1.04);
+    }
+
+    #phone.expanded {
+        width: 14rem;
+        transform: rotate(0deg);
+        z-index: 10;
+        cursor: default;
+    }
+
+    #phone:not(.expanded) #phone-content {
+        overflow: hidden;
+        scroll-snap-type: none;
+        pointer-events: none;
+    }
+
+    #phone:not(.expanded) :is(#phone-status,
+        #phone-song,
+        #phone-artist,
+        #phone-playback,
+        #phone-show-playlists,
+        #phone-playlists,
+        #phone-empty p) {
+        display: none;
+    }
+
+    #phone:not(.expanded) #phone-album-art {
+        width: min(100%, 4rem, 60cqh);
+    }
+
+    #phone:not(.expanded) #phone-controls {
+        gap: 0.3rem;
+        font-size: 0.55rem;
+    }
+
+    #phone:not(.expanded) #phone-controls .phone-play {
+        font-size: 0.85rem;
+    }
 }

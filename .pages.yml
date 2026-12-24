@@ -85,9 +85,10 @@ content:
       type: file
       path: json/polaroid.json
       fields:
-          - name: image
-            label: photograph
+          - name: images
+            label: photographs
             type: image
             required: true
             options:
                 media: polaroid
+                multiple: true

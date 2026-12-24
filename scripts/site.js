@@ -469,15 +469,72 @@ async function loadCurrently() {
     }
 }
 
-loadCurrently();
+// discord presence | {https://github.com/Phineas/lanyard}
+
+async function loadDiscordPresence() {
+    if (!notepadCurrently || document.hidden) return;
+
+    let presence = document.getElementById("currently-discord");
+
+    if (!presence) {
+        presence = document.createElement("p");
+        presence.id = "currently-discord";
+
+        presence.innerHTML = `
+            <b>status:</b>
+            <span id="currently-discord-status">checking...</span>
+        `;
+
+        notepadCurrently.prepend(presence);
+    }
+
+    const status = document.getElementById(
+        "currently-discord-status"
+    );
+
+    try {
+        const result = await fetchJSON(
+            "https://api.lanyard.rest/v1/users/384860738482733057",
+            {
+                cache: "no-store",
+                signal: AbortSignal.timeout(10000)
+            }
+        );
+
+        if (!result.success || !result.data) {
+            throw new Error("presence unavailable");
+        }
+
+        const discordStatus = result.data.discord_status;
+
+        const messages = {
+            online: "i'm online!",
+            idle: "i'm away!",
+            dnd: "do not disturb!",
+            offline: "i'm offline!"
+        };
+
+        status.textContent = messages[discordStatus] || "unknown";
+        status.dataset.status = discordStatus;
+
+    } catch {
+        status.textContent = "unknown";
+        status.dataset.status = "unknown";
+    }
+}
+
+loadCurrently().then(loadDiscordPresence);
+
+setInterval(loadDiscordPresence, 30000);
 
 
-// load polaroid
+// load polaroids
 
 async function loadPolaroid() {
+    const polaroid = document.getElementById("polaroid");
     const photo = document.getElementById("polaroid-photo");
 
-    if (!photo) return;
+    if (!polaroid || !photo) return;
 
     try {
         const data = await fetchJSON(
@@ -485,9 +542,88 @@ async function loadPolaroid() {
             { cache: "no-cache" }
         );
 
-        if (typeof data.image === "string" && data.image.trim()) {
-            photo.src = siteURL(data.image).href;
+        const images = (
+            Array.isArray(data.images)
+                ? data.images
+                : [data.image]
+        ).filter(image =>
+            typeof image === "string" && image.trim()
+        );
+
+        if (!images.length) return;
+
+        // single photograph
+
+        if (images.length === 1) {
+            photo.src = siteURL(images[0]).href;
+            return;
         }
+
+        // multiple photographs
+
+        let current = 0;
+
+        polaroid.classList.add("polaroid-stack");
+        polaroid.replaceChildren();
+        polaroid.tabIndex = 0;
+        polaroid.setAttribute("role", "button");
+
+        const cards = images.map(image => {
+            const card = document.createElement("div");
+            const picture = document.createElement("img");
+
+            card.className = "polaroid-card";
+
+            picture.src = siteURL(image).href;
+            picture.alt = "";
+            picture.loading = "lazy";
+            picture.draggable = false;
+
+            card.appendChild(picture);
+            polaroid.appendChild(card);
+
+            return card;
+        });
+
+        function updateStack() {
+            cards.forEach((card, index) => {
+                const position =
+                    (index - current + cards.length) % cards.length;
+
+                card.dataset.position = position;
+                card.hidden = position > 2;
+            });
+
+            polaroid.setAttribute(
+                "aria-label",
+                `Next photograph, ${current + 1} of ${cards.length}`
+            );
+        }
+
+        function switchPhoto(direction = 1) {
+            current =
+                (current + direction + cards.length) % cards.length;
+
+            updateStack();
+        }
+
+        polaroid.addEventListener("click", () => {
+            switchPhoto();
+        });
+
+        polaroid.addEventListener("keydown", event => {
+            if (["Enter", " ", "ArrowRight"].includes(event.key)) {
+                event.preventDefault();
+                switchPhoto();
+            }
+
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                switchPhoto(-1);
+            }
+        });
+
+        updateStack();
 
     } catch (error) {
         console.error("polaroid error:", error);

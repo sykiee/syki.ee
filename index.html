@@ -32,171 +32,115 @@
   <div id="loading-screen">
     <p class="loading-face">╰૮₍ >\./< ₎ა╯</p>
   </div>
-
   <noscript>
     <p class="noscript-note">javascript is disabled; live widgets are unavailable.</p>
   </noscript>
-
   <div class="page-wrapper">
     <div id="main-page">
-
       <img class="logo" src="images/logo.gif">
 
-      <!-- === header contents === -->
+      <!-- === status cloud === -->
 
-      <div id="header">
-        <div id="header-inner">
-          <div id="header-content">
-            <div id="about-containers">
+      <div id="status-cloud">
+        <div id="status-header">
+          <span data-tooltip="thinking about...">💬</span>
+          <span id="status-time"></span>
+        </div>
+        <div id="status-text">loading status...</div>
+      </div>
 
-              <!-- === status cloud === -->
+      <!-- === about note === -->
 
-              <div id="status-cloud">
-                <div id="status-header">
-                  <span data-tooltip="thinking about...">💬</span>
-                  <span id="status-time"></span>
-                </div>
-                <div id="status-text">loading status...</div>
-              </div>
-
-              <!-- === about note === -->
-
-              <div id="about-note">
-
-                <!-- === aquarium === -->
-
-                <button type="button" id="aquarium-button" data-tooltip="reef tank (coming soon!)">
-                  <img src="images/clownfish.png">
-                  <span class="update-tag">new!</span>
-                </button>
-
-                <div id="about-inner">
-                  <div id="about-badges">
-                    <img src="images/dark_flying.png">
-                    <img src="images/based.png">
-                  </div>
-
-                  <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
-                    making things, learning new stuff, and meeting new people! i can be a bit avoidant sometimes so
-                    please bear with me, i still want to get to know you!</p>
-                </div>
-
-              </div>
-            </div>
-
-            <img class="pagedoll" src="images/cougar1.gif" data-tooltip="drawn by @kylorunn on vgen!">
-
-          </div>
-
-          <!-- === mobile phone button === -->
-
-          <button type="button" id="mobile-phone-button" class="mobile-widget-button" hidden>
-            <img src="images/phone.png">
-          </button>
-
-          <!-- === phone / music === -->
-
-          <div id="phone">
-            <div id="phone-content">
-
-              <section id="phone-now-playing">
-
-                <div id="phone-status">checking music...</div>
-
-                <div id="phone-player">
-
-                  <div id="phone-track" hidden>
-                    <a id="phone-album-link" target="_blank" data-tooltip="open in spotify">
-                      <img id="phone-album-art" hidden>
-                    </a>
-
-                    <span id="phone-song"></span>
-                    <span id="phone-artist"></span>
-                  </div>
-
-                  <div id="phone-playback" hidden>
-                    <progress id="phone-progress" max="100" value="0"></progress>
-
-                    <div id="phone-time">
-                      <span id="phone-elapsed">0:00</span>
-                      <span id="phone-duration">0:00</span>
-                    </div>
-                  </div>
-
-                  <div id="phone-empty">
-                    <span>♫</span>
-                    <p>waiting for a song...</p>
-                  </div>
-
-                  <div id="phone-controls">
-                    <span>◀◀</span>
-
-                    <a id="phone-play-symbol" class="phone-play" target="_blank" data-tooltip="open in spotify">▶</a>
-
-                    <span>▶▶</span>
-                  </div>
-
-                </div>
-
-                <button type="button" id="phone-show-playlists">playlists ↓</button>
-
-              </section>
-
-              <section id="phone-playlists">
-                <button type="button" id="phone-show-player">↑ music</button>
-                <div id="phone-playlist-list">loading playlists...</div>
-              </section>
-
-            </div>
-          </div>
-
+      <div id="about-note">
+        <div id="about-inner">
+          <p>hi, my name is bruce. i'm a (amateur) web dev, photographer and graphic designer. i really like
+            making things, learning new stuff, and meeting new people! i can be a bit avoidant sometimes so
+            please bear with me, i still want to get to know you!</p>
         </div>
       </div>
+
+      <!-- === pagedoll === -->
+
+      <img class="pagedoll" src="images/cougar1.gif" data-tooltip="drawn by @kylorunn on vgen!">
+
+      <!-- === mobile phone button === -->
+
+      <button type="button" id="mobile-phone-button" class="mobile-widget-button" hidden>
+        <img src="images/phone.png">
+      </button>
+
+      <!-- === phone / music === -->
+
+      <div id="phone">
+        <div id="phone-content">
+          <section id="phone-now-playing">
+            <div id="phone-status">checking music...</div>
+            <div id="phone-player">
+              <div id="phone-track" hidden>
+                <a id="phone-album-link" target="_blank" data-tooltip="open in spotify">
+                  <img id="phone-album-art" hidden>
+                </a>
+                <span id="phone-song"></span>
+                <span id="phone-artist"></span>
+              </div>
+              <div id="phone-playback" hidden>
+                <progress id="phone-progress" max="100" value="0"></progress>
+                <div id="phone-time">
+                  <span id="phone-elapsed">0:00</span>
+                  <span id="phone-duration">0:00</span>
+                </div>
+              </div>
+              <div id="phone-empty">
+                <span>♫</span>
+                <p>waiting for a song...</p>
+              </div>
+              <div id="phone-controls">
+                <span>◀◀</span>
+                <a id="phone-play-symbol" class="phone-play" target="_blank" data-tooltip="open in spotify">▶</a>
+                <span>▶▶</span>
+              </div>
+            </div>
+            <button type="button" id="phone-show-playlists">playlists ↓</button>
+          </section>
+          <section id="phone-playlists">
+            <button type="button" id="phone-show-player">↑ music</button>
+            <div id="phone-playlist-list">loading playlists...</div>
+          </section>
+        </div>
+      </div>
+
+      <!-- === aquarium === -->
+
+      <button type="button" id="aquarium-button" data-tooltip="reef tank (coming soon!)">
+        <img src="images/clownfish.png">
+        <span class="update-tag">new!</span>
+      </button>
 
       <!-- === navbar / social icons === -->
 
       <div id="nav-bar">
-
         <a href="https://discord.com/users/384860738482733057" data-tooltip="discord" target="_blank"
           class="social-icon">
           <img src="images/discord.png">
         </a>
-
         <a href="https://steamcommunity.com/id/47r739423/" data-tooltip="steam" target="_blank" class="social-icon">
           <img src="images/steam-logo.png">
         </a>
-
         <a href="https://www.last.fm/user/sykiee" data-tooltip="last.fm" target="_blank" class="social-icon">
           <img src="images/lastfm.png">
         </a>
-
         <a href="https://www.github.com/sykiee" data-tooltip="github" target="_blank" class="social-icon">
           <img src="images/github.png">
         </a>
-
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ" data-tooltip="youtube" target="_blank"
           class="social-icon">
           <img src="images/youtube.png">
         </a>
-
       </div>
 
       <!-- === notepad / changelog + currently + site buttons === -->
 
       <div id="notepad">
-
-        <!-- === journal button === -->
-
-        <button type="button" id="journal-icon" data-tooltip="journal">
-          <img src="images/journal-icon.png">
-          <span class="update-tag">new!</span>
-        </button>
-
-        <!-- === mobile polaroid button === -->
-
-        <button type="button" id="mobile-polaroid-button" class="mobile-widget-button" hidden>
-          <img src="images/pictureframe.png">
-        </button>
 
         <!-- === notepad tabs === -->
 
@@ -205,29 +149,24 @@
           <button type="button" class="notepad-tab" id="currently-tab">currently</button>
           <button type="button" class="notepad-tab" id="buttons-tab">buttons</button>
         </div>
-
         <div id="notepad-inner">
           <div id="notepad-content">
 
             <!-- === updates tab === -->
 
             <div id="notepad-updates" class="notepad-section">
-
               <div class="notepad-update">
                 <span class="notepad-date">• dec 10. 26</span>
                 <p>added the updates and currently panel</p>
               </div>
-
               <div class="notepad-update">
                 <span class="notepad-date">• dec 16. 26</span>
                 <p>changed about section</p>
               </div>
-
               <div class="notepad-update">
                 <span class="notepad-date">• dec 18. 26</span>
                 <p>scrapbook -> journal, changed how the journal is displayed</p>
               </div>
-
             </div>
 
             <!-- === currently tab === -->
@@ -240,344 +179,280 @@
 
             <div id="notepad-buttons" class="notepad-section" hidden>
               <div class="notepad-button-grid">
-
                 <a href="https://archive.doqmeat.com/" target="_blank"
                   data-tooltip="huge, HUGE inspo for the site layout!">
                   <img src="https://doqmeat.com/_files/assets/web/buttons/doqmeat-3.png" loading="lazy" width="88"
                     height="31">
                 </a>
-
                 <a href="https://sheep.nekoweb.org/" target="_blank">
                   <img src="https://sheep.nekoweb.org/assets/mybutton.gif" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://sen.fish/" target="_blank">
                   <img src="https://sen.fish/_assets/buttons/senfish-button.gif" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://mip.kiwi" target="_blank">
                   <img src="https://mip.kiwi/assets/nibblmip-button02.gif?v=mxbutuwm" loading="lazy" width="88"
                     height="31">
                 </a>
-
                 <a href="https://yatagarasu.nekoweb.org" target="_blank">
                   <img src="https://yatagarasu.nekoweb.org/images/yatagarasuButtonB.gif" loading="lazy" width="88"
                     height="31">
                 </a>
-
                 <a href="https://soniweb.org" target="_blank">
                   <img src="https://soniweb.org/images/sonibutton.gif" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://maki.cafe" target="_blank">
                   <img src="https://maki.cafe/webring/maki.gif" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://vulpecula.neocities.org" target="_blank">
                   <img src="https://vulpecula.neocities.org/images/vulpbutton3.gif" loading="lazy" width="88"
                     height="31">
                 </a>
-
                 <a href="https://lintnaya.com" target="_blank">
                   <img src="https://lintnaya.com/_assets/button.png" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://hiddentrack.neocities.org/" target="_blank">
                   <img src="https://cdn.imgchest.com/files/75f6200145ed.png" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://lazybones.neocities.org/" target="_blank">
                   <img src="https://lazybones.neocities.org/IMAGES/lazybonesicon4.png" loading="lazy" width="88"
                     height="31">
                 </a>
-
                 <a href="https://cyberdemon.neocities.org/" target="_blank">
                   <img src="https://cyberdemon.neocities.org/button.png" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://kirb.pet/" target="_blank">
                   <img src="https://kirb.pet/resources/img/banners/kirb-dark.gif" loading="lazy" width="88" height="31">
                 </a>
-
                 <a href="https://mishamallow.neocities.org" target="_blank">
                   <img src="https://mishamallow.neocities.org/buttons/mishamallow_1.gif" loading="lazy" width="88"
                     height="31">
                 </a>
-
               </div>
             </div>
-
           </div>
-
           <div id="notepad-footer">
             <span id="notepad-currently-date">last updated: loading...</span>
           </div>
-
         </div>
-
-        <!-- === polaroid === -->
-
-        <div id="polaroid">
-          <img id="polaroid-photo" src="images/polaroid/photo.jpg">
-        </div>
-
       </div>
 
-      <!-- === userbox === -->
+      <!-- === journal button === -->
 
-      <img id="userbox" src="images/borntodieeva.png">
+      <button type="button" id="journal-icon" data-tooltip="journal">
+        <img src="images/journal-icon.png">
+        <span class="update-tag">new!</span>
+      </button>
 
+      <!-- === mobile polaroid button === -->
+
+      <button type="button" id="mobile-polaroid-button" class="mobile-widget-button" hidden>
+        <img src="images/pictureframe.png">
+      </button>
+
+      <!-- === polaroid === -->
+
+      <div id="polaroid">
+        <img id="polaroid-photo" src="images/polaroid/20251103_041548.jpg">
+      </div>
     </div>
 
     <!-- === journal / miniblog widget === -->
 
     <div id="journal-popup" class="popup" inert>
-
       <div id="journal-layout">
         <div id="journal-container">
-
           <div id="journal-header">
             <h2 id="journal-title">[ bruce's journal ]</h2>
             <button type="button" id="journal-close" class="close-button">×</button>
           </div>
-
           <p id="journal-message">loading entries...</p>
-
           <div id="journal">
             <div id="journal-left" class="journal-page"></div>
             <div id="journal-right" class="journal-page"></div>
           </div>
-
           <div id="journal-navigation">
             <button type="button" id="journal-archive-tab" class="journal-tab">dates</button>
             <button type="button" id="journal-entry-tab" class="journal-tab active" disabled>posts</button>
           </div>
-
         </div>
       </div>
 
       <!-- === expanded image viewer === -->
 
       <div id="journal-image-viewer" inert>
-
         <div id="journal-image-container">
-
           <div id="journal-image-wrapper">
             <button type="button" id="journal-image-close" class="close-button">×</button>
             <img id="journal-expanded-image">
           </div>
-
           <div id="journal-image-caption">
             <span id="journal-image-date"></span>
             <span id="journal-image-text"></span>
           </div>
-
         </div>
-
       </div>
-
     </div>
 
     <!-- === clipboard / credits + resources widget === -->
 
     <div id="clipboard-popup" class="popup" inert>
-
       <div id="clipboard">
         <button type="button" id="clipboard-close" class="close-button">×</button>
-
         <div id="clipboard-inner">
-
           <div id="clipboard-header">
             <h2 id="clipboard-title">credits + resources</h2>
           </div>
-
           <div id="clipboard-content">
-
             <div class="clipboard-section">
-
               <h3>assets + artwork</h3>
-
               <div class="clipboard-item">
                 <b>paper assets</b>
                 <p>all little paper graphics made by me in photoshop! feel free to use them with credit!</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://unsplash.com/" target="_blank">
                   unsplash
                 </a>
                 <p>huge collection of free, high-quality images used for the backgrounds.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://vgen.co/kylorunn" target="_blank">
                   pagedolls
                 </a>
                 <p>all pagedolls were drawn by the amazing @kylorunn on vgen.co!</p>
               </div>
-
             </div>
-
             <div class="clipboard-section">
-
               <h3>resources used for this site</h3>
-
               <div class="clipboard-item">
                 <a href="https://stackoverflow.com/" target="_blank">
                   stack overflow
                 </a>
                 <p>helpful answers to all sorts of coding questions.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://manos.malihu.gr/style-my-tooltips-jquery-plugin/" target="_blank">
                   style-my-tooltips
                 </a>
                 <p>inspiration for the custom tooltips used throughout my website.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://perchance.org/userboxmaker" target="_blank">
                   userbox maker
                 </a>
                 <p>super detailed and awesome userbox maker! i used it to make the silly evangelion one!</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://github.com/Phineas/lanyard" target="_blank">
                   lanyard
                 </a>
                 <p>the api used to display what i'm listening to on spotify in the phone widget.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://pagescms.org/" target="_blank">
                   pages cms
                 </a>
                 <p>the content manager used for the journal, status, currently, playlists and polaroid.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://www.valentinely.cc/scrollbar" target="_blank">
                   valentinely's scrollbar generator
                 </a>
                 <p>a very nice generator i found to make the scrollbars on this site.</p>
               </div>
-
             </div>
-
             <div class="clipboard-section">
-
               <h3>cool / useful bookmarks i like</h3>
-
               <div class="clipboard-item">
                 <a href="https://cobalt.tools/" target="_blank">
                   cobalt.tools
                 </a>
                 <p>really cool media downloader.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://www.boringwebsites.info/" target="_blank">
                   directory of boring sites
                 </a>
                 <p>(ironically named) extremely useful collection of sites.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://ribo.zone/free/snippets/borders" target="_blank">
                   ribo.zone css border snippets
                 </a>
                 <p>a collection of css code snippets using images as borders.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://rice.place/bookmark.html#eight" target="_blank">
                   rice.place bookmarks
                 </a>
                 <p>a collection of bookmarks compiled by rice.place!</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://goodpngs.tumblr.com/page/2" target="_blank">
                   goodpngs tumblr
                 </a>
                 <p>extensive assortment of .png graphics to use for your webpage and other projects.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://pixel-converter.ameniwa.com/" target="_blank">
                   sora's pixel converter
                 </a>
                 <p>awesome photo editing tool by ameniwa.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://doodad.dev/dither-me-this/" target="_blank">
                   dither me this
                 </a>
                 <p>another really great photo editing tool by doodad.dev.</p>
               </div>
-
               <div class="clipboard-item">
                 <a href="https://emojidb.org/" target="_blank">
                   emojidb.org
                 </a>
                 <p>huge emoticon database.</p>
               </div>
-
             </div>
-
             <p class="clipboard-note">
               all javascript credits and references can be found
               within the source code of this website.
             </p>
-
           </div>
         </div>
       </div>
-
     </div>
+
+    <!-- === userbox === -->
+
+    <img id="userbox" src="images/borntodieeva.png">
 
     <!-- === site footer === -->
 
     <div id="footer">
-
       <p>
         last updated on <b><span id="last-updated">unknown</span></b> /
         made with <b class="footer-heart">♥</b> by <b>bruce</b>
       </p>
-
       <p class="footer-links">
-
         <button type="button" id="clipboard-button">
           credits + resources
         </button>
-
         <span>/</span>
-
         <a id="nekoweb-button" href="https://nekoweb.org/follow/bruce.nekoweb.org" target="_blank">
           follow me on nekoweb!
         </a>
-
       </p>
-
     </div>
-
   </div>
 
   <!-- === mobile widget popup === -->
 
   <div id="mobile-widget-popup" class="popup" inert>
-
     <div id="mobile-widget-panel">
       <button type="button" id="mobile-widget-close" class="close-button">×</button>
     </div>
-
   </div>
-
   <script type="module" src="scripts/main.js"></script>
-
 </body>
 
 </html>
