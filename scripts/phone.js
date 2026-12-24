@@ -86,6 +86,7 @@ function setPhoneMarquee(element, value) {
 function getPhoneAlbumName(song) {
     const candidates = [
         song.album_name,
+        song.album_title,
         typeof song.album === "string" ? song.album : song.album?.name
     ];
 
@@ -95,17 +96,17 @@ function getPhoneAlbumName(song) {
 }
 
 function updatePhoneTrackText(song) {
+    const album = getPhoneAlbumName(song);
+
     setPhoneMarquee(
         phoneSong,
-        showPhoneAlbum ? getPhoneAlbumName(song) : song.song
+        showPhoneAlbum ? album : song.song
     );
 
     setPhoneMarquee(phoneArtist, song.artist);
 
     if (phoneAlbumLink) {
-        phoneAlbumLink.dataset.tooltip = showPhoneAlbum
-            ? "show song"
-            : "show album";
+        phoneAlbumLink.dataset.tooltip = album;
 
         phoneAlbumLink.setAttribute(
             "aria-pressed",
@@ -173,7 +174,7 @@ function displayPhoneSong(song, playing = false, message = "") {
         showPhoneAlbum = false;
 
         if (phoneAlbumLink) {
-            phoneAlbumLink.dataset.tooltip = "show album";
+            phoneAlbumLink.dataset.tooltip = "album unavailable";
             phoneAlbumLink.setAttribute("aria-pressed", "false");
         }
 
@@ -306,10 +307,12 @@ async function loadPhoneSong() {
 
             displayPhoneSong(result.track, playing, message);
             updatePhoneProgress();
+
         } else {
             currentPhoneSong = null;
             displayPhoneSong(null, false, "nothing playing");
         }
+
     } catch {
         currentPhoneSong = null;
         displayPhoneSong(null, false, "music unavailable");
@@ -318,6 +321,7 @@ async function loadPhoneSong() {
             phoneEmpty.querySelector("p").textContent =
                 "couldn't connect to spotify.";
         }
+
     } finally {
         phoneRequestPending = false;
     }
@@ -352,6 +356,9 @@ function addSpotifyAttribution() {
 
     controls.insertAdjacentElement("afterend", link);
 
+
+    // playlist attribution
+
     const playlists = document.getElementById("phone-playlists");
 
     if (playlists) {
@@ -373,10 +380,13 @@ function addSpotifyAttribution() {
 
         playlistIcon.src = siteURL("images/spotify-icon2.png");
 
-        playlists.insertBefore(
-            playlistSource,
-            playlists.firstChild
-        );
+        const backButton = playlists.querySelector("#phone-show-player");
+
+        if (backButton) {
+            backButton.insertAdjacentElement("afterend", playlistSource);
+        } else {
+            playlists.prepend(playlistSource);
+        }
     }
 }
 
@@ -457,7 +467,6 @@ function createPlaylist(playlist) {
     link.rel = "noopener noreferrer";
 
     info.className = "phone-playlist-info";
-
     name.className = "phone-playlist-name";
     name.textContent = playlist.title || "spotify playlist ↗";
 
@@ -491,9 +500,7 @@ async function fetchPlaylistDetails(playlist, link, name) {
 
             image.loading = "lazy";
             image.decoding = "async";
-
             image.addEventListener("error", () => image.remove());
-
             image.src = data.thumbnail_url;
 
             link.prepend(image);
@@ -553,7 +560,6 @@ async function loadPlaylists() {
         retry.id = "phone-playlist-retry";
         retry.type = "button";
         retry.textContent = "try again";
-
         retry.addEventListener("click", loadPlaylists);
 
         phonePlaylistList.appendChild(retry);

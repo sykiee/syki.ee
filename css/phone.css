@@ -41,7 +41,7 @@
 #phone-now-playing {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: auto;
     gap: 0.25rem;
 }
 
@@ -53,7 +53,7 @@
 
 #phone-player {
     display: flex;
-    flex: 1;
+    flex: 1 0 auto;
     flex-direction: column;
     align-items: center;
     justify-content: safe center;
@@ -99,6 +99,9 @@
     transform: none;
 }
 
+
+/* album artwork */
+
 #phone-album-link {
     display: flex;
     align-items: center;
@@ -122,12 +125,8 @@
     object-fit: cover;
     border-radius: 0.25rem;
     margin: 0 auto 0.15rem;
-    transition: transform var(--transition-fast);
 }
 
-#phone-album-link[href]:hover #phone-album-art {
-    transform: scale(1.05);
-}
 
 /* song text marquee */
 
@@ -140,6 +139,7 @@
     white-space: nowrap;
     text-align: center;
     line-height: 1.2;
+    text-transform: none;
 }
 
 #phone-song {
@@ -163,8 +163,9 @@
     text-align: left;
 }
 
-.marquee>.phone-marquee-text {
-    animation: phone-marquee var(--marquee-duration, 6s) ease-in-out infinite alternate;
+.marquee > .phone-marquee-text {
+    animation: phone-marquee var(--marquee-duration, 6s)
+        ease-in-out infinite alternate;
 }
 
 @keyframes phone-marquee {
@@ -180,7 +181,7 @@
     }
 }
 
-#phone-track:has(#phone-album-link[href]:hover) #phone-song {
+#phone-track:has(#phone-album-link:hover) #phone-song {
     text-decoration: underline;
 }
 
@@ -228,7 +229,8 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* decorative playback controls; the center link opens Spotify */
+
+/* playback controls */
 
 #phone-controls {
     display: flex;
@@ -286,6 +288,7 @@
 #phone-playlist-list {
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
     gap: 0.65rem;
     text-align: left;
 }
@@ -323,6 +326,7 @@
 .phone-playlist-name {
     font-size: 0.75rem;
     font-weight: bold;
+    text-transform: none;
 }
 
 .phone-playlist-description {
@@ -357,15 +361,15 @@
 }
 
 
-/* spotify metadata */
+/* playlist spotify attribution */
 
-#phone-song,
-#phone-artist,
-.phone-playlist-name {
-    text-transform: none;
+#phone-playlists > .phone-spotify-source {
+    position: static;
+    margin: 0.25rem 0 0.6rem;
+    transform: none;
 }
 
-#phone-album-link[href]:hover #phone-album-art {
+#phone-playlists > .phone-spotify-source:hover {
     transform: none;
 }
 
@@ -409,22 +413,26 @@
     }
 
     #phone:not(.expanded) #phone-now-playing {
+        height: 100%;
         padding: 0.15rem;
         gap: 0;
     }
 
     #phone:not(.expanded) #phone-player {
+        flex: 1;
         justify-content: safe center;
         gap: 0.25rem;
     }
 
-    #phone:not(.expanded) :is(#phone-status,
+    #phone:not(.expanded) :is(
+        #phone-status,
         #phone-song,
         #phone-artist,
         #phone-playback,
         #phone-show-playlists,
         #phone-playlists,
-        #phone-empty p) {
+        #phone-empty p
+    ) {
         display: none;
     }
 
