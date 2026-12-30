@@ -2,7 +2,7 @@
 // original authors and related references are credited throughout.
 
 
-import { fetchJSON, siteURL, siteRoot, getChicagoDay, formatShortDate, openModal, closeModal } from "./site.js";
+import { fetchJson, siteUrl, siteRoot, getChicagoDay, formatShortDate, openModal, closeModal } from "./site.js";
 
 
 // journal popup | {https://jasonwatmore.com/post/2023/01/04/vanilla-js-css-modal-popup-dialog-tutorial-with-example}
@@ -81,7 +81,7 @@ function formatJournalDate(date, includeYear = true) {
 // journal thumbnails
 
 function getThumbnail(src) {
-    const url = siteURL(src);
+    const url = siteUrl(src);
     const folder = new URL("images/journal/", siteRoot);
 
     if (url.origin !== folder.origin || !url.pathname.startsWith(folder.pathname)) {
@@ -97,42 +97,61 @@ function getThumbnail(src) {
 function loadJournal() {
     if (journalRequest) return journalRequest;
 
-    journalRequest = fetchJSON(siteURL("json/journal.json"), { cache: "no-cache" }).then(posts => {
+    journalRequest = fetchJson(siteUrl("json/journal.json"), { cache: "no-cache" }).then(posts => {
         if (!Array.isArray(posts)) {
             throw new Error("invalid journal data");
         }
 
-        journalEntries = posts
-            .filter(post => post && typeof post === "object" && !Array.isArray(post))
-            .map(post => ({
+        journalEntries = [];
+
+        for (const post of posts) {
+            if (!post || typeof post !== "object" || Array.isArray(post)) continue;
+
+            const entry = {
                 date: typeof post.date === "string" ? post.date : "",
                 text: typeof post.text === "string" ? post.text : "",
-                images: (Array.isArray(post.images) ? post.images : [])
-                    .map(image => {
-                        const src = typeof image === "string" ? image : image?.src;
+                images: []
+            };
 
-                        if (typeof src !== "string" || !src.trim()) return null;
+            if (Array.isArray(post.images)) {
+                for (const image of post.images) {
+                    const src = typeof image === "string" ? image : image?.src;
 
-                        try {
-                            return {
-                                src: siteURL(src).href,
-                                thumbnail: typeof image?.thumbnail === "string" && image.thumbnail
-                                    ? siteURL(image.thumbnail).href
-                                    : getThumbnail(src),
-                                caption: typeof image?.caption === "string"
-                                    ? image.caption
-                                    : ""
-                            };
-                        } catch {
-                            return null;
+                    if (typeof src !== "string" || !src.trim()) continue;
+
+                    try {
+                        let thumbnail;
+
+                        if (typeof image?.thumbnail === "string" && image.thumbnail) {
+                            thumbnail = siteUrl(image.thumbnail).href;
+                        } else {
+                            thumbnail = getThumbnail(src);
                         }
-                    }).filter(Boolean)
-            }))
-            .filter(entry => entry.date || entry.text || entry.images.length)
-            .sort((a, b) =>
-                (getJournalDate(b.date)?.getTime() ?? Number.MIN_SAFE_INTEGER) -
-                (getJournalDate(a.date)?.getTime() ?? Number.MIN_SAFE_INTEGER)
-            );
+
+                        entry.images.push({
+                            src: siteUrl(src).href,
+                            thumbnail: thumbnail,
+                            caption: typeof image?.caption === "string" ? image.caption : ""
+                        });
+                    } catch {
+                        // skip invalid photos
+                    }
+                }
+            }
+
+            if (entry.date || entry.text || entry.images.length) {
+                journalEntries.push(entry);
+            }
+        }
+
+        journalEntries.sort((a, b) => {
+            const aDate = getJournalDate(a.date);
+            const bDate = getJournalDate(b.date);
+            const aTime = aDate ? aDate.getTime() : Number.MIN_SAFE_INTEGER;
+            const bTime = bDate ? bDate.getTime() : Number.MIN_SAFE_INTEGER;
+
+            return bTime - aTime;
+        });
 
         updateNewTag();
 
@@ -165,7 +184,8 @@ function displayJournalArchive() {
     let currentYear = null;
     let currentMonth = null;
 
-    journalEntries.forEach((entry, index) => {
+    for (let index = 0; index < journalEntries.length; index++) {
+        const entry = journalEntries[index];
         const date = getJournalDate(entry.date);
         const year = date ? String(date.getUTCFullYear()) : "undated";
         const month = date ? journalMonthFormatter.format(date).toLowerCase() : "";
@@ -196,7 +216,6 @@ function displayJournalArchive() {
         const button = document.createElement("button");
 
         button.className = "journal-entry";
-        button.type = "button";
         button.dataset.index = index;
 
         button.textContent = date
@@ -204,7 +223,7 @@ function displayJournalArchive() {
             : "undated entry";
 
         journalLeft.appendChild(button);
-    });
+    }
 
     journalLeft.scrollTop = 0;
 }
@@ -218,12 +237,12 @@ function displayJournalPhotos(entry) {
     photos.className = "journal-photos";
     photos.dataset.count = entry.images.length;
 
-    entry.images.forEach((photo, index) => {
+    for (let index = 0; index < entry.images.length; index++) {
+        const photo = entry.images[index];
         const button = document.createElement("button");
         const image = document.createElement("img");
 
         button.className = "journal-photo";
-        button.type = "button";
         button.dataset.index = index;
 
         const seed = (currentEntryIndex + 1) * 31 + (index + 1) * 37;
@@ -245,7 +264,7 @@ function displayJournalPhotos(entry) {
 
         button.appendChild(image);
         photos.appendChild(button);
-    });
+    }
 
     journalRight.appendChild(photos);
 }
@@ -310,7 +329,7 @@ async function openJournal() {
 
     const request = ++openRequestId;
 
-    openModal(journalPopup, closeJournal, journalClose, journalButton);
+    openModal(journalPopup, closeJournal);
 
     journalPopup.scrollTop = 0;
 
@@ -372,7 +391,7 @@ function updateExpandedImage() {
     imageText.textContent = photo.caption || entry.text;
 }
 
-function openJournalImage(index, opener) {
+function openJournalImage(index) {
     if (!journalEntries[currentEntryIndex]?.images[index]) return;
 
     clearTimeout(imageCloseTimer);
@@ -381,7 +400,7 @@ function openJournalImage(index, opener) {
 
     updateExpandedImage();
 
-    openModal(imageViewer, closeJournalImage, imageClose, opener);
+    openModal(imageViewer, closeJournalImage);
 }
 
 function closeJournalImage() {
@@ -421,14 +440,12 @@ if (isJournalReady) {
         if (!button) return;
 
         displayJournalEntry(Number(button.dataset.index));
-
-        if (!button.getClientRects().length) journalArchiveTab.focus({ preventScroll: true });
     });
 
     journalRight.addEventListener("click", event => {
         const button = event.target.closest(".journal-photo");
 
-        if (button) openJournalImage(Number(button.dataset.index), button);
+        if (button) openJournalImage(Number(button.dataset.index));
     });
 
     imageClose.addEventListener("click", closeJournalImage);

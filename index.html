@@ -28,7 +28,7 @@
 
 <body>
 
-  <!-- === loading screen === -->
+  <!-- loading screen -->
 
   <div id="loading-screen">
     <p class="loading-face">╰૮₍ >\./< ₎ა╯</p>
@@ -36,11 +36,18 @@
   <noscript>
     <p class="noscript-note">javascript is disabled; live widgets are unavailable.</p>
   </noscript>
-  <div class="page-wrapper">
+  <div id="page-container">
     <div id="main-page">
       <img class="logo" src="images/logo.gif">
+      <div id="page-decorations">
+        <img class="decoration vines" src="images/vines.png">
+        <img class="decoration kelp" src="images/kelp.png">
+        <img class="decoration goldfish-stamp" src="images/goldfishstamp.png">
+      </div>
 
-      <!-- === status cloud === -->
+      <img class="decoration plushie-deer" src="images/plushiedeer.png">
+
+      <!-- status cloud -->
 
       <div id="status-cloud">
         <div id="status-header">
@@ -50,7 +57,7 @@
         <div id="status-text">loading status...</div>
       </div>
 
-      <!-- === about note === -->
+      <!-- about note -->
 
       <div id="about-note">
         <div id="about-inner">
@@ -60,17 +67,17 @@
         </div>
       </div>
 
-      <!-- === pagedoll === -->
+      <!-- pagedoll -->
 
       <img class="pagedoll" src="images/cougar1.gif" data-tooltip="drawn by @kylorunn on vgen!">
 
-      <!-- === mobile phone button === -->
+      <!-- mobile phone button -->
 
-      <button type="button" id="mobile-phone-button" class="mobile-widget-button" hidden>
+      <button id="mobile-phone-button" class="mobile-widget-button" hidden>
         <img src="images/phone.png">
       </button>
 
-      <!-- === phone / music === -->
+      <!-- phone / music -->
 
       <div id="phone">
         <div id="phone-content">
@@ -78,7 +85,7 @@
             <div id="phone-status">checking music...</div>
             <div id="phone-player">
               <div id="phone-track" hidden>
-                <button type="button" id="phone-album-link" data-tooltip="show album">
+                <button id="phone-album-link" data-tooltip="show album">
                   <img id="phone-album-art" hidden>
                 </button>
                 <span id="phone-song"></span>
@@ -101,89 +108,100 @@
                 <a id="phone-next-symbol" target="_blank" data-tooltip="open in spotify">▶▶</a>
               </div>
             </div>
-            <button type="button" id="phone-show-playlists">playlists ↓</button>
+            <button id="phone-show-playlists">playlists ↓</button>
           </section>
           <section id="phone-playlists">
-            <button type="button" id="phone-show-player">↑ music</button>
+            <button id="phone-show-player">↑ music</button>
             <div id="phone-playlist-list">loading playlists...</div>
           </section>
         </div>
       </div>
 
-      <!-- === aquarium === -->
+      <!-- aquarium -->
 
-      <button type="button" id="aquarium-button" data-tooltip="reef tank (coming soon!)">
+      <button id="aquarium-button" data-tooltip="reef tank (coming soon!)">
         <img src="images/clownfish.png">
         <span class="update-tag">new!</span>
       </button>
 
-      <!-- === navbar / social icons === -->
+      <!-- navbar / social icons -->
 
-      <div id="nav-bar">
+      <div id="navbar">
         <a href="https://discord.com/users/384860738482733057" data-tooltip="discord" target="_blank"
-          class="social-icon">
+          class="socialbutton">
           <img src="images/discord.png">
         </a>
-        <a href="https://steamcommunity.com/id/47r739423/" data-tooltip="steam" target="_blank" class="social-icon">
+        <a href="https://steamcommunity.com/id/47r739423/" data-tooltip="steam" target="_blank" class="socialbutton">
           <img src="images/steam-logo.png">
         </a>
-        <a href="https://www.last.fm/user/sykiee" data-tooltip="last.fm" target="_blank" class="social-icon">
+        <a href="https://www.last.fm/user/sykiee" data-tooltip="last.fm" target="_blank" class="socialbutton">
           <img src="images/lastfm.png">
         </a>
-        <a href="https://www.github.com/sykiee" data-tooltip="github" target="_blank" class="social-icon">
-          <img src="images/github.png">
-        </a>
         <a href="https://www.youtube.com/channel/UC3aJFLk944AqVTxdBjKFwsQ" data-tooltip="youtube" target="_blank"
-          class="social-icon">
+          class="socialbutton">
           <img src="images/youtube.png">
         </a>
       </div>
 
-      <!-- === notepad / changelog + currently + site buttons === -->
+      <!-- notepad / changelog + currently + site buttons -->
 
       <div id="notepad">
 
-        <!-- === notepad tabs === -->
+        <!-- notepad tabs -->
 
         <div id="notepad-tabs">
-          <button type="button" class="notepad-tab active" id="updates-tab">changelog</button>
-          <button type="button" class="notepad-tab" id="currently-tab">currently</button>
-          <button type="button" class="notepad-tab" id="buttons-tab">buttons</button>
+          <button class="notepad-tab active" id="updates-tab">changelog</button>
+          <button class="notepad-tab" id="currently-tab">currently</button>
+          <button class="notepad-tab" id="buttons-tab">buttons</button>
+          <button class="notepad-tab" id="guestbook-tab">guestbook</button>
         </div>
         <div id="notepad-inner">
           <div id="notepad-content">
 
-            <!-- === updates tab === -->
+            <!-- updates tab -->
 
             <div id="notepad-updates" class="notepad-section">
+              <h2>changelog</h2>
+              <div class="notepad-update">
+                <span class="notepad-date">• dec 30. 26</span>
+                <p>cleaned up the site's code; added guestbook, decorations and more!</p>
+              </div>
               <div class="notepad-update">
                 <span class="notepad-date">• dec 24. 26</span>
                 <p>redesigned the site's layout, made new graphics, improved the mobile layout and updated the spotify
-                  widget</p>
+                  widget!</p>
               </div>
               <div class="notepad-update">
                 <span class="notepad-date">• dec 18. 26</span>
-                <p>scrapbook -> journal, changed how the journal is displayed</p>
+                <p>scrapbook -> journal, changed how the journal is displayed!</p>
               </div>
               <div class="notepad-update">
                 <span class="notepad-date">• dec 16. 26</span>
-                <p>changed about section</p>
+                <p>changed about section!</p>
               </div>
               <div class="notepad-update">
                 <span class="notepad-date">• dec 10. 26</span>
-                <p>added the updates and currently panel</p>
+                <p>added the updates and currently panel!</p>
               </div>
             </div>
 
-            <!-- === currently tab === -->
+            <!-- currently tab -->
 
             <div id="notepad-currently" class="notepad-section" hidden>
-              <p>loading currently...</p>
+              <h2>currently</h2>
+              <p id="currently-discord">
+                <b>status:</b>
+                <span id="currently-discord-status">checking...</span>
+              </p>
+              <div id="currently-content">
+                <p>loading currently...</p>
+              </div>
             </div>
 
-            <!-- === site buttons tab === -->
+            <!-- site buttons tab -->
 
             <div id="notepad-buttons" class="notepad-section" hidden>
+              <h2>buttons</h2>
               <div class="notepad-button-grid">
                 <a href="https://archive.doqmeat.com/" target="_blank"
                   data-tooltip="huge, HUGE inspo for the site layout!">
@@ -236,45 +254,54 @@
                 </a>
               </div>
             </div>
+
+            <!-- guestbook tab -->
+
+            <div id="notepad-guestbook" class="notepad-section" hidden>
+              <h2>guestbook</h2>
+              <div id="c_widget"></div>
+              <script src="scripts/comment-widget.js"></script>
+            </div>
           </div>
+
           <div id="notepad-footer">
             <span id="notepad-currently-date">last updated: loading...</span>
           </div>
         </div>
       </div>
 
-      <!-- === journal button === -->
+      <!-- journal button -->
 
-      <button type="button" id="journal-icon" data-tooltip="journal">
+      <button id="journal-icon" data-tooltip="journal">
         <img src="images/journal-icon.png">
         <span class="update-tag">new!</span>
       </button>
 
-      <!-- === mobile polaroid button === -->
+      <!-- mobile polaroid button -->
 
-      <button type="button" id="mobile-polaroid-button" class="mobile-widget-button" hidden>
+      <button id="mobile-polaroid-button" class="mobile-widget-button" hidden>
         <img src="images/pictureframe.png">
       </button>
 
-      <!-- === polaroid === -->
+      <!-- polaroid -->
 
       <div id="polaroid">
         <img id="polaroid-photo" src="images/polaroid/20251103_041548.jpg">
       </div>
 
-      <!-- === userbox === -->
+      <!-- userbox -->
 
       <img id="userbox" src="images/borntodieeva.png">
     </div>
 
-    <!-- === journal / miniblog widget === -->
+    <!-- journal / miniblog widget -->
 
-    <div id="journal-popup" class="popup" inert>
+    <div id="journal-popup" class="popup">
       <div id="journal-layout">
         <div id="journal-container">
           <div id="journal-header">
             <h2 id="journal-title">[ bruce's journal ]</h2>
-            <button type="button" id="journal-close" class="close-button">×</button>
+            <button id="journal-close" class="close-button">×</button>
           </div>
           <p id="journal-message">loading entries...</p>
           <div id="journal">
@@ -282,18 +309,18 @@
             <div id="journal-right" class="journal-page"></div>
           </div>
           <div id="journal-navigation">
-            <button type="button" id="journal-archive-tab" class="journal-tab">dates</button>
-            <button type="button" id="journal-entry-tab" class="journal-tab active" disabled>posts</button>
+            <button id="journal-archive-tab" class="journal-tab">dates</button>
+            <button id="journal-entry-tab" class="journal-tab active" disabled>posts</button>
           </div>
         </div>
       </div>
 
-      <!-- === expanded image viewer === -->
+      <!-- expanded image viewer -->
 
-      <div id="journal-image-viewer" inert>
+      <div id="journal-image-viewer">
         <div id="journal-image-container">
           <div id="journal-image-wrapper">
-            <button type="button" id="journal-image-close" class="close-button">×</button>
+            <button id="journal-image-close" class="close-button">×</button>
             <img id="journal-expanded-image">
           </div>
           <div id="journal-image-caption">
@@ -304,11 +331,11 @@
       </div>
     </div>
 
-    <!-- === clipboard / credits + resources widget === -->
+    <!-- clipboard / credits + resources widget -->
 
-    <div id="clipboard-popup" class="popup" inert>
+    <div id="clipboard-popup" class="popup">
       <div id="clipboard">
-        <button type="button" id="clipboard-close" class="close-button">×</button>
+        <button id="clipboard-close" class="close-button">×</button>
         <div id="clipboard-inner">
           <div id="clipboard-header">
             <h2 id="clipboard-title">credits + resources</h2>
@@ -373,10 +400,11 @@
                 <p>the content manager used for the journal, status, currently, playlists and polaroid.</p>
               </div>
               <div class="clipboard-item">
-                <a href="https://www.valentinely.cc/scrollbar" target="_blank">
-                  valentinely's scrollbar generator
+                <a href="https://virtualobserver.moe/ayano/comment-widget" target="_blank">
+                  ayano's comment widget
                 </a>
-                <p>a very nice generator i found to make the scrollbars on this site.</p>
+                <p>the comment widget used for my guestbook! customized to fit
+                  the site's notepad.</p>
               </div>
             </div>
             <div class="clipboard-section">
@@ -409,25 +437,7 @@
                 <a href="https://goodpngs.tumblr.com/page/2" target="_blank">
                   goodpngs tumblr
                 </a>
-                <p>extensive assortment of .png graphics to use for your webpage and other projects.</p>
-              </div>
-              <div class="clipboard-item">
-                <a href="https://pixel-converter.ameniwa.com/" target="_blank">
-                  sora's pixel converter
-                </a>
-                <p>awesome photo editing tool by ameniwa.</p>
-              </div>
-              <div class="clipboard-item">
-                <a href="https://doodad.dev/dither-me-this/" target="_blank">
-                  dither me this
-                </a>
-                <p>another really great photo editing tool by doodad.dev.</p>
-              </div>
-              <div class="clipboard-item">
-                <a href="https://emojidb.org/" target="_blank">
-                  emojidb.org
-                </a>
-                <p>huge emoticon database.</p>
+                <p>extensive assortment of .png graphics to use for your pngage and other projects.</p>
               </div>
             </div>
             <p class="clipboard-note">
@@ -439,15 +449,18 @@
       </div>
     </div>
 
-    <!-- === site footer === -->
+    <!-- site footer -->
 
     <div id="footer">
+      <div id="footer-buttons">
+        <img src="images/3void.png">
+      </div>
       <p>
         last updated on <b><span id="last-updated">unknown</span></b> /
         made with <b class="footer-heart">♥</b> by <b>bruce</b>
       </p>
       <p class="footer-links">
-        <button type="button" id="clipboard-button">
+        <button id="clipboard-button">
           credits + resources
         </button>
         <span>/</span>
@@ -458,11 +471,11 @@
     </div>
   </div>
 
-  <!-- === mobile widget popup === -->
+  <!-- mobile widget popup -->
 
-  <div id="mobile-widget-popup" class="popup" inert>
+  <div id="mobile-widget-popup" class="popup">
     <div id="mobile-widget-panel">
-      <button type="button" id="mobile-widget-close" class="close-button">×</button>
+      <button id="mobile-widget-close" class="close-button">×</button>
     </div>
   </div>
   <script type="module" src="scripts/main.js"></script>

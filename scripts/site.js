@@ -4,14 +4,14 @@
 
 // shared website helpers
 
-export const CHICAGO_TZ = "America/Chicago";
+export const chicagoTimezone = "America/Chicago";
 export const siteRoot = new URL("../", import.meta.url);
 
-export function siteURL(path) {
+export function siteUrl(path) {
     return new URL(path.replace(/^\/(?!\/)/, ""), siteRoot);
 }
 
-export async function fetchJSON(url, options = {}) {
+export async function fetchJson(url, options = {}) {
     const response = await fetch(url, options);
 
     if (!response.ok) {
@@ -21,185 +21,104 @@ export async function fetchJSON(url, options = {}) {
     return response.json();
 }
 
-export function formatShortDate(date, { timeZone = CHICAGO_TZ, includeYear = true } = {}) {
+export function formatShortDate(date, options = {}) {
     const parsed = new Date(date);
 
     if (date == null || !Number.isFinite(parsed.getTime())) return "";
 
-    const parts = Object.fromEntries(
-        new Intl.DateTimeFormat("en-US", {
-            timeZone,
-            month: "short",
-            day: "2-digit",
-            year: "2-digit"
-        }).formatToParts(parsed).map(({ type, value }) => [type, value])
-    );
+    const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: options.timeZone || chicagoTimezone,
+        month: "short",
+        day: "2-digit",
+        year: "2-digit"
+    });
 
-    return includeYear
-        ? `${parts.month.toLowerCase()}. ${parts.day}. ${parts.year}`
-        : `${parts.month.toLowerCase()}. ${parts.day}`;
+    const parts = {};
+
+    for (const part of formatter.formatToParts(parsed)) {
+        parts[part.type] = part.value;
+    }
+
+    const shortDate = parts.month.toLowerCase() + ". " + parts.day;
+
+    if (options.includeYear === false) return shortDate;
+
+    return shortDate + ". " + parts.year;
 }
 
 const chicagoDayFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: CHICAGO_TZ,
+    timeZone: chicagoTimezone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
 });
 
 export function getChicagoDay(date) {
-    const parts = Object.fromEntries(
-        chicagoDayFormatter.formatToParts(date).map(({ type, value }) => [type, value])
-    );
+    const parts = {};
 
-    return `${parts.year}-${parts.month}-${parts.day}`;
+    for (const part of chicagoDayFormatter.formatToParts(date)) {
+        parts[part.type] = part.value;
+    }
+
+    return parts.year + "-" + parts.month + "-" + parts.day;
 }
 
 let metadataRequest;
 
 export function loadMetadata() {
-    return metadataRequest ||= fetchJSON(siteURL("json/meta.json"), { cache: "no-cache" })
-        .catch(error => {
-            console.warn("site metadata unavailable:", error);
-            return {};
-        });
-}
-
-
-// shared popup focus, scroll lock and escape handling
-
-const modalStack = [];
-const inertStates = new Map();
-const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function topModal() {
-    return modalStack.at(-1);
-}
-
-function restoreInert() {
-    for (const [element, previous] of inertStates) {
-        element.inert = previous;
+    if (!metadataRequest) {
+        metadataRequest = fetchJson(siteUrl("json/meta.json"), { cache: "no-cache" })
+            .catch(error => {
+                console.warn("site metadata unavailable:", error);
+                return {};
+            });
     }
 
-    inertStates.clear();
+    return metadataRequest;
 }
 
-function syncModalState() {
-    const active = topModal();
 
-    document.body.classList.toggle("modal-open", Boolean(active));
+// popups
 
-    if (!active) return;
+const openPopups = [];
 
-    for (let element = active.element; element && element !== document.body; element = element.parentElement) {
-        for (const sibling of element.parentElement.children) {
-            if (sibling === element) continue;
-
-            inertStates.set(sibling, sibling.inert);
-            sibling.inert = true;
-        }
-    }
+function currentPopup() {
+    return openPopups[openPopups.length - 1];
 }
 
-function focusableElements(element) {
-    return [...element.querySelectorAll(selector)].filter(node =>
-        !node.closest("[inert], [hidden]") &&
-        node.getClientRects().length &&
-        getComputedStyle(node).visibility === "visible"
-    );
-}
+export function openModal(element, close) {
+    if (!element || element.classList.contains("open")) return;
 
-function focusModal(modal) {
-    if (!modal) return;
+    const popup = currentPopup();
 
-    const target = modal.focusTarget || focusableElements(modal.element)[0] || modal.element;
+    if (popup && !popup.element.contains(element)) return;
 
-    target.focus({ preventScroll: true });
-
-    if (!modal.element.contains(document.activeElement)) {
-        requestAnimationFrame(() => {
-            if (topModal() === modal && !modal.element.contains(document.activeElement)) {
-                target.focus({ preventScroll: true });
-            }
-        });
-    }
-}
-
-export function openModal(element, close, focusTarget, opener = document.activeElement) {
-    if (!element || modalStack.some(modal => modal.element === element)) return;
-
-    const active = topModal();
-
-    if (active && !active.element.contains(element)) return;
-
-    restoreInert();
-
-    const modal = { element, close, focusTarget, previousFocus: opener };
-
-    if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
-
-    element.inert = false;
     element.classList.add("open");
+    openPopups.push({ element: element, close: close });
 
-    modalStack.push(modal);
-
-    syncModalState();
-    focusModal(modal);
+    document.body.classList.add("modal-open");
 }
 
 export function closeModal(element) {
-    const modal = topModal();
+    const popup = currentPopup();
 
-    if (!modal || modal.element !== element) return;
-
-    restoreInert();
-    modalStack.pop();
+    if (!popup || popup.element !== element) return;
 
     element.classList.remove("open");
-    element.inert = true;
+    openPopups.pop();
 
-    syncModalState();
-
-    if (modal.previousFocus?.isConnected && !modal.previousFocus.closest("[inert]")) {
-        modal.previousFocus.focus({ preventScroll: true });
-    } else if (topModal()) {
-        focusModal(topModal());
+    if (openPopups.length === 0) {
+        document.body.classList.remove("modal-open");
     }
 }
 
 document.addEventListener("keydown", event => {
-    const modal = topModal();
+    const popup = currentPopup();
 
-    if (!modal) return;
-
-    if (event.key === "Escape") {
+    if (popup && event.key === "Escape") {
         event.preventDefault();
-        modal.close();
-        return;
+        popup.close();
     }
-
-    if (event.key !== "Tab") return;
-
-    const items = focusableElements(modal.element);
-    const first = items[0];
-    const last = items.at(-1);
-
-    if (!first) {
-        event.preventDefault();
-        focusModal(modal);
-    } else if (event.shiftKey && (document.activeElement === first || !items.includes(document.activeElement))) {
-        event.preventDefault();
-        last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !items.includes(document.activeElement))) {
-        event.preventDefault();
-        first.focus();
-    }
-});
-
-document.addEventListener("focusin", event => {
-    const modal = topModal();
-
-    if (modal && !modal.element.contains(event.target)) focusModal(modal);
 });
 
 
@@ -213,58 +132,33 @@ function hideLoader() {
 
     loaderFinished = true;
 
-    if (!loader) {
-        document.body.classList.add("loaded", "animations-finished");
-        return;
-    }
+    setTimeout(() => {
+        if (loader) loader.classList.add("hidden");
 
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let revealed = false;
-
-    function reveal() {
-        if (revealed) return;
-
-        revealed = true;
-
-        loader.classList.add("hidden");
         document.body.classList.add("loaded");
 
-        const finish = () => document.body.classList.add("animations-finished");
-        const footer = document.getElementById("footer");
+        setTimeout(() => {
+            document.body.classList.add("animations-finished");
+        }, 1750);
 
-        if (reduceMotion || !footer) {
-            finish();
-        } else {
-            footer.addEventListener("transitionend", finish, { once: true });
-            setTimeout(finish, 1800);
-        }
-    }
-
-    if (reduceMotion) {
-        reveal();
-        return;
-    }
-
-    setTimeout(() => {
-        loader.addEventListener("animationend", reveal, { once: true });
-        loader.classList.add("hidden");
-        setTimeout(reveal, 1300);
-    }, 900);
+    }, 200);
 }
 
 if (document.readyState === "complete") {
     hideLoader();
 } else {
     window.addEventListener("load", hideLoader, { once: true });
-    setTimeout(hideLoader, 6000);
+    setTimeout(hideLoader, 1500);
 }
 
 
 // rotate background on refresh
 
-const backgrounds = Array.from({ length: 5 }, (_, index) =>
-    new URL(`../images/background-${index + 1}.jpg`, import.meta.url).href
-);
+const backgrounds = [];
+
+for (let i = 1; i <= 5; i++) {
+    backgrounds.push(siteUrl("images/background-" + i + ".jpg").href);
+}
 
 let backgroundIndex = 0;
 
@@ -340,7 +234,7 @@ function updateStatusMarquee() {
 
 async function loadStatus() {
     try {
-        const data = await fetchJSON(siteURL("json/status.json"), { cache: "no-cache" });
+        const data = await fetchJson(siteUrl("json/status.json"), { cache: "no-cache" });
         const text = document.createElement("span");
 
         text.className = "status-marquee-text";
@@ -408,22 +302,27 @@ if (statusCloud && statusTime) {
 const notepadTabs = document.querySelectorAll(".notepad-tab");
 const notepadContent = document.getElementById("notepad-content");
 const notepadUpdates = document.getElementById("notepad-updates");
-const notepadCurrently = document.getElementById("notepad-currently");
+const notepadCurrently = document.getElementById("currently-content");
+const notepadCurrentlySection = document.getElementById("notepad-currently");
 const notepadButtons = document.getElementById("notepad-buttons");
+const notepadGuestbook = document.getElementById("notepad-guestbook");
 
-notepadTabs.forEach(tab => {
+for (const tab of notepadTabs) {
     tab.addEventListener("click", () => {
-        notepadTabs.forEach(button => {
-            button.classList.toggle("active", button === tab);
-        });
+        for (const button of notepadTabs) {
+            button.classList.remove("active");
+        }
+
+        tab.classList.add("active");
 
         if (notepadUpdates) notepadUpdates.hidden = tab.id !== "updates-tab";
-        if (notepadCurrently) notepadCurrently.hidden = tab.id !== "currently-tab";
+        if (notepadCurrentlySection) notepadCurrentlySection.hidden = tab.id !== "currently-tab";
         if (notepadButtons) notepadButtons.hidden = tab.id !== "buttons-tab";
+        if (notepadGuestbook) notepadGuestbook.hidden = tab.id !== "guestbook-tab";
 
         if (notepadContent) notepadContent.scrollTop = 0;
     });
-});
+}
 
 
 // load currently
@@ -432,7 +331,7 @@ async function loadCurrently() {
     if (!notepadCurrently) return;
 
     try {
-        const data = await fetchJSON(siteURL("json/currently.json"), { cache: "no-cache" });
+        const data = await fetchJson(siteUrl("json/currently.json"), { cache: "no-cache" });
 
         const fields = [
             ["playing", "playing"],
@@ -443,8 +342,11 @@ async function loadCurrently() {
 
         notepadCurrently.replaceChildren();
 
-        fields.forEach(([key, label]) => {
-            if (typeof data[key] !== "string" || !data[key].trim()) return;
+        for (const field of fields) {
+            const key = field[0];
+            const label = field[1];
+
+            if (typeof data[key] !== "string" || !data[key].trim()) continue;
 
             const paragraph = document.createElement("p");
             const heading = document.createElement("b");
@@ -457,7 +359,7 @@ async function loadCurrently() {
             );
 
             notepadCurrently.appendChild(paragraph);
-        });
+        }
 
         if (!notepadCurrently.children.length) {
             notepadCurrently.textContent = "nothing here yet.";
@@ -493,7 +395,7 @@ async function loadDiscordPresence() {
     );
 
     try {
-        const result = await fetchJSON(
+        const result = await fetchJson(
             "https://api.lanyard.rest/v1/users/384860738482733057",
             {
                 cache: "no-store",
@@ -533,67 +435,64 @@ setInterval(loadDiscordPresence, 30000);
 async function loadPolaroid() {
     const polaroid = document.getElementById("polaroid");
     const photo = document.getElementById("polaroid-photo");
+    const desktopPolaroid = matchMedia("(min-width: 701px)");
 
     if (!polaroid || !photo) return;
 
     try {
-        const data = await fetchJSON(
-            siteURL("json/polaroid.json"),
+        const data = await fetchJson(
+            siteUrl("json/polaroid.json"),
             { cache: "no-cache" }
         );
 
-        const images = (
-            Array.isArray(data.images)
-                ? data.images
-                : [data.image]
-        ).filter(image =>
-            typeof image === "string" && image.trim()
-        );
+        let images = [];
+
+        if (Array.isArray(data.images)) {
+            images = data.images;
+        } else {
+            images = [data.image];
+        }
+
+        images = images.filter(image => typeof image === "string" && image.trim());
 
         if (!images.length) return;
 
         if (images.length === 1) {
-            photo.src = siteURL(images[0]).href;
+            photo.src = siteUrl(images[0]).href;
             return;
         }
 
         let current = 0;
+        let expandedCard = null;
 
         polaroid.classList.add("polaroid-stack");
         polaroid.replaceChildren();
-        polaroid.tabIndex = 0;
-        polaroid.setAttribute("role", "button");
 
-        const cards = images.map(image => {
+        const cards = [];
+
+        for (const image of images) {
             const card = document.createElement("div");
             const picture = document.createElement("img");
 
             card.className = "polaroid-card";
 
-            picture.src = siteURL(image).href;
-            picture.alt = "";
+            picture.src = siteUrl(image).href;
             picture.loading = "lazy";
             picture.draggable = false;
 
             card.appendChild(picture);
             polaroid.appendChild(card);
 
-            return card;
-        });
+            cards.push(card);
+        }
 
         function updateStack() {
-            cards.forEach((card, index) => {
-                const position =
-                    (index - current + cards.length) % cards.length;
+            for (let i = 0; i < cards.length; i++) {
+                const position = (i - current + cards.length) % cards.length;
 
-                card.dataset.position = position;
-                card.hidden = position > 2;
-            });
-
-            polaroid.setAttribute(
-                "aria-label",
-                `Next photograph, ${current + 1} of ${cards.length}`
-            );
+                cards[i].dataset.position = position;
+                cards[i].hidden = position > 2;
+            }
         }
 
         function switchPhoto(direction = 1) {
@@ -603,20 +502,71 @@ async function loadPolaroid() {
             updateStack();
         }
 
-        polaroid.addEventListener("click", () => {
+        function closeExpandedPolaroid() {
+            if (expandedCard) expandedCard.classList.remove("expanded");
+
+            polaroid.classList.remove("expanded");
+            expandedCard = null;
+        }
+
+        function expandPolaroid(card) {
+            if (expandedCard === card) {
+                closeExpandedPolaroid();
+                return;
+            }
+
+            closeExpandedPolaroid();
+
+            expandedCard = card;
+
+            polaroid.classList.add("expanded");
+            card.classList.add("expanded");
+        }
+
+        polaroid.addEventListener("click", event => {
+            if (desktopPolaroid.matches) {
+                const card = event.target.closest(".polaroid-card");
+
+                if (card && !card.hidden) {
+                    expandPolaroid(card);
+                }
+
+                return;
+            }
+
             switchPhoto();
         });
 
-        polaroid.addEventListener("keydown", event => {
-            if (["Enter", " ", "ArrowRight"].includes(event.key)) {
-                event.preventDefault();
-                switchPhoto();
-            }
+        document.addEventListener("keydown", event => {
+            if (!polaroid.matches(":hover") && !expandedCard) return;
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            if (desktopPolaroid.matches && cards.length <= 3) return;
+
+            event.preventDefault();
+            closeExpandedPolaroid();
 
             if (event.key === "ArrowLeft") {
-                event.preventDefault();
                 switchPhoto(-1);
+            } else {
+                switchPhoto();
             }
+        });
+
+        document.addEventListener("click", event => {
+            if (expandedCard && !polaroid.contains(event.target)) {
+                closeExpandedPolaroid();
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeExpandedPolaroid();
+            }
+        });
+
+        desktopPolaroid.addEventListener("change", () => {
+            closeExpandedPolaroid();
+            updateStack();
         });
 
         updateStack();
@@ -704,14 +654,12 @@ document.body.appendChild(tooltip);
 
 let target;
 let timer;
-let mode;
 
 function hideTooltip() {
     clearTimeout(timer);
 
     tooltip.hidden = true;
     target = null;
-    mode = null;
 }
 
 function positionTooltip(x, y) {
@@ -723,8 +671,8 @@ function positionTooltip(x, y) {
     tooltip.style.top = `${Math.max(margin, y + 12 + height > innerHeight ? y - height - 12 : y + 12)}px`;
 }
 
-function showTooltip(element, x, y, inputMode) {
-    if (target === element && mode === inputMode) return;
+function showTooltip(element, x, y) {
+    if (target === element) return;
 
     hideTooltip();
 
@@ -738,7 +686,6 @@ function showTooltip(element, x, y, inputMode) {
     if (!message) return;
 
     target = element;
-    mode = inputMode;
 
     timer = setTimeout(() => {
         if (!element.isConnected || target !== element) return;
@@ -755,34 +702,15 @@ document.addEventListener("pointerover", event => {
 
     const element = event.target.closest?.("[data-tooltip], [title]");
 
-    if (element) showTooltip(element, event.clientX, event.clientY, "pointer");
+    if (element) showTooltip(element, event.clientX, event.clientY);
 });
 
 document.addEventListener("pointermove", event => {
-    if (mode === "pointer" && !tooltip.hidden) positionTooltip(event.clientX, event.clientY);
+    if (!tooltip.hidden) positionTooltip(event.clientX, event.clientY);
 });
 
 document.addEventListener("pointerout", event => {
     if (
-        mode === "pointer" &&
-        target &&
-        !(event.relatedTarget instanceof Node && target.contains(event.relatedTarget))
-    ) hideTooltip();
-});
-
-document.addEventListener("focusin", event => {
-    const element = event.target.closest?.("[data-tooltip], [title]");
-
-    if (!element || !element.matches(":focus-visible")) return;
-
-    const rect = element.getBoundingClientRect();
-
-    showTooltip(element, rect.left, rect.bottom, "focus");
-});
-
-document.addEventListener("focusout", event => {
-    if (
-        mode === "focus" &&
         target &&
         !(event.relatedTarget instanceof Node && target.contains(event.relatedTarget))
     ) hideTooltip();
@@ -804,7 +732,7 @@ const clipboardClose = document.getElementById("clipboard-close");
 const clipboardButton = document.getElementById("clipboard-button");
 
 function openClipboard() {
-    openModal(clipboardPopup, closeClipboard, clipboardClose, clipboardButton);
+    openModal(clipboardPopup, closeClipboard);
 }
 
 function closeClipboard() {
@@ -847,7 +775,7 @@ if (
     mobileWidgetClose &&
     mobileWidgets.every(item => item.widget && item.button)
 ) {
-    mobileWidgets.forEach(item => {
+    for (const item of mobileWidgets) {
         item.home = document.createComment(`${item.widget.id} home`);
         item.widget.before(item.home);
 
@@ -856,21 +784,16 @@ if (
 
             mobileWidgetPopup.dataset.widget = item.widget.id;
 
-            openModal(
-                mobileWidgetPopup,
-                closeMobileWidget,
-                mobileWidgetClose,
-                item.button
-            );
+            openModal(mobileWidgetPopup, closeMobileWidget);
         });
-    });
+    }
 
     function updateMobileWidgets() {
         if (!mobileLayout.matches) {
             closeMobileWidget();
         }
 
-        mobileWidgets.forEach(item => {
+        for (const item of mobileWidgets) {
             item.button.hidden = !mobileLayout.matches;
 
             if (mobileLayout.matches) {
@@ -878,7 +801,7 @@ if (
             } else {
                 item.home.after(item.widget);
             }
-        });
+        }
     }
 
     mobileWidgetClose.addEventListener("click", closeMobileWidget);
